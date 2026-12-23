@@ -20,7 +20,8 @@ const debt = '0x10e52AE1548EC0603391f1154747dEC036c8C1F1';
 const oracle = '0xEd3c4b617910d56042195fE15cBE11eDfc6276B1';
 
 const { abi, bytecode } = artifact('LendingPool.sol/LendingPool.json');
-const hash = await wallet.deployContract({ abi, bytecode, args: [collateral, debt, oracle] });
+// 0.05 gwei: the network's minimum accepted price; the default suggestion is 0.1 gwei.
+const hash = await wallet.deployContract({ abi, bytecode, args: [collateral, debt, oracle], gas: 3_600_000n, gasPrice: 50_000_000n });
 const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
 console.log('LendingPool:', receipt.contractAddress, 'tx', hash, 'gas', receipt.gasUsed.toString(), 'status', receipt.status);
 const auction = await publicClient.readContract({ address: receipt.contractAddress, abi, functionName: 'auction' });

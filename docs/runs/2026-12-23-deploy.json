@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-23T23:05:11.678Z",
+  "network": "bsc-testnet",
+  "chainId": 97,
+  "deployer": "0x8AD7C99fC8c6ccE6de5BF28ABd2d76C4B6A76709",
+  "deployments": [
+    {
+      "name": "MockToken mBNB",
+      "address": "0xe9D4FCa73fD4440bcF6537A85D91275DaB9D454D",
+      "txHash": "0xsee below",
+      "block": 0
+    },
+    {
+      "name": "MockToken mUSD",
+      "address": "0x10e52AE1548EC0603391f1154747dEC036c8C1F1"
+    },
+    {
+      "name": "MockOracle",
+      "address": "0xEd3c4b617910d56042195fE15cBE11eDfc6276B1"
+    },
+    {
+      "name": "LendingPool",
+      "address": "0xa81e9b03ae55eb6cdb31c321b52a0b74256b9531",
+      "txHash": "0x192527022bbcdadf95aaae9acad0936c159b0b29dca55925d372d4266f34b580",
+      "block": 150236344,
+      "gasUsed": "3402693",
+      "status": "success"
+    }
+  ],
+  "auction": "0xA19d92dfe9Bd883Fc28B2f176fe30a431Bd105d1",
+  "tokens": {
+    "collateral": {
+      "name": "mBNB",
+      "address": "0xe9D4FCa73fD4440bcF6537A85D91275DaB9D454D",
+      "decimals": 18
+    },
+    "debt": {
+      "name": "mUSD",
+      "address": "0x10e52AE1548EC0603391f1154747dEC036c8C1F1",
+      "decimals": 18
+    }
+  },
+  "oracle": {
+    "address": "0xEd3c4b617910d56042195fE15cBE11eDfc6276B1",
+    "price": "100000000000000000000"
+  },
+  "deployerBalanceAfter": "113150950000000"
+}
