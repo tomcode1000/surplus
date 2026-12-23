@@ -7,10 +7,10 @@ import {MockOracle} from "./mocks/MockOracle.sol";
 import {LiquidationAuction} from "./LiquidationAuction.sol";
 
 /// @title LendingPool
-/// @notice Change's small lending market (TESTNET). Suppliers deposit the debt token and earn
+/// @notice Surplus's small lending market (TESTNET). Suppliers deposit the debt token and earn
 ///         simple interest; borrowers post collateral and borrow. When a loan falls below the
 ///         liquidation threshold, liquidations go through `LiquidationAuction`: liquidators bid
-///         blind on how much of the bonus they give back, and the borrower keeps the change.
+///         blind on how much of the bonus they give back, and the borrower keeps the surplus.
 contract LendingPool {
     using SafeERC20 for IERC20;
 
@@ -28,7 +28,7 @@ contract LendingPool {
     uint256 public collateralFactorBps = 7_500; // 75% max LTV
     uint256 public liquidationThresholdBps = 8_000; // 80% liquidation threshold
     uint256 public liquidationIncentiveBps = 1_000; // 10% bonus on repaid debt
-    uint256 public protocolShareBps = 0; // share of the bonus to the protocol (0 in Change)
+    uint256 public protocolShareBps = 0; // share of the bonus to the protocol (0 in Surplus)
     uint256 public closeFactorBps = 5_000; // 50% of the debt per liquidation
     uint256 public rateBps = 500; // 5% APR simple interest
 

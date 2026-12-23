@@ -1,85 +1,84 @@
-# FHEVM Hardhat template
+# Surplus
 
-Hardhat 3 template for building confidential smart contracts with [FHEVM](https://docs.zama.org/protocol). Uses Viem,
-`node:test`, Ignition, and [`@fhevm/hardhat-plugin-v3`](https://www.npmjs.com/package/@fhevm/hardhat-plugin-v3).
+**Get liquidated. Keep the surplus.**
 
-Docs: [FHEVM Hardhat guide](https://docs.zama.org/protocol/solidity-guides/hardhat/overview).
+Surplus is a small lending market on BNB Chain where liquidations are **sealed-bid auctions**. When a loan goes underwater, liquidators do not race each other — they submit **encrypted bids** of how much of their liquidation bonus they will give back to the borrower. The contract finds the best bid on ciphertext with Zama's FHE, reveals only the winner, and the borrower keeps the difference.
 
-## Requirements
+- Track: **Zama — Confidential Onchain Finance** (BNB Chain Privacy Hackathon, HackQuest)
+- Network: **BNB Smart Chain testnet (chain 97)**
+- Built on: **Zama Protocol FHE** (`@fhevm/solidity 0.14.9`), Hardhat 3, viem
 
-- Node.js 22.23.4 or later
+## For judges — start here
 
-## Install and test
+_To be filled once the testnet run is recorded in [`docs/runs/`](docs/runs/)._
+
+| Claim | Check it here | What you should see |
+|---|---|---|
+| The loan, the price drop and the auction | _tx link_ | health factor below 1, auction opened |
+| Bids are encrypted | _tx links_ | encrypted inputs on-chain, no plaintext bids |
+| Only the winner is revealed | _tx link_ | `close` makes two handles publicly decryptable |
+| The borrower gets the surplus back | _tx link_ | collateral rebate transferred to the borrower |
+| Tests | `npm test` | 13 passing |
+
+## The idea
+
+Today on a lending market (Venus, Lista), when your loan is liquidated the liquidator repays your debt and takes your collateral **plus a bonus** (about 10%). The bonus goes to whichever bot is fastest. In the Dec 4–5, 2026 crash, Venus liquidators repaid **$13.6M across 3,095 liquidations** in about two hours — roughly **$1.36M of borrower collateral went to bonuses**.
+
+Surplus replaces "first caller wins" with a blind auction:
+
+- **Bids are encrypted** (`externalEuint128` → `FHE.fromExternal`). No one — not the borrower, not the other liquidators, not the contract — sees a bid.
+- The contract keeps the **best bid** and the **winner's address** on ciphertext (`FHE.gt`, `FHE.select`, including `eaddress` select).
+- At close, **only the winner's bid and address** are made publicly decryptable (`FHE.makePubliclyDecryptable`) and verified on-chain against Zama's KMS signatures (`FHE.checkSignatures`).
+- Settlement pays the winner the collateral minus the returned bonus, and **pays the borrower the returned bonus**.
+- **Losing bids stay encrypted forever.** There is no path to decrypt them.
+
+**Example.** Debt $100, collateral $110, bonus $10.
+Today: the fastest bot repays $100, takes $110, keeps $10. Borrower gets $0.
+Surplus: bids are "bonus I give back" — A $2, B $6, C $4. **B wins**, takes $4, borrower gets **$6**.
+
+### What stays private
+
+| Encrypted | Public |
+|---|---|
+| every bid amount | that an auction exists for a liquidatable loan |
+| the current best bid | the loan's collateral and debt |
+| the winner's address, until close | the winning bid and the winner after the KMS reveal |
+| losing bids, forever | the borrower's rebate |
+
+See [`PLAN.md`](PLAN.md) for the full plan and threat model, and [`RESEARCH.md`](RESEARCH.md) for the sources and numbers.
+
+## Contracts
+
+| Contract | What it does |
+|---|---|
+| `contracts/mocks/MockToken.sol` | mock ERC-20 with a faucet (mBNB collateral, mUSD debt) — **testnet mock** |
+| `contracts/mocks/MockOracle.sol` | settable price — the drop that triggers liquidation — **testnet mock** |
+| `contracts/LendingPool.sol` | supply, borrow, repay, simple interest, health factor, `openAuction` |
+| `contracts/LiquidationAuction.sol` | sealed bids, best bid + winner on ciphertext, reveal, settle, borrower rebate |
+
+Risk parameters: 75% max LTV, 80% liquidation threshold, 10% liquidation incentive, 0% protocol share, 50% close factor, 5% APR simple interest.
+
+## Run it
 
 ```bash
-npm install
+npm ci
 npm run compile
-npm test
+npm test            # 13 tests on the local FHEVM mock
 ```
 
-## Local node
-
-Start the node:
+Deploy to BNB Smart Chain testnet (needs `BSC_TESTNET_RPC_URL` and `BSC_TESTNET_PRIVATE_KEY` in the environment or Hardhat keystore):
 
 ```bash
-npm run chain
+npm run deploy:bscTestnet
 ```
 
-In a second terminal, deploy `FHECounter`:
+## Limits (honest)
 
-```bash
-npm run deploy:localhost
-```
-
-## Tasks
-
-Replace `<ADDRESS>` with the address printed by `deploy:localhost` (`FHECounterModule#FHECounter - 0x…`).
-
-```bash
-npx hardhat --network localhost counter increment <ADDRESS> 2
-npx hardhat --network localhost counter decrement <ADDRESS> 1
-npx hardhat --network localhost counter decrypt-count <ADDRESS>
-npx hardhat --network localhost accounts
-```
-
-## Deploy to a public network
-
-`FHECounter` inherits `ZamaMultiChainConfig`, so it can be deployed to any
-[supported FHEVM network](https://docs.zama.org/protocol/solidity-guides/confidential-smart-contracts/configure) without
-changing the contract.
-
-Sepolia is pre-configured in `hardhat.config.ts`. Store your credentials in the Hardhat keystore:
-
-```bash
-npx hardhat keystore set SEPOLIA_RPC_URL
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY
-npx hardhat keystore set ETHERSCAN_API_KEY
-```
-
-Deploy and verify:
-
-```bash
-npm run deploy:sepolia
-npm run verify:sepolia -- <ADDRESS>
-```
-
-To deploy to another supported network, add a network entry to `hardhat.config.ts` and run
-`npx hardhat ignition deploy --network <NETWORK> ignition/modules/FHECounter.ts`.
-
-> The plugin's encryption and decryption work on development networks only: in-process Hardhat, `hardhat node`, and
-> anvil.
-
-## Scripts
-
-| Script                  | Description                        |
-| ----------------------- | ---------------------------------- |
-| `npm run compile`       | Compile contracts                  |
-| `npm test`              | Run tests                          |
-| `npm run test:coverage` | Run tests with coverage            |
-| `npm run lint`          | Run ESLint and Prettier checks     |
-| `npm run build:ts`      | Type-check TypeScript              |
-| `npm run clean`         | Remove build and deployment output |
+- The pool, tokens and oracle are **testnet mocks**; a real lending market would plug the auction into its own liquidation path.
+- Health factors are public by design. Surplus does not hide who is liquidatable — it changes who gets the bonus.
+- The auction is a single sealed-bid round per liquidation, not a full order book.
+- A borrower cannot withdraw collateral while their auction is active.
 
 ## License
 
-[BSD-3-Clause-Clear](LICENSE)
+MIT (see `LICENSE`).

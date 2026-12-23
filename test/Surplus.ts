@@ -12,7 +12,7 @@ function near(actual: bigint, expected: bigint, tol = 10n ** 12n) {
   assert.ok(diff <= tol, `expected ~${expected}, got ${actual} (diff ${diff})`);
 }
 
-void describe('Change', async function () {
+void describe('Surplus', async function () {
   const connection = await network.create();
   const { viem, fhevm, networkHelpers } = connection;
 
@@ -124,7 +124,7 @@ void describe('Change', async function () {
     await assert.rejects(pool.write.withdrawCollateral([1n], { account: alice.account }), /auction active/);
   });
 
-  void it('sealed bids: the highest give-back wins and the borrower keeps the change', async function () {
+  void it('sealed bids: the highest give-back wins and the borrower keeps the surplus', async function () {
     const f = await liquidatableFixture();
     const { alice, bob, carol, dave, collateral, debt, pool, auction } = f;
     await pool.write.openAuction([alice.account.address]);

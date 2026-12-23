@@ -2,10 +2,8 @@ import fhevmPlugin from '@fhevm/hardhat-plugin-v3';
 import hardhatToolboxViemPlugin from '@nomicfoundation/hardhat-toolbox-viem';
 import { configVariable, defineConfig } from 'hardhat/config';
 
-import templateTasks from './tasks/index.js';
-
 export default defineConfig({
-  plugins: [hardhatToolboxViemPlugin, fhevmPlugin, templateTasks],
+  plugins: [hardhatToolboxViemPlugin, fhevmPlugin],
   solidity: {
     profiles: {
       default: {
@@ -40,10 +38,18 @@ export default defineConfig({
       url: configVariable('SEPOLIA_RPC_URL'),
       accounts: [configVariable('SEPOLIA_PRIVATE_KEY')],
     },
+    // BNB Smart Chain testnet (chain 97) — the hackathon network.
+    bscTestnet: {
+      type: 'http',
+      chainType: 'l1',
+      chainId: 97,
+      url: configVariable('BSC_TESTNET_RPC_URL'),
+      accounts: [configVariable('BSC_TESTNET_PRIVATE_KEY')],
+    },
   },
   verify: {
     etherscan: {
-      apiKey: configVariable('ETHERSCAN_API_KEY'),
+      apiKey: configVariable('BSCSCAN_API_KEY'),
     },
   },
 });

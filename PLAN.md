@@ -1,8 +1,8 @@
-# Change — "Get liquidated. Keep the change."
+# Surplus — "Get liquidated. Keep the surplus."
 
 **BNB Chain Privacy Hackathon (HackQuest) — track: Zama, "Confidential Onchain Finance"**
 Deadline: **2027-01-15 23:59 UTC**. Build started 2026-12-23.
-Folder: `coding projects/keepchange` · Status: FHEVM Hardhat template installed, compiles, local mock tests pass (3/3).
+Folder: `coding projects/surplus` · Status: contracts written, 13/13 local FHEVM mock tests pass.
 
 ---
 
@@ -16,11 +16,11 @@ Folder: `coding projects/keepchange` · Status: FHEVM Hardhat template installed
 | Divvy (private Flap dividends) | Flap | Good flip, but Flap beta integration unconfirmed and $5k prize |
 | Hidden short interest | Zama | Best story, but a full lending market and repeats confidential-lending prior art |
 | Quietdrop (private airdrop claim) | Zama | Self-serve and simple, but soft pain |
-| **Change (this)** | **Zama** | **Real money lost at the bottleneck; FHE is the mechanism; lane empty** |
+| **Surplus (this)** | **Zama** | **Real money lost at the bottleneck; FHE is the mechanism; lane empty** |
 
 **Decisions locked in**
 - **Free to build and demo:** BSC testnet only (chain 97), mock tokens, no real funds.
-- **Self-serve:** we build our own small lending market so a borrower uses Change directly — no protocol has to integrate.
+- **Self-serve:** we build our own small lending market so a borrower uses Surplus directly — no protocol has to integrate.
 - **FHE is load-bearing:** sealed bids only work because bids stay encrypted.
 - **One job:** a lending market where liquidations are sealed-bid auctions and the borrower keeps the bonus.
 - **Fallback:** if the sealed-bid auction is not working end-to-end on testnet by **Dec 31**, switch to Off-Book.
@@ -56,19 +56,19 @@ Submission: working app on BSC testnet; contract + frontend code; live website; 
 
 - **Dated moment:** the Dec 4–5, 2026 crash. Crypto fell ~20% after the Dec 2 NSA post-quantum warning; BTC hit $40.8k; $4.4B liquidated across exchanges.
 - **Measured pain (Venus, from Venus's own risk report):** on Dec 4–5, **liquidators repaid $13.6M of debt across 3,095 liquidations** — $13.4M on the BNB Chain Core Pool (5.5% of its $245M borrows); **$9.1M of it in two hours** (22:00–00:00). Dec 3–5: **$18.6M of collateral seized**. At Venus's ~10% liquidation incentive, roughly **$1.36M of borrower collateral went to bonuses in two hours** — about half to the protocol, half to liquidators/bots. (Arithmetic to verify before quoting; see RESEARCH.md.)
-- **One-sentence flip:** **"Liquidators bid blind. The borrower keeps the bonus."** / **"Get liquidated. Keep the change."**
+- **One-sentence flip:** **"Liquidators bid blind. The borrower keeps the bonus."** / **"Get liquidated. Keep the surplus."**
 - **Sponsor-only mechanism (FHE):** liquidators submit **sealed bids** of how much of their bonus they will give back. The contract compares bids **on ciphertext** (`FHE.gt` + `FHE.select`), keeps the best bid and the winner's address encrypted (`eaddress` select), and at close makes **only the winner** publicly decryptable through Zama's KMS. Losing bids are never revealed to anyone.
 - **Keep-the-upside:** the borrower is still liquidated (debt repaid), but keeps most of the liquidator's bonus instead of losing it to a bot.
 
 ### The relatable story (Ada)
 > Ada deposits $110 of BNB and borrows $100. The price drops. She gets liquidated.
 > Today: a bot repays her $100, takes her $110, keeps the $10 bonus. Ada gets nothing back.
-> With Change: liquidators bid blind on how much of the bonus they'll return. The best bid wins. **Ada gets $6 back.**
+> With Surplus: liquidators bid blind on how much of the bonus they'll return. The best bid wins. **Ada gets $6 back.**
 
 ### Example numbers
 - Debt $100, collateral $110, health < 1.
 - Today: fastest bot repays $100, takes $110, keeps $10. Borrower gets $0.
-- Change: bids are "bonus I will give back": A returns $2, B returns $6, C returns $4 → **B wins**, takes $4, borrower gets **$6**.
+- Surplus: bids are "bonus I will give back": A returns $2, B returns $6, C returns $4 → **B wins**, takes $4, borrower gets **$6**.
 
 ### What it solves / what it does not
 - Solves: the borrower's liquidation bonus is auctioned back to them; liquidators compete on price, not gas.
@@ -106,7 +106,7 @@ Submission: working app on BSC testnet; contract + frontend code; live website; 
 5. **Tests** (`test/`): pool math, interest, health factor, liquidation trigger, bid ordering, ties, minimum bid, late bid, double settle, losing bids never decrypted, rebate amount, access control — all on the local FHEVM mock.
 
 ### App (`app/` or `frontend/`)
-- **Borrower view (Ada):** deposit collateral, borrow, health bar, "auction open" state, receipt comparing old way ($0) vs Change (+$6).
+- **Borrower view (Ada):** deposit collateral, borrow, health bar, "auction open" state, receipt comparing old way ($0) vs Surplus (+$6).
 - **Liquidator view:** submit a sealed bid (encrypts the number in the browser with Zama SDK), see your bid as a ciphertext handle, raise it while open.
 - **Verify page:** auction tx, the encrypted losing bids still on-chain, the winner reveal, the settlement tx, the rebate tx.
 
@@ -147,5 +147,5 @@ Submission: working app on BSC testnet; contract + frontend code; live website; 
 ## 6. Verified facts (2026-12-23)
 - BSC testnet chain 97 reachable; Zama contracts deployed: ACL `0x9Adac873Ae2f737AF011f0778305Cff0B220ac36`, FHEVMExecutor `0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08`, KMSVerifier `0x1F7CAD0c05fDED5F988683AdfDB4F242b310cdcB`, cUSDCMock `0xbD875FBC6048461f703691793049Da082CeF9e78`, USDCMock `0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc`; relayer `https://relayer.testnet.zama.org`.
 - `@fhevm/solidity@0.14.9`: `FHE.gt(euint64,euint64)`, `FHE.select(ebool, euint64 / euint32 / eaddress)`, `FHE.makePubliclyDecryptable(euint64/euint32)`, `FHE.checkSignatures` all exist.
-- `@openzeppelin/confidential-contracts@0.5.3` ships `ERC7984ERC20Wrapper`, `ERC7984Freezable`, `ERC7984Restricted` (not needed for Change's core; useful if we add confidential balances later).
+- `@openzeppelin/confidential-contracts@0.5.3` ships `ERC7984ERC20Wrapper`, `ERC7984Freezable`, `ERC7984Restricted` (not needed for Surplus's core; useful if we add confidential balances later).
 - Local template: `npm ci`, `npm run compile` (solc 0.8.27), `npm test` 3/3 passing.

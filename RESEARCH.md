@@ -1,4 +1,4 @@
-# Research — BNB Chain Privacy Hackathon: user bottlenecks, the numbers, and why Change
+# Research — BNB Chain Privacy Hackathon: user bottlenecks, the numbers, and why Surplus
 
 Collected 2026-12-23. Sources listed at the end of each section.
 
@@ -46,7 +46,7 @@ Collected 2026-12-23. Sources listed at the end of each section.
 ### Rough arithmetic on the Dec 4–5 crash (to verify before quoting)
 - $13.6M debt repaid × ~10% incentive ≈ **$1.36M of borrower collateral went to liquidation bonuses** in two hours.
 - About half (~$0.68M) went to the protocol; about half (~$0.68M) went to liquidators/bots.
-- In Change's design the sealed-bid auction is over the liquidator's share (~5%): bidders return part of it to the borrower. If bidders returned half, borrowers would recover roughly **$0.34M** in that one cascade.
+- In Surplus's design the sealed-bid auction is over the liquidator's share (~5%): bidders return part of it to the borrower. If bidders returned half, borrowers would recover roughly **$0.34M** in that one cascade.
 
 ### Academic research
 - **Qin et al., "An Empirical Study of DeFi Liquidations: Incentives, Risks, and Instabilities" (ACM IMC 2021, arXiv 2106.06389):** existing liquidation designs "well incentivize liquidators but sell excessive amounts of discounted collateral at the borrowers' expenses." Liquidators made on average **$31.62K profit each**; the most active liquidator did **2,482 liquidations** for **$741.75K** profit.
@@ -89,7 +89,7 @@ Collected 2026-12-23. Sources listed at the end of each section.
 2. **The most expensive moment for a lending user is liquidation**, and it happens in cascades: Dec 4–5, 2026 — **$13.6M repaid across 3,095 liquidations in about two hours** on Venus Core Pool; **$18.6M collateral seized Dec 3–5**.
 3. **The borrower pays a ~10% bonus** on top of losing collateral; academic work says the design favours liquidators over borrowers.
 4. **The privacy fix for the health factor is taken** (CipherLend; GhostLend prior art). **The bonus is not** — no entry does liquidation auctions.
-5. **Change is the only idea that:**
+5. **Surplus is the only idea that:**
    - addresses a bottleneck where the user loses money **in the moment** (the bonus),
    - needs FHE as the mechanism (sealed bids; public bids break the auction),
    - has an empty lane (0 of 123 entries),
