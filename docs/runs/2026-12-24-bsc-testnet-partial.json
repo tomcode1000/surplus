@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-24",
+  "network": "bsc-testnet",
+  "chainId": 97,
+  "deployer": "0x8AD7C99fC8c6ccE6de5BF28ABd2d76C4B6A76709",
+  "status": "partial — 3 of 4 contracts deployed; LendingPool deployment pending a small tBNB top-up (gas price 0.1 gwei, need 0.000343 tBNB, had 0.000284 tBNB)",
+  "deployed": [
+    { "name": "MockToken mBNB (collateral)", "address": "0xe9D4FCa73fD4440bcF6537A85D91275DaB9D454D", "decimals": 18 },
+    { "name": "MockToken mUSD (debt)", "address": "0x10e52AE1548EC0603391f1154747dEC036c8C1F1", "decimals": 18 },
+    { "name": "MockOracle (1 mBNB = 100 mUSD)", "address": "0xEd3c4b617910d56042195fE15cBE11eDfc6276B1" }
+  ],
+  "pending": ["LendingPool (deploys its own LiquidationAuction)"],
+  "notes": "First attempt used the unoptimised build (5.70M gas); switched to the optimizer profile (3.43M gas). Deploy scripts: scripts/deploy.mjs, scripts/deploy-pool.mjs."
+}
