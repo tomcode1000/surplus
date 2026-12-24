@@ -1,4 +1,4 @@
-import { CONFIG, ABIS, publicClient, fmt, fmtUsd, short, initTheme } from './shared.js';
+import { CONFIG, ABIS, publicClient, fmt, fmtUsd, short, initTheme, paintIcons, ICONS } from './shared.js';
 
 initTheme();
 const $ = (id) => document.getElementById(id);
@@ -41,12 +41,13 @@ function paint(d) {
   $('side-max').textContent = fmt(maxGiveBack, 18, 0) + ' mUSD';
   $('side-bids').textContent = anyBid ? '2 sealed' : '0';
 
+  paintIcons();
   const rows = [];
   const row = (letter, color, name, addr, bid, seen, status) => `
     <div class="list-row">
       <div class="asset"><span class="tok" style="background:${color}">${letter}</span><div><b>${name}</b><small>${short(addr)}</small></div></div>
-      <span class="${bid === 'encrypted' ? 'mono muted' : ''}">${bid}</span>
-      <span class="muted">${seen}</span>
+      <span class="${bid === 'encrypted' ? 'mono muted' : ''}">${bid === 'encrypted' ? ICONS.lock + ' encrypted' : bid}</span>
+      <span class="muted">${seen.includes('never') ? ICONS.eyeOff + ' ' : ''}${seen}</span>
       <span>${status}</span>
       <span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></span>
     </div>`;

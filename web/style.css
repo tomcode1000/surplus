@@ -215,3 +215,15 @@ footer a { color: var(--text); }
   .links { display: none; }
 }
 @media (max-width: 560px) { .wrap { padding: 0 16px; } .strip-cols { grid-template-columns: 1fr; } .strip-col { border-left: 0; padding-left: 0; } }
+
+/* icons */
+[data-icon] { display: inline-flex; align-items: center; justify-content: center; }
+.tok svg { width: 62%; height: 62%; display: block; }
+.v-chip svg { width: 15px; height: 15px; flex: none; }
+.strip-col .k svg, .strip-side .k svg { opacity: .7; }
+.hero-stat .k svg { opacity: .7; }
+.det-row .k svg { opacity: .7; }
+.net .tok svg { width: 14px; height: 14px; }
+.hero-chip .hicon { width: 16px; height: 16px; border-radius: 50%; overflow: hidden; display: inline-flex; }
+.hero-chip .hicon svg { width: 16px; height: 16px; }
+.btn svg { flex: none; }

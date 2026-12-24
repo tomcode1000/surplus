@@ -70,6 +70,27 @@ export const ABIS = {
   ],
 };
 
+
+// ── icons (inline SVG, no blank placeholders) ────────────
+export const ICONS = {
+  surplus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6"/><path d="M8 6h10v10"/></svg>',
+  bnb: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5 7.2 7.3l1.9 1.9L12 6.3l2.9 2.9 1.9-1.9L12 2.5Zm-5.6 5.6L4.5 10l1.9 1.9L8.3 10 6.4 8.1Zm11.2 0L15.7 10l1.9 1.9L19.5 10l-1.9-1.9ZM12 8.2 9.4 10.8 12 13.4l2.6-2.6L12 8.2Zm-5.6 4.6L4.5 14.7l1.9 1.9 1.9-1.9-1.9-1.9Zm11.2 0-1.9 1.9 1.9 1.9 1.9-1.9-1.9-1.9ZM12 15.1l-2.6 2.6L12 20.3l2.6-2.6L12 15.1Z"/></svg>',
+  tslab: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0f3d2e"/><path d="M6 7.5h12v2.4h-4.8V18h-2.4V9.9H6V7.5Z" fill="#fff"/></svg>',
+  musd: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2775ca"/><path d="M12 5.5v13M15 8.6c-.6-.8-1.7-1.2-3-1.2-1.8 0-3 .9-3 2.1 0 1.2 1 1.8 3 2.2 2 .4 3 1 3 2.2 0 1.2-1.2 2.1-3 2.1-1.3 0-2.4-.4-3-1.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  venus: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#6b4cf6"/><path d="M7 8h2.4l2.6 6 2.6-6H17l-4.3 9h-1.4L7 8Z" fill="#fff"/></svg>',
+  zama: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#111827" stroke="#3b4a6b" stroke-width="1.5"/><path d="M7.5 8h9l-6.5 8h6.5" fill="none" stroke="#9db4ff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  wallet: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h12v4"/><path d="M3 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><circle cx="16.5" cy="14" r="1.2" fill="currentColor" stroke="none"/></svg>',
+  coin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M14.6 9.6c-.5-.6-1.4-1-2.6-1-1.5 0-2.5.7-2.5 1.7 0 1 .8 1.5 2.5 1.8 1.7.3 2.5.8 2.5 1.8s-1 1.7-2.5 1.7c-1.1 0-2-.3-2.6-1"/></svg>',
+  activity: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg>',
+  price: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 10 11l4 4 6-7"/><path d="M15 8h5v5"/></svg>',
+  clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  gavel: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 4 6 6-2 2-6-6 2-2ZM4 20l8-8"/><path d="m9 9 6 6"/></svg>',
+  lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  eyeOff: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.4 2.6-3 4M6.6 6.7C4.4 8.2 2.7 10.4 2 12c1 2.5 5 7 10 7 1.6 0 3.1-.4 4.4-1.1"/></svg>',
+  arrowUpRight: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>',
+  shield: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6l-7-3Z"/></svg>',
+};
+
 export const RPC = ['https://97.rpc.thirdweb.com', 'https://bsc-testnet-rpc.publicnode.com'];
 export const publicClient = createPublicClient({ chain: CHAIN, transport: fallback(RPC.map((u) => http(u, { timeout: 20000 })), { retryCount: 3, retryDelay: 800 }) });
 
@@ -78,6 +99,10 @@ export const fmtUsd = (v) => '$' + fmt(v, 18, 2);
 export const short = (a) => (a ? a.slice(0, 6) + '…' + a.slice(-4) : '');
 export const txLink = (h) => `https://testnet.bscscan.com/tx/${h}`;
 export const addrLink = (a) => `https://testnet.bscscan.com/address/${a}`;
+
+export function paintIcons() {
+  document.querySelectorAll('[data-icon]').forEach((el) => { const n = el.dataset.icon; if (ICONS[n]) el.innerHTML = ICONS[n]; });
+}
 
 // ── theme (black and white backgrounds) ──────────────────
 export function initTheme() {

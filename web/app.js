@@ -1,6 +1,7 @@
-import { CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink } from './shared.js';
+import { CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js';
 
 initTheme();
+paintIcons();
 const $ = (id) => document.getElementById(id);
 let account = null;
 

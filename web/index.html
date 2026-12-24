@@ -21,7 +21,7 @@
         <a href="app.html#verify">Verify<span class="badge">PROOF</span></a>
       </nav>
       <div class="nav-right">
-        <span class="net"><span class="tok">B</span>BNB Chain Testnet <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span>
+        <span class="net"><span class="tok" data-icon="bnb" style="background:#f0b90b;color:#111"></span>BNB Chain Testnet <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span>
         <button class="icon-btn" data-theme-toggle title="Switch theme" aria-label="Switch theme"></button>
         <a class="btn btn-outline" href="app.html">Open App</a>
       </div>
@@ -32,7 +32,7 @@
     <!-- hero banner (Radiant gradient banner) -->
     <section class="hero-banner">
       <div>
-        <span class="hero-chip"><i></i>Zama FHE · BNB Chain Testnet · Venus TSLAB</span>
+        <span class="hero-chip"><span class="hicon" data-icon="zama"></span>Zama FHE · BNB Chain Testnet · Venus TSLAB</span>
         <h1>Get liquidated? Keep the surplus.</h1>
         <p>When your loan goes underwater, a bot takes your collateral <b>and the bonus on top</b>. Surplus turns that moment into a blind auction — liquidators bid how much of the bonus they'll give back, and <b>you keep it</b>.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -43,7 +43,7 @@
       <div class="hero-stats">
         <div class="hero-stat">
           <div class="k">Paid to bots · Dec 4–5 crash</div>
-          <div class="v"><i></i>≈$1.36M</div>
+          <div class="v"><span class="hicon" data-icon="gavel" style="width:20px;height:20px"></span>≈$1.36M</div>
         </div>
         <div class="hero-stat">
           <div class="k">Borrower keeps · live auction 1</div>
@@ -56,19 +56,19 @@
     <section class="strip">
       <div class="strip-card">
         <div class="strip-cols">
-          <div class="strip-col"><div class="k">Total supplied</div><div class="v" id="s-supplied">—</div><div class="s">mUSD in the pool</div></div>
-          <div class="strip-col"><div class="k">Borrowed</div><div class="v" id="s-borrowed">—</div><div class="s">by Alice, against TSLAB</div></div>
-          <div class="strip-col"><div class="k">TSLAB price</div><div class="v" id="s-price">—</div><div class="s">Venus oracle, demo drill</div></div>
-          <div class="strip-col"><div class="k">Alice's health factor</div><div class="v" id="s-health">—</div><div class="s" id="s-health-sub">below 1 = liquidatable</div></div>
+          <div class="strip-col"><div class="k"><span data-icon="coin"></span>Total supplied</div><div class="v" id="s-supplied">—</div><div class="s">mUSD in the pool</div></div>
+          <div class="strip-col"><div class="k"><span data-icon="wallet"></span>Borrowed</div><div class="v" id="s-borrowed">—</div><div class="s">by Alice, against TSLAB</div></div>
+          <div class="strip-col"><div class="k"><span data-icon="price"></span>TSLAB price</div><div class="v" id="s-price">—</div><div class="s">Venus oracle, demo drill</div></div>
+          <div class="strip-col"><div class="k"><span data-icon="activity"></span>Alice's health factor</div><div class="v" id="s-health">—</div><div class="s" id="s-health-sub">below 1 = liquidatable</div></div>
         </div>
       </div>
       <div class="strip-card strip-side">
-        <div class="k">Auction 1 <span class="chip" id="side-state"><i></i>—</span></div>
+        <div class="k"><span><span data-icon="gavel"></span> Auction 1</span> <span class="chip" id="side-state"><i></i>—</span></div>
         <div class="v" id="side-repay">—</div>
         <div class="chips">
-          <span class="chip">Repay <b id="side-repay-chip">—</b></span>
-          <span class="chip">Max give-back <b id="side-max">—</b></span>
-          <span class="chip">Bids <b id="side-bids">—</b></span>
+          <span class="chip"><span data-icon="coin"></span>Repay <b id="side-repay-chip">—</b></span>
+          <span class="chip"><span data-icon="gavel"></span>Max give-back <b id="side-max">—</b></span>
+          <span class="chip"><span data-icon="lock"></span>Bids <b id="side-bids">—</b></span>
         </div>
       </div>
     </section>
