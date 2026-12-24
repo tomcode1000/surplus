@@ -117,6 +117,7 @@ function updateBidUI(a) {
   $('bid-keep').textContent = amt > 0 ? (Number(formatUnits(maxGiveBack, 18)) - amt).toFixed(2) + ' mUSD' : '·';
 }
 $('bid-amt').addEventListener('input', () => lastAuction && updateBidUI(lastAuction));
+if ($('bid-max-btn')) $('bid-max-btn').addEventListener('click', () => { if (lastAuction) { $('bid-amt').value = formatUnits(lastAuction[2], 18); updateBidUI(lastAuction); } });
 
 // ── market actions ───────────────────────────────────────
 const ACTS = {
