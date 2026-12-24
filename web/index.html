@@ -63,6 +63,15 @@
           <div class="strip-col"><div class="k"><span data-icon="price"></span>TSLAB price</div><div class="v" id="s-price">—</div><div class="s">Venus oracle, demo drill</div></div>
           <div class="strip-col"><div class="k"><span data-icon="activity"></span>Alice's health factor</div><div class="v" id="s-health">—</div><div class="s" id="s-health-sub">below 1 = liquidatable</div></div>
         </div>
+        <div class="flow">
+          <div class="flow-step"><span class="tok" data-icon="lock" style="background:#2a2a2e;width:30px;height:30px"></span><div><b>Sealed bid</b><small>encrypted in the liquidator's browser</small></div></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><span class="tok" data-icon="zama" style="width:30px;height:30px"></span><div><b>FHE compares</b><small>FHE.gt + FHE.select on ciphertext</small></div></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><span class="tok" data-icon="shield" style="background:#0f9d6b;width:30px;height:30px"></span><div><b>Winner revealed</b><small>only the winning bid + address</small></div></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><span class="tok" data-icon="coin" style="background:#2470ff;width:30px;height:30px"></span><div><b>You keep the surplus</b><small>the give-back lands in your wallet</small></div></div>
+        </div>
       </div>
       <div class="strip-card strip-side">
         <div class="k"><span><span data-icon="gavel"></span> Auction 1</span> <span class="chip" id="side-state"><i></i>—</span></div>

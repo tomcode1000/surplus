@@ -4,6 +4,8 @@ initTheme();
 paintIcons();
 const $ = (id) => document.getElementById(id);
 let account = null;
+let auctionId = 1n;
+const KEEPER = localStorage.getItem('surplus-keeper') || 'http://127.0.0.1:8787';
 
 $('pool-chip').href = addrLink(CONFIG.pool);
 $('auction-chip').href = addrLink(CONFIG.auction);
@@ -37,7 +39,11 @@ async function refresh() {
     const [price, supplied, a] = await Promise.all([
       publicClient.readContract({ address: CONFIG.priceSource, abi: ABIS.price, functionName: 'price' }),
       publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'suppliedOf', args: [CONFIG.dave] }),
-      publicClient.readContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'getAuction', args: [1n] }),
+      (async () => {
+        const count = await publicClient.readContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'auctionCount' });
+        auctionId = count > 0n ? count : 1n;
+        return publicClient.readContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'getAuction', args: [auctionId] });
+      })(),
     ]);
     $('p-price').textContent = '$' + fmt(price, 18, 0);
     $('p-supplied').textContent = fmt(supplied, 18, 0);
@@ -82,6 +88,7 @@ function auctionState(a) {
 }
 function paintAuction(a) {
   lastAuction = a;
+  if ($('a-title')) $('a-title').textContent = 'Auction #' + auctionId;
   const [, repay, maxGiveBack, deadline, closed, settled, anyBid, bidH, winH, winner, winningBid] = a;
   $('a-state').textContent = auctionState(a);
   $('a-repay-big').textContent = fmt(repay, 18, 0) + ' mUSD';
@@ -98,8 +105,8 @@ function paintAuction(a) {
   $('bid-max').textContent = fmt(maxGiveBack, 18, 2) + ' mUSD';
   $('close-btn').disabled = !(anyBid && !closed && !settled && Math.floor(Date.now() / 1000) >= Number(deadline));
   $('cancel-btn').disabled = !(!anyBid && !closed && !settled && Math.floor(Date.now() / 1000) >= Number(deadline));
-  $('close-btn').onclick = () => doTx('close', [1n], 'close');
-  $('cancel-btn').onclick = () => doTx('cancelExpired', [1n], 'cancelExpired');
+  $('close-btn').onclick = () => doTx('close', [auctionId], 'close');
+  $('cancel-btn').onclick = () => doTx('cancelExpired', [auctionId], 'cancelExpired');
 }
 function updateBidUI(a) {
   const [, , maxGiveBack, deadline, closed, settled] = a;
@@ -204,7 +211,7 @@ $('bid-btn').addEventListener('click', async () => {
     const { encryptedValues, inputProof } = await fhevm.encryptValues({ values: [{ type: 'euint128', value: giveBack }], contractAddress: CONFIG.auction, userAddress: account });
     const wallet = walletFor(account);
     msg('bid-msg', 'Submitting encrypted bid…');
-    const h = await wallet.writeContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'submitBid', args: [1n, encryptedValues[0], inputProof] });
+    const h = await wallet.writeContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'submitBid', args: [auctionId, encryptedValues[0], inputProof] });
     const r = await publicClient.waitForTransactionReceipt({ hash: h });
     msg('bid-msg', r.status === 'success' ? 'Sealed bid submitted — nobody can read it. tx ' + h.slice(0, 12) + '…' : 'Bid failed', r.status === 'success' ? 'ok' : 'err');
     await refresh();
@@ -221,6 +228,31 @@ async function doTx(fn, args, label) {
     msg('a-msg', r.status === 'success' ? label + ' done: ' + h.slice(0, 12) + '…' : label + ' failed', r.status === 'success' ? 'ok' : 'err');
     await refresh();
   } catch (e) { msg('a-msg', (e.shortMessage || e.message || String(e)).slice(0, 200), 'err'); }
+}
+
+
+// ── demo keeper ──────────────────────────────────────────
+async function pollDemo() {
+  try {
+    const r = await fetch(KEEPER + '/status');
+    const j = await r.json();
+    $('demo-state').textContent = j.state || 'idle';
+    if (j.msg) msg('demo-msg', j.msg + (j.auctionId ? ` · auction #${j.auctionId}` : ''), j.state === 'error' ? 'err' : (j.state === 'settled' || j.state === 'closed' ? 'ok' : ''));
+  } catch (e) { $('demo-state').textContent = 'keeper offline'; }
+}
+const demoBtn = $('demo-btn');
+if (demoBtn) {
+  demoBtn.addEventListener('click', async () => {
+    try {
+      msg('demo-msg', 'Starting the demo on BNB Chain testnet…');
+      const r = await fetch(KEEPER + '/demo', { method: 'POST' });
+      const j = await r.json();
+      $('demo-state').textContent = j.state || 'working';
+      msg('demo-msg', j.msg || 'demo started', '');
+      if (j.state === 'working') pollDemo();
+    } catch (e) { msg('demo-msg', 'Keeper not running. Start it with: node scripts/keeper.mjs', 'err'); }
+  });
+  setInterval(pollDemo, 8000);
 }
 
 // ── verify list ──────────────────────────────────────────

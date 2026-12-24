@@ -44,7 +44,7 @@
             <span class="v-chip"><span class="tok" data-icon="tslab" style="width:16px;height:16px"></span>Venus TSLAB</span>
             <span class="v-chip"><span class="tok" data-icon="musd" style="width:16px;height:16px"></span>mUSD debt</span>
           </div>
-          <p class="v-desc">Deposit tokenized stock and borrow mUSD. The limits are Venus's own TSLAB figures: 60% max LTV, liquidated past 70%, 10% bonus. The only thing Surplus changes is the moment of liquidation: the bonus is bid back to you.</p>
+          <p class="v-desc">Deposit TSLAB, borrow mUSD — Venus's own limits (60% LTV, liquidated past 70%, 10% bonus). The bonus is bid back to you.</p>
           <div class="v-by">Description by Surplus · collateral and price from Venus's testnet TSLAB and oracle</div>
           <div class="v-stats">
             <div class="v-stat"><div class="k"><span data-icon="coin"></span> Total supplied</div><div class="v" id="p-supplied">—</div><div class="s">mUSD in the pool</div></div>
@@ -54,11 +54,6 @@
         </div>
 
         <div class="v-side">
-          <div class="v-tabs" id="tabs">
-            <button data-tab="market" class="on">Market</button>
-            <button data-tab="auction">Auction</button>
-            <button data-tab="verify">Verify</button>
-          </div>
           <div class="seg" id="seg-action">
             <button data-act="depositCollateral" class="on">Deposit</button>
             <button data-act="borrow">Borrow</button>
@@ -90,28 +85,38 @@
     <div id="view-auction" class="hide">
       <div class="vault">
         <div>
-          <h1 class="v-title">Surplus <span>Auction #1</span></h1>
+          <h1 class="v-title">Surplus <span id="a-title">Auction</span></h1>
           <div class="v-chips">
             <a class="v-chip mono" id="auction-chip" target="_blank" rel="noreferrer">0x749F…F647 <span data-icon="arrowUpRight"></span></a>
             <span class="v-chip"><span class="tok" data-icon="bnb" style="width:16px;height:16px;background:#f0b90b;color:#111"></span>BNB Chain Testnet</span>
             <span class="v-chip"><span class="tok" data-icon="tslab" style="width:16px;height:16px"></span>Borrower Alice</span>
             <span class="v-chip"><span class="tok" data-icon="tslab" style="width:16px;height:16px"></span>Venus TSLAB</span>
           </div>
-          <p class="v-desc">Alice's loan is liquidated by a sealed-bid auction. Each liquidator sends an encrypted bid: how much of the 10% bonus they will give back to Alice. Nobody sees a bid — the contract compares them on ciphertext and reveals only the winner.</p>
+          <p class="v-desc">Liquidators send encrypted bids of how much of the 10% bonus they give back. Nobody sees a bid; only the winner is revealed.</p>
           <div class="v-by">Description by Surplus · the same loan as Venus's TSLAB market, a different liquidation</div>
           <div class="v-stats">
             <div class="v-stat"><div class="k"><span data-icon="coin"></span> Debt to repay</div><div class="v" id="a-repay-big">—</div><div class="s" id="a-repay">—</div></div>
             <div class="v-stat"><div class="k"><span data-icon="gavel"></span> Max give-back</div><div class="v" id="a-max-big">—</div><div class="s" id="a-max">—</div></div>
             <div class="v-stat"><div class="k"><span data-icon="lock"></span> Bids</div><div class="v-stack"><span class="tok" style="background:#2470ff">B</span><span class="tok" style="background:#8b5cf6">C</span><span class="more" id="a-bids">—</span></div><div class="s">sealed — encrypted on-chain</div></div>
           </div>
+          <div class="panel" style="margin-top:26px">
+            <div class="quote"><span data-icon="gavel"></span> Try the auction yourself</div>
+            <p style="margin-bottom:12px">The demo runs the whole liquidation on BNB Chain testnet: the price drops, the auction opens, and two liquidator bots (Bob and Carol) submit encrypted bids on their own.</p>
+            <div class="eg" style="border-top:0;padding-top:0;margin-top:0">
+              <span class="m">1 · Price drops 60% ($400 → $240) — health factor 1.4 → 0.84</span><span>drill</span>
+              <span class="m">2 · Auction opens: repay 1,000 mUSD, max give-back 100 mUSD</span><span>openAuction</span>
+              <span class="m">3 · Bob and Carol each send a sealed bid</span><span>encrypted</span>
+              <span class="m">4 · After the 10-minute window: close, reveal the winner, settle</span><span>close → settle</span>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+              <button class="btn btn-primary" id="demo-btn">Run the demo</button>
+              <span class="chip" id="demo-state">idle</span>
+            </div>
+            <div class="msg hide" id="demo-msg"></div>
+          </div>
         </div>
 
         <div class="v-side">
-          <div class="v-tabs">
-            <button data-tab="market">Market</button>
-            <button data-tab="auction" class="on">Auction</button>
-            <button data-tab="verify">Verify</button>
-          </div>
           <div class="amt-card">
             <div class="top"><label>Give-back — mUSD (max <span id="bid-max">—</span>)</label><span class="chip"><span class="tok" data-icon="musd" style="width:14px;height:14px"></span>mUSD</span></div>
             <input id="bid-amt" inputmode="decimal" placeholder="0.00" />
