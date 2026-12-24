@@ -1,90 +1,70 @@
 import { CONFIG, ABIS, publicClient, fmt, fmtUsd, short, initTheme } from './shared.js';
 
 initTheme();
-
 const $ = (id) => document.getElementById(id);
 const now = () => Math.floor(Date.now() / 1000);
 
 async function readAll() {
-  const [supplied, borrowed, collateral, health, price, drill, auction] = await Promise.all([
+  const [supplied, borrowed, health, price, drill, auction] = await Promise.all([
     publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'suppliedOf', args: [CONFIG.dave] }),
     publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'debtOf', args: [CONFIG.alice] }),
-    publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'collateralOf', args: [CONFIG.alice] }),
     publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'healthFactor', args: [CONFIG.alice] }),
     publicClient.readContract({ address: CONFIG.priceSource, abi: ABIS.price, functionName: 'price' }),
     publicClient.readContract({ address: CONFIG.priceSource, abi: ABIS.price, functionName: 'drillBps' }),
     publicClient.readContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'getAuction', args: [1n] }),
   ]);
-  return { supplied, borrowed, collateral, health, price, drill, auction };
+  return { supplied, borrowed, health, price, drill, auction };
+}
+function stateOf(a) {
+  const [, , , deadline, closed, settled, anyBid] = a;
+  if (settled) return 'Settled';
+  if (closed) return 'Winner revealed';
+  if (anyBid && now() < Number(deadline)) return 'Bidding open';
+  if (!anyBid && now() >= Number(deadline)) return 'Expired';
+  return 'Open';
 }
 
-function auctionState(a) {
-  const [borrower, repay, maxGiveBack, deadline, closed, settled, anyBid, , , winner, winningBid] = a;
-  if (settled) return { key: 'settled', label: 'Settled', cls: 'good' };
-  if (closed) return { key: 'closed', label: 'Winner revealed', cls: 'good' };
-  if (anyBid && now() < Number(deadline)) return { key: 'bidding', label: 'Bidding open', cls: 'warn' };
-  if (!anyBid && now() >= Number(deadline)) return { key: 'expired', label: 'Expired — no bids', cls: 'bad' };
-  return { key: 'open', label: 'Open', cls: 'warn' };
-}
-
-function paintHero(d) {
-  const [borrower, repay, maxGiveBack, deadline, closed, settled, anyBid, bestBidHandle, bestBidderHandle, winner, winningBid] = d.auction;
-  const st = auctionState(d.auction);
-  $('hero-state').textContent = st.label;
-  $('hero-state').className = 'tag ' + st.cls;
-  const rows = [];
-  const cipher = (h) => (h && h !== '0x' + '0'.repeat(64) ? h.slice(0, 10) + '…' + h.slice(-6) : '0x…');
-  rows.push(`<div class="bid-row"><span class="who"><span class="avatar" style="background:#5b8cff">B</span>Bob</span><span class="cipher">sealed bid · ${cipher(bestBidHandle)}</span></div>`);
-  rows.push(`<div class="bid-row"><span class="who"><span class="avatar" style="background:#8b5cf6">C</span>Carol</span><span class="cipher">sealed bid · ${cipher(bestBidderHandle)}</span></div>`);
-  if (settled) {
-    rows.push(`<div class="bid-row"><span class="who"><span class="avatar" style="background:#34d399">✓</span>Winner</span><span>${short(winner)} · give-back ${fmt(winningBid)} mUSD</span></div>`);
-  } else if (closed) {
-    rows.push(`<div class="bid-row"><span class="who"><span class="avatar" style="background:#34d399">✓</span>Revealed</span><span>winning bid + winner handles public</span></div>`);
-  } else {
-    rows.push(`<div class="bid-row"><span class="who"><span class="avatar" style="background:#5c5c68">?</span>Winner</span><span class="cipher">hidden until close</span></div>`);
-  }
-  $('hero-rows').innerHTML = rows.join('');
+function paint(d) {
+  const [, repay, maxGiveBack, , closed, settled, anyBid, , , winner, winningBid] = d.auction;
+  const st = stateOf(d.auction);
   $('hero-keep').textContent = settled ? fmt(winningBid) + ' mUSD' : (closed ? 'revealed' : 'hidden');
-}
-
-function paintStats(d) {
   $('s-supplied').textContent = fmtUsd(d.supplied);
   $('s-borrowed').textContent = fmtUsd(d.borrowed);
   $('s-price').textContent = '$' + fmt(d.price, 18, 0) + (Number(d.drill) < 10000 ? ` (${Number(d.drill) / 100}%)` : '');
   const h = Number(d.health) / 1e18;
   $('s-health').textContent = h > 1e6 ? '∞' : h.toFixed(2);
-  $('s-health-sub').textContent = h < 1 ? 'below 1 — liquidatable' : 'below 1 = liquidatable';
   $('s-health').style.color = h < 1 ? 'var(--bad)' : '';
-}
+  $('s-health-sub').textContent = h < 1 ? 'below 1 — liquidatable' : 'below 1 = liquidatable';
+  $('side-state').innerHTML = '<i></i>' + st;
+  $('side-repay').textContent = fmt(repay, 18, 0) + ' mUSD';
+  $('side-repay-chip').textContent = fmt(repay, 18, 0);
+  $('side-max').textContent = fmt(maxGiveBack, 18, 0) + ' mUSD';
+  $('side-bids').textContent = anyBid ? '2 sealed' : '0';
 
-function paintTable(d) {
-  const [borrower, repay, maxGiveBack, deadline, closed, settled, anyBid, , , winner, winningBid] = d.auction;
-  const st = auctionState(d.auction);
-  $('t-id').textContent = '#1';
-  $('t-repay').textContent = fmt(repay, 18, 2) + ' mUSD';
-  $('t-max').textContent = fmt(maxGiveBack, 18, 2) + ' mUSD';
-  $('t-state').textContent = st.label;
   const rows = [];
+  const row = (letter, color, name, addr, bid, seen, status) => `
+    <div class="list-row">
+      <div class="asset"><span class="tok" style="background:${color}">${letter}</span><div><b>${name}</b><small>${short(addr)}</small></div></div>
+      <span class="${bid === 'encrypted' ? 'mono muted' : ''}">${bid}</span>
+      <span class="muted">${seen}</span>
+      <span>${status}</span>
+      <span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></span>
+    </div>`;
   if (settled) {
-    rows.push(`<tr><td><div class="asset"><span class="tok" style="background:linear-gradient(135deg,#5b8cff,#8b5cf6)">C</span><div><b>Carol</b><small>${short(winner)}</small></div></div></td><td><b>${fmt(winningBid, 18, 2)} mUSD</b></td><td>yes — winner, after close</td><td><span class="tag good">Won</span></td></tr>`);
-    rows.push(`<tr><td><div class="asset"><span class="tok" style="background:#23232c">B</span><div><b>Bob</b><small>${short(CONFIG.bob)}</small></div></div></td><td class="cipher">encrypted</td><td><b>never</b> — not stored, not decryptable</td><td><span class="tag">Lost</span></td></tr>`);
+    rows.push(row('C', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Carol', winner, `<b>${fmt(winningBid, 18, 2)} mUSD</b>`, 'yes — winner, after close', '<span class="chip"><i style="background:var(--good)"></i>Won</span>'));
+    rows.push(row('B', '#2a2a2e', 'Bob', CONFIG.bob, 'encrypted', '<b>never</b> — not stored, not decryptable', '<span class="chip">Lost</span>'));
+  } else if (closed) {
+    rows.push(row('?', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Winner (revealed)', CONFIG.carol, 'revealed at close', 'yes — winner only', '<span class="chip"><i style="background:var(--warn)"></i>Settle pending</span>'));
+    rows.push(row('B', '#2a2a2e', 'Bob', CONFIG.bob, 'encrypted', '<b>never</b> — not stored, not decryptable', '<span class="chip">Sealed</span>'));
   } else {
-    rows.push(`<tr><td><div class="asset"><span class="tok" style="background:linear-gradient(135deg,#5b8cff,#8b5cf6)">B</span><div><b>Bob</b><small>${short(CONFIG.bob)}</small></div></div></td><td class="cipher">encrypted</td><td>no — sealed</td><td><span class="tag warn">${anyBid ? 'Bid in' : 'Waiting'}</span></td></tr>`);
-    rows.push(`<tr><td><div class="asset"><span class="tok" style="background:linear-gradient(135deg,#8b5cf6,#5b8cff)">C</span><div><b>Carol</b><small>${short(CONFIG.carol)}</small></div></div></td><td class="cipher">encrypted</td><td>no — sealed</td><td><span class="tag warn">${anyBid ? 'Bid in' : 'Waiting'}</span></td></tr>`);
+    rows.push(row('B', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Bob', CONFIG.bob, 'encrypted', 'no — sealed', `<span class="chip"><i style="background:var(--warn)"></i>${anyBid ? 'Bid in' : 'Waiting'}</span>`));
+    rows.push(row('C', 'linear-gradient(135deg,#8b5cf6,#2470ff)', 'Carol', CONFIG.carol, 'encrypted', 'no — sealed', `<span class="chip"><i style="background:var(--warn)"></i>${anyBid ? 'Bid in' : 'Waiting'}</span>`));
   }
   $('t-bids').innerHTML = rows.join('');
 }
 
 async function refresh() {
-  try {
-    const d = await readAll();
-    paintHero(d);
-    paintStats(d);
-    paintTable(d);
-  } catch (e) {
-    console.error(e);
-    $('hero-state').textContent = 'RPC error';
-  }
+  try { paint(await readAll()); } catch (e) { console.error(e); }
 }
 refresh();
 setInterval(refresh, 15000);
