@@ -3,7 +3,7 @@
 // auction opens -> two encrypted bids -> close reveals only the winner -> settle -> alice keeps the surplus.
 // Usage: node scripts/run-venus.mjs   (reads the latest docs/runs/*-deploy-venus.json for addresses)
 import fs from 'node:fs';
-import { createWalletClient, createPublicClient, http, keccak256, toHex, parseUnits, parseAbi } from 'viem';
+import { createWalletClient, createPublicClient, http, fallback, keccak256, toHex, parseUnits, parseAbi } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { bscTestnet, sepolia } from 'viem/chains';
 import { createFhevmClient, setFhevmRuntimeConfig, hasFhevmRuntimeConfig } from '@fhevm/sdk/viem';
@@ -12,7 +12,14 @@ import { bscTestnet as fhevmBscTestnet, sepolia as fhevmSepolia } from '@fhevm/s
 const env = Object.fromEntries(
   fs.readFileSync('.env', 'utf8').split(/\r?\n/).filter(Boolean).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]),
 );
-const transport = http(env.BSC_TESTNET_RPC_URL);
+// Fallback transport with retries: the public BSC testnet RPCs rate-limit (429).
+const transport = fallback(
+  [
+    http('https://97.rpc.thirdweb.com', { timeout: 30_000 }),
+    http('https://bsc-testnet-rpc.publicnode.com', { timeout: 30_000 }),
+  ],
+  { retryCount: 6, retryDelay: 1500 },
+);
 const publicClient = createPublicClient({ chain: bscTestnet, transport });
 const GASSPRICE = 50_000_000n; // 0.05 gwei, the minimum the network accepts
 const WAD = 10n ** 18n;
@@ -45,7 +52,11 @@ const log = (msg) => { console.log(msg); run.steps.push(msg); };
 async function send(account, address, abi_, functionName, args, label) {
   const wallet = walletOf(account);
   const hash = await wallet.writeContract({ address, abi: abi_, functionName, args, gasPrice: GASSPRICE });
-  const r = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
+  let r;
+    for (let attempt = 0; ; attempt++) {
+      try { r = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 }); break; }
+      catch (e) { if (attempt >= 6) throw e; await new Promise((res) => setTimeout(res, 3000 * (attempt + 1))); }
+    }
   if (r.status !== 'success') throw new Error(`${label} reverted: ${hash}`);
   run.txs.push({ label, hash, block: Number(r.blockNumber), gasUsed: r.gasUsed.toString(), status: r.status });
   log(`${label}: ${hash}`);
