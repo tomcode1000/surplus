@@ -1,17 +1,19 @@
 import { buildModule } from '@nomicfoundation/hardhat-ignition/modules';
 
 /**
- * Surplus — deploys the testnet market:
- *  - mBNB (collateral mock, 18 decimals)
- *  - mUSD (debt mock, 18 decimals)
- *  - MockOracle, 1 mBNB = 100 mUSD
- *  - LendingPool (deploys its own LiquidationAuction)
+ * Surplus — BNB Smart Chain testnet deployment.
+ *  - collateral: Venus's testnet TSLAB token (not ours; anyone can take some from its faucet)
+ *  - price: VenusPriceSource, reading Venus's testnet oracle (with a demo-only drill multiplier)
+ *  - debt: MockToken mUSD (testnet mock)
+ *  - LendingPool deploys its own LiquidationAuction
  */
 export default buildModule('SurplusModule', (m) => {
-  const collateral = m.contract('MockToken', ['Mock BNB', 'mBNB', 18]);
-  const debt = m.contract('MockToken', ['Mock USD', 'mUSD', 18]);
-  const oracle = m.contract('MockOracle', [100n * 10n ** 18n]);
-  const pool = m.contract('LendingPool', [collateral, debt, oracle]);
+  const TSLAB = '0x10d63B1203E5A0719AbbE927C8BFc87135b2F129';
+  const VENUS_ORACLE = '0x3cD69251D04A28d887Ac14cbe2E14c52F3D57823';
 
-  return { collateral, debt, oracle, pool };
+  const debt = m.contract('MockToken', ['Mock USD', 'mUSD', 18]);
+  const oracle = m.contract('VenusPriceSource', [VENUS_ORACLE, TSLAB]);
+  const pool = m.contract('LendingPool', [TSLAB, debt, oracle]);
+
+  return { debt, oracle, pool };
 });

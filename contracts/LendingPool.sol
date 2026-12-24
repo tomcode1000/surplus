@@ -3,7 +3,7 @@ pragma solidity ^0.8.27;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-import {MockOracle} from "./mocks/MockOracle.sol";
+import {IPriceSource} from "./IPriceSource.sol";
 import {LiquidationAuction} from "./LiquidationAuction.sol";
 
 /// @title LendingPool
@@ -20,7 +20,7 @@ contract LendingPool {
 
     IERC20 public immutable collateralToken; // mBNB (18 decimals, mock)
     IERC20 public immutable debtToken; // mUSD (6 decimals, mock)
-    MockOracle public immutable oracle;
+    IPriceSource public immutable oracle;
     LiquidationAuction public immutable auction;
     address public immutable owner;
 
@@ -59,7 +59,7 @@ contract LendingPool {
         uint256 collateralToBorrower
     );
 
-    constructor(IERC20 collateralToken_, IERC20 debtToken_, MockOracle oracle_) {
+    constructor(IERC20 collateralToken_, IERC20 debtToken_, IPriceSource oracle_) {
         require(address(collateralToken_) != address(0), "Pool: zero collateral");
         require(address(debtToken_) != address(0), "Pool: zero debt");
         require(address(oracle_) != address(0), "Pool: zero oracle");

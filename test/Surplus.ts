@@ -243,4 +243,18 @@ void describe('Surplus', async function () {
       /wrong bid handle/,
     );
   });
+
+  void it('VenusPriceSource reads Venus oracle and applies the demo drill', async function () {
+    const [, other] = await viem.getWalletClients();
+    const venusOracle = await viem.deployContract('MockVenusOracle', [400n * WAD]);
+    const src = await viem.deployContract('VenusPriceSource', [
+      venusOracle.address,
+      '0x10d63B1203E5A0719AbbE927C8BFc87135b2F129',
+    ]);
+    assert.equal(await src.read.price(), 400n * WAD);
+    await src.write.setDrillBps([6000n]); // 60% of $400 = $240
+    assert.equal(await src.read.price(), 240n * WAD);
+    await assert.rejects(src.write.setDrillBps([5000n], { account: other.account }), /not owner/);
+    await assert.rejects(src.write.setDrillBps([0n]), /bad drill/);
+  });
 });
