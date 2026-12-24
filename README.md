@@ -11,16 +11,18 @@ Surplus is a small lending market on BNB Chain where liquidations are **sealed-b
 
 ## For judges — start here
 
-_The live Venus-TSLAB run is recorded in [`docs/runs/`](docs/runs/); this table is filled with its links once it lands on testnet._
+The live run is on **BNB Smart Chain testnet** against Venus's testnet TSLAB and Venus's oracle. Every link is a real transaction ([full record](docs/runs/2026-12-24-run-venus.json)).
 
 | Claim | Check it here | What you should see |
 |---|---|---|
-| Alice's loan, the price drop and the auction | _tx link_ | health factor below 1, `openAuction` opens auction 1 |
-| Bids are encrypted | _tx links_ | two `submitBid` txs with encrypted inputs; no plaintext bid on-chain |
-| Only the winner is revealed | _tx link_ | `close` makes exactly two handles publicly decryptable |
-| The borrower gets the surplus back | _tx link_ | TSLAB rebate transferred to Alice |
-| The losing bid stays secret | `getAuction(1)` | only the best bid and winner handles exist; nothing else is stored |
-| Tests | `npm test` | 14 passing |
+| Alice's loan and the price drop | [borrow 2,000 mUSD](https://testnet.bscscan.com/tx/0x4b667354ec14792175aef995418f11538c675fb63036256f1c48d10217aec31a) → [drill $400 → $240](https://testnet.bscscan.com/tx/0x402943bfb5cd6061277b23bd131f2e3b65e4cf3de560dba72bd2587186e1027f) → [openAuction](https://testnet.bscscan.com/tx/0x17471b8e70d8f41acbca4e1861db4b591301d7b165fa4d10982476df2706a63a) | health factor 1.4 → 0.84; auction 1: repay 1,000 mUSD, max give-back 100 mUSD |
+| Bids are encrypted | [bob's bid](https://testnet.bscscan.com/tx/0x5f181e03374fee6df3e34ea816dfab9b0d20f06045de61d8879d4b6d0d9807a6) · [carol's bid](https://testnet.bscscan.com/tx/0xfef032cbf9a668afc80199164561cc566d2dfd28b3d0913041bd371d6a696745) | two `submitBid` txs with encrypted inputs (FHEVM input proof); no plaintext bid anywhere on-chain |
+| Only the winner is revealed | [close](https://testnet.bscscan.com/tx/0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189) | `close` makes exactly two handles publicly decryptable — best bid and winner; ACL `isAllowedForDecryption` = true for those two only |
+| The losing bid stays secret | `getAuction(1)` on the [auction contract](https://testnet.bscscan.com/address/0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647) | the contract stores only the best bid and winner handles — the losing bid is not stored anywhere |
+| The borrower gets the surplus | _settle tx — pending_ | the winner repays the debt, Alice receives the give-back in TSLAB |
+| Tests | `npm test` | 16 passing |
+
+**Live deployment:** pool [`0x1e5f…9d59`](https://testnet.bscscan.com/address/0x1e5fec3dcdcc11b23e09e08910e1b61b3bd99d59) · auction [`0x749F…F647`](https://testnet.bscscan.com/address/0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647) · price source [`0x9745…d5F8`](https://testnet.bscscan.com/address/0x9745C991B6A09Bc625551350B0e082391d15d5F8) · collateral [Venus TSLAB](https://testnet.bscscan.com/address/0x10d63B1203E5A0719AbbE927C8BFc87135b2F129) · Venus oracle [`0x3cD6…7823`](https://testnet.bscscan.com/address/0x3cD69251D04A28d887Ac14cbe2E14c52F3D57823)
 
 ## The idea
 

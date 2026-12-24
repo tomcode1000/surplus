@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-24T13:40:36.915406Z",
+  "network": "bsc-testnet",
+  "chainId": 97,
+  "contracts": {
+    "pool": "0x1e5fec3dcdcc11b23e09e08910e1b61b3bd99d59",
+    "auction": "0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647",
+    "priceSource": "0x9745C991B6A09Bc625551350B0e082391d15d5F8",
+    "tslab": "0x10d63B1203E5A0719AbbE927C8BFc87135b2F129",
+    "venusOracle": "0x3cD69251D04A28d887Ac14cbe2E14c52F3D57823",
+    "debt_mUSD": "0x10e52AE1548EC0603391f1154747dEC036c8C1F1"
+  },
+  "actors": {
+    "dave_supplier": "0x8AD7C99fC8c6ccE6de5BF28ABd2d76C4B6A76709",
+    "alice_borrower": "0x26DaC2eC5D4AA21dC01Cd5C56dA40705565058FB",
+    "bob_liquidator": "0x31f917123B12152843079dBA9D1EE525cD2737A5",
+    "carol_liquidator": "0x768383850212058Fa4eA2743c8cfcf6D453eefFA"
+  },
+  "story": {
+    "collateral": "10 TSLAB ($4,000 at Venus oracle $400)",
+    "borrow": "2,000 mUSD",
+    "health_before": "1.4",
+    "drill": "60% ($400 -> $240)",
+    "health_after": "0.84",
+    "auction": {
+      "repay": "1000.000050735667174000 mUSD",
+      "maxGiveBack": "100.000005073566717400 mUSD"
+    },
+    "bids": {
+      "bob": "40 mUSD (encrypted)",
+      "carol": "70 mUSD (encrypted)"
+    },
+    "close": "only winner handles publicly decryptable",
+    "settle": "pending - relayer gateway indexing"
+  },
+  "txs": [
+    {
+      "label": "dave mints 10,000 mUSD",
+      "hash": "0x8c412ffd6a3933f7e1b2efec8f344a98d2f3f0b4f4a0fea5e08232353e55b57a"
+    },
+    {
+      "label": "dave approves pool",
+      "hash": "0xa4a3b4e50e3d43e90ddfbdc819e9343f5944fceeb158166febbba8709d52cf22"
+    },
+    {
+      "label": "dave supplies 10,000 mUSD",
+      "hash": "0x2b4863e35488dc7d0b5b06f4515eef1bb9accb613bdd8d61c6e1ce7e885b871b"
+    },
+    {
+      "label": "alice takes 10 TSLAB from Venus faucet",
+      "hash": "0x61aba7efe2567b3cc0cd52ec18ffc75d621b8c6ac6072f1791a82b62a0da2db1"
+    },
+    {
+      "label": "alice approves pool",
+      "hash": "0x3bab178f1c4946a24555a289f795fb34ff6187e8facaad66d7f45fd6a7cd634d"
+    },
+    {
+      "label": "alice deposits 10 TSLAB collateral",
+      "hash": "0x0051f6eb885c3faeadc3b06b7f404ab43d2cbcbeb7e27a66db140cd3c22d1a3d"
+    },
+    {
+      "label": "alice borrows 2,000 mUSD",
+      "hash": "0x4b667354ec14792175aef995418f11538c675fb63036256f1c48d10217aec31a"
+    },
+    {
+      "label": "price drill 60% ($400 -> $240)",
+      "hash": "0x402943bfb5cd6061277b23bd131f2e3b65e4cf3de560dba72bd2587186e1027f"
+    },
+    {
+      "label": "openAuction(alice)",
+      "hash": "0x17471b8e70d8f41acbca4e1861db4b591301d7b165fa4d10982476df2706a63a"
+    },
+    {
+      "label": "bob mints 1,000 mUSD",
+      "hash": "0x9cab21e4a0780335c3a84eb42087d4bb678e27e57ffdf1a4d36f54a62b3afae5"
+    },
+    {
+      "label": "bob approves pool",
+      "hash": "0xeb6b1f07c98ad041b3930a89defe03d15e39f4f07b51699ba41400173e244308"
+    },
+    {
+      "label": "carol mints 1,000 mUSD",
+      "hash": "0x1e884bde92069f985abed737a079ea3ef81b272acfd338b7bba357308880002f"
+    },
+    {
+      "label": "carol approves pool",
+      "hash": "0xaea212b2b43a249732dbc9a2be0f917b44ed144ad2dc9393baad6f0570360a83"
+    },
+    {
+      "label": "bob submits sealed bid (encrypted)",
+      "hash": "0x5f181e03374fee6df3e34ea816dfab9b0d20f06045de61d8879d4b6d0d9807a6"
+    },
+    {
+      "label": "carol submits sealed bid (encrypted)",
+      "hash": "0xfef032cbf9a668afc80199164561cc566d2dfd28b3d0913041bd371d6a696745"
+    },
+    {
+      "label": "close",
+      "hash": "0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189"
+    }
+  ],
+  "notes": "Public decrypt by the relayer currently returns readiness_check_timed_out (ciphertext not ready on gateway chain); ACL isAllowedForDecryption = true for both handles on chain 97."
+}
