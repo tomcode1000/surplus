@@ -51,10 +51,16 @@ See [`PLAN.md`](PLAN.md) for the full plan and threat model, and [`RESEARCH.md`]
 
 | Contract | What it does |
 |---|---|
-| `contracts/mocks/MockToken.sol` | mock ERC-20 with a faucet (mBNB collateral, mUSD debt) — **testnet mock** |
-| `contracts/mocks/MockOracle.sol` | settable price — the drop that triggers liquidation — **testnet mock** |
 | `contracts/LendingPool.sol` | supply, borrow, repay, simple interest, health factor, `openAuction` |
 | `contracts/LiquidationAuction.sol` | sealed bids, best bid + winner on ciphertext, reveal, settle, borrower rebate |
+| `contracts/VenusPriceSource.sol` | reads **Venus's own oracle** for the collateral price (`getPrice(TSLAB)` = $400), with an owner-only **demo drill** multiplier to simulate a crash (testnet price is fixed) |
+| `contracts/IPriceSource.sol` | the price-source interface |
+| `contracts/mocks/MockToken.sol` | mock ERC-20 with a faucet — the debt token mUSD is a **testnet mock** |
+| `contracts/mocks/MockOracle.sol`, `MockVenusOracle.sol` | local-test price sources |
+
+**Collateral:** Venus's testnet **TSLAB** token (`0x10d63B1203E5A0719AbbE927C8BFc87135b2F129`, not ours — anyone can take some from its `faucet(uint256)`).
+**Price:** Venus's testnet oracle (`0x3cD69251D04A28d887Ac14cbe2E14c52F3D57823`).
+**Debt:** mock mUSD (testnet mock).
 
 Risk parameters: 75% max LTV, 80% liquidation threshold, 10% liquidation incentive, 0% protocol share, 50% close factor, 5% APR simple interest.
 
