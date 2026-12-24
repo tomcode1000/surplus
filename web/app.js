@@ -81,9 +81,9 @@ function auctionState(a) {
   const [, , , deadline, closed, settled, anyBid] = a;
   const now = Math.floor(Date.now() / 1000);
   if (settled) return 'Settled';
-  if (closed) return 'Closed — winner revealed';
+  if (closed) return 'Closed, winner revealed';
   if (anyBid && now < Number(deadline)) return 'Bidding open';
-  if (!anyBid && now >= Number(deadline)) return 'Expired — no bids';
+  if (!anyBid && now >= Number(deadline)) return 'Expired, no bids';
   return 'Open';
 }
 function paintAuction(a) {
@@ -97,11 +97,11 @@ function paintAuction(a) {
   $('a-max').textContent = fmt(maxGiveBack, 18, 2) + ' mUSD · 10% bonus';
   $('a-bids').textContent = anyBid ? '2 sealed' : '0';
   $('a-deadline').textContent = new Date(Number(deadline) * 1000).toLocaleString();
-  $('a-bidh').textContent = bidH ? bidH.slice(0, 14) + '…' : '—';
-  $('a-win').textContent = winH ? winH.slice(0, 14) + '…' : '—';
-  $('a-winner').textContent = settled ? short(winner) : (closed ? 'revealed — settle pending' : 'hidden');
-  $('a-winning').textContent = settled ? fmt(winningBid, 18, 2) + ' mUSD' : '—';
-  $('a-keep').textContent = settled ? fmt(winningBid, 18, 2) + ' mUSD' : '—';
+  $('a-bidh').textContent = bidH ? bidH.slice(0, 14) + '…' : '·';
+  $('a-win').textContent = winH ? winH.slice(0, 14) + '…' : '·';
+  $('a-winner').textContent = settled ? short(winner) : (closed ? 'revealed, settle pending' : 'hidden');
+  $('a-winning').textContent = settled ? fmt(winningBid, 18, 2) + ' mUSD' : '·';
+  $('a-keep').textContent = settled ? fmt(winningBid, 18, 2) + ' mUSD' : '·';
   $('bid-max').textContent = fmt(maxGiveBack, 18, 2) + ' mUSD';
   $('close-btn').disabled = !(anyBid && !closed && !settled && Math.floor(Date.now() / 1000) >= Number(deadline));
   $('cancel-btn').disabled = !(!anyBid && !closed && !settled && Math.floor(Date.now() / 1000) >= Number(deadline));
@@ -114,7 +114,7 @@ function updateBidUI(a) {
   $('bid-btn').disabled = !account || !open;
   $('bid-btn').textContent = !account ? 'Connect a wallet to bid' : (open ? 'Encrypt and submit sealed bid' : 'Bidding closed');
   const amt = Number($('bid-amt').value || 0);
-  $('bid-keep').textContent = amt > 0 ? (Number(formatUnits(maxGiveBack, 18)) - amt).toFixed(2) + ' mUSD' : '—';
+  $('bid-keep').textContent = amt > 0 ? (Number(formatUnits(maxGiveBack, 18)) - amt).toFixed(2) + ' mUSD' : '·';
 }
 $('bid-amt').addEventListener('input', () => lastAuction && updateBidUI(lastAuction));
 
@@ -139,7 +139,7 @@ function updateActionUI() {
   $('act-btn').disabled = !account;
   if (account) {
     const src = a.token === 'tslab' ? $('p-wallet-tslab') : $('p-wallet-musd');
-    $('amt-bal').textContent = 'Wallet: ' + (src ? src.textContent : '—');
+    $('amt-bal').textContent = 'Wallet: ' + (src ? src.textContent : '·');
   }
 }
 $('max-btn').addEventListener('click', () => {
@@ -166,7 +166,7 @@ $('act-btn').addEventListener('click', async () => {
     msg('act-msg', 'Sending ' + a.label + '…');
     const h = await wallet.writeContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: currentAct, args: [amount] });
     const r = await publicClient.waitForTransactionReceipt({ hash: h });
-    msg('act-msg', (r.status === 'success' ? 'Done — ' : 'Failed — ') + a.label + ' tx ' + h.slice(0, 12) + '…', r.status === 'success' ? 'ok' : 'err');
+    msg('act-msg', (r.status === 'success' ? 'Done: ' : 'Failed: ') + a.label + ' tx ' + h.slice(0, 12) + '…', r.status === 'success' ? 'ok' : 'err');
     $('amt').value = '';
     await refresh();
   } catch (e) { msg('act-msg', (e.shortMessage || e.message || String(e)).slice(0, 200), 'err'); }
@@ -213,7 +213,7 @@ $('bid-btn').addEventListener('click', async () => {
     msg('bid-msg', 'Submitting encrypted bid…');
     const h = await wallet.writeContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'submitBid', args: [auctionId, encryptedValues[0], inputProof] });
     const r = await publicClient.waitForTransactionReceipt({ hash: h });
-    msg('bid-msg', r.status === 'success' ? 'Sealed bid submitted — nobody can read it. tx ' + h.slice(0, 12) + '…' : 'Bid failed', r.status === 'success' ? 'ok' : 'err');
+    msg('bid-msg', r.status === 'success' ? 'Sealed bid submitted. Nobody can read it. tx ' + h.slice(0, 12) + '…' : 'Bid failed', r.status === 'success' ? 'ok' : 'err');
     await refresh();
   } catch (e) { msg('bid-msg', (e.shortMessage || e.message || String(e)).slice(0, 240), 'err'); }
 });
@@ -264,7 +264,7 @@ const TXS = [
   ['openAuction(Alice)', '0x17471b8e70d8f41acbca4e1861db4b591301d7b165fa4d10982476df2706a63a'],
   ["Bob's sealed bid (encrypted)", '0x5f181e03374fee6df3e34ea816dfab9b0d20f06045de61d8879d4b6d0d9807a6'],
   ["Carol's sealed bid (encrypted)", '0xfef032cbf9a668afc80199164561cc566d2dfd28b3d0913041bd371d6a696745'],
-  ['close — only the winner becomes public', '0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189'],
+  ['close: only the winner becomes public', '0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189'],
 ];
 $('tx-body').innerHTML = TXS.map(([l, h]) => `<div class="tx-row"><span>${l}</span><a target="_blank" rel="noreferrer" href="${txLink(h)}">${h.slice(0, 22)}…</a></div>`).join('');
 

@@ -37,7 +37,7 @@ function paint(d) {
   const h = Number(d.health) / 1e18;
   $('s-health').textContent = h > 1e6 ? '∞' : h.toFixed(2);
   $('s-health').style.color = h < 1 ? 'var(--bad)' : '';
-  $('s-health-sub').textContent = h < 1 ? 'below 1 — liquidatable' : 'below 1 = liquidatable';
+  $('s-health-sub').textContent = h < 1 ? 'below 1, liquidatable' : 'below 1 = liquidatable';
   $('side-state').innerHTML = '<i></i>' + st;
   $('side-repay').textContent = fmt(repay, 18, 0) + ' mUSD';
   $('side-repay-chip').textContent = fmt(repay, 18, 0);
@@ -55,14 +55,14 @@ function paint(d) {
       <span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></span>
     </div>`;
   if (settled) {
-    rows.push(row('C', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Carol', winner, `<b>${fmt(winningBid, 18, 2)} mUSD</b>`, 'yes — winner, after close', '<span class="chip"><i style="background:var(--good)"></i>Won</span>'));
-    rows.push(row('B', '#2a2a2e', 'Bob', CONFIG.bob, 'encrypted', '<b>never</b> — not stored, not decryptable', '<span class="chip">Lost</span>'));
+    rows.push(row('C', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Carol', winner, `<b>${fmt(winningBid, 18, 2)} mUSD</b>`, 'yes, winner after close', '<span class="chip"><i style="background:var(--good)"></i>Won</span>'));
+    rows.push(row('B', '#2a2a2e', 'Bob', CONFIG.bob, 'encrypted', '<b>never</b>: not stored, not decryptable', '<span class="chip">Lost</span>'));
   } else if (closed) {
-    rows.push(row('?', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Winner (revealed)', CONFIG.carol, 'revealed at close', 'yes — winner only', '<span class="chip"><i style="background:var(--warn)"></i>Settle pending</span>'));
-    rows.push(row('B', '#2a2a2e', 'Bob', CONFIG.bob, 'encrypted', '<b>never</b> — not stored, not decryptable', '<span class="chip">Sealed</span>'));
+    rows.push(row('?', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Winner (revealed)', CONFIG.carol, 'revealed at close', 'yes, winner only', '<span class="chip"><i style="background:var(--warn)"></i>Settle pending</span>'));
+    rows.push(row('B', '#2a2a2e', 'Bob', CONFIG.bob, 'encrypted', '<b>never</b>: not stored, not decryptable', '<span class="chip">Sealed</span>'));
   } else {
-    rows.push(row('B', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Bob', CONFIG.bob, 'encrypted', 'no — sealed', `<span class="chip"><i style="background:var(--warn)"></i>${anyBid ? 'Bid in' : 'Waiting'}</span>`));
-    rows.push(row('C', 'linear-gradient(135deg,#8b5cf6,#2470ff)', 'Carol', CONFIG.carol, 'encrypted', 'no — sealed', `<span class="chip"><i style="background:var(--warn)"></i>${anyBid ? 'Bid in' : 'Waiting'}</span>`));
+    rows.push(row('B', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Bob', CONFIG.bob, 'encrypted', 'no, sealed', `<span class="chip"><i style="background:var(--warn)"></i>${anyBid ? 'Bid in' : 'Waiting'}</span>`));
+    rows.push(row('C', 'linear-gradient(135deg,#8b5cf6,#2470ff)', 'Carol', CONFIG.carol, 'encrypted', 'no, sealed', `<span class="chip"><i style="background:var(--warn)"></i>${anyBid ? 'Bid in' : 'Waiting'}</span>`));
   }
   $('t-bids').innerHTML = rows.join('');
 }

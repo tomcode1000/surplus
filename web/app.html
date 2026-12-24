@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Surplus — App</title>
-  <meta name="description" content="Surplus app — borrow against Venus TSLAB, watch the sealed-bid liquidation auction, submit an encrypted bid." />
+  <title>Surplus · App</title>
+  <meta name="description" content="Surplus app: borrow against Venus TSLAB, watch the sealed-bid liquidation auction, submit an encrypted bid." />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="design/logo/apple-touch-icon.png" />
   <link rel="stylesheet" href="style.css" />
@@ -37,7 +37,7 @@
     <div id="view-market">
       <div class="vault">
         <div>
-          <p class="v-lead">Deposit TSLAB, borrow mUSD — the bonus is bid back to you.</p>
+          <p class="v-lead">Deposit TSLAB, borrow mUSD. The bonus is bid back to you.</p>
           <h1 class="v-title">Surplus <span>Market</span></h1>
           <div class="v-chips">
             <a class="v-chip mono" id="pool-chip" target="_blank" rel="noreferrer">0x1e5f…9d59 <span data-icon="arrowUpRight"></span></a>
@@ -46,9 +46,9 @@
             <span class="v-chip"><span class="tok" data-icon="musd" style="width:16px;height:16px"></span>mUSD debt</span>
           </div>
           <div class="v-stats">
-            <div class="v-stat"><div class="k"><span data-icon="coin"></span> Total supplied</div><div class="v" id="p-supplied">—</div><div class="s">mUSD in the pool</div></div>
-            <div class="v-stat"><div class="k"><span data-icon="wallet"></span> Your debt</div><div class="v" id="p-debt-big">—</div><div class="s" id="p-debt-sub">mUSD</div></div>
-            <div class="v-stat"><div class="k"><span data-icon="activity"></span> Health factor</div><div class="v" id="p-health-big">—</div><div class="s">below 1 = liquidatable</div></div>
+            <div class="v-stat"><div class="k"><span data-icon="coin"></span> Total supplied</div><div class="v" id="p-supplied">·</div><div class="s">mUSD in the pool</div></div>
+            <div class="v-stat"><div class="k"><span data-icon="wallet"></span> Your debt</div><div class="v" id="p-debt-big">·</div><div class="s" id="p-debt-sub">mUSD</div></div>
+            <div class="v-stat"><div class="k"><span data-icon="activity"></span> Health factor</div><div class="v" id="p-health-big">·</div><div class="s">below 1 = liquidatable</div></div>
           </div>
         </div>
 
@@ -63,20 +63,20 @@
           <div class="amt-card">
             <div class="top"><label id="amt-label">Deposit TSLAB</label><span class="chip" id="amt-unit"><span class="tok" data-icon="tslab" style="width:14px;height:14px"></span>TSLAB</span></div>
             <input id="amt" inputmode="decimal" placeholder="0.00" />
-            <div class="bot"><span id="amt-usd">$0</span><span class="r"><span id="amt-bal">—</span><button class="max" id="max-btn">MAX</button></span></div>
+            <div class="bot"><span id="amt-usd">$0</span><span class="r"><span id="amt-bal">·</span><button class="max" id="max-btn">MAX</button></span></div>
           </div>
           <button class="btn btn-primary act-btn" id="act-btn" disabled>Connect a wallet to continue</button>
           <div class="msg hide" id="act-msg"></div>
           </div>
           <div class="side-info">
           <div class="det-card">
-            <div class="det-row"><span class="k"><span data-icon="tslab"></span>Collateral (TSLAB)</span><span class="v" id="p-collateral">—</span></div>
-            <div class="det-row"><span class="k"><span data-icon="musd"></span>Debt (mUSD)</span><span class="v" id="p-debt">—</span></div>
-            <div class="det-row"><span class="k"><span data-icon="activity"></span>Health factor</span><span class="v" id="p-health">—</span></div>
-            <div class="det-row"><span class="k"><span data-icon="price"></span>TSLAB price <u>Venus oracle</u></span><span class="v" id="p-price">—</span></div>
-            <div class="det-row"><span class="k"><span data-icon="wallet"></span>Wallet TSLAB</span><span class="v" id="p-wallet-tslab">—</span></div>
-            <div class="det-row"><span class="k"><span data-icon="wallet"></span>Wallet mUSD</span><span class="v" id="p-wallet-musd">—</span></div>
-            <div class="det-row"><span class="k"><span data-icon="gavel"></span>Active auction</span><span class="v" id="p-auction">—</span></div>
+            <div class="det-row"><span class="k"><span data-icon="tslab"></span>Collateral (TSLAB)</span><span class="v" id="p-collateral">·</span></div>
+            <div class="det-row"><span class="k"><span data-icon="musd"></span>Debt (mUSD)</span><span class="v" id="p-debt">·</span></div>
+            <div class="det-row"><span class="k"><span data-icon="activity"></span>Health factor</span><span class="v" id="p-health">·</span></div>
+            <div class="det-row"><span class="k"><span data-icon="price"></span>TSLAB price <u>Venus oracle</u></span><span class="v" id="p-price">·</span></div>
+            <div class="det-row"><span class="k"><span data-icon="wallet"></span>Wallet TSLAB</span><span class="v" id="p-wallet-tslab">·</span></div>
+            <div class="det-row"><span class="k"><span data-icon="wallet"></span>Wallet mUSD</span><span class="v" id="p-wallet-musd">·</span></div>
+            <div class="det-row"><span class="k"><span data-icon="gavel"></span>Active auction</span><span class="v" id="p-auction">·</span></div>
             <div class="det-row"><span class="k">Need TSLAB?</span><span class="v"><button class="btn btn-outline btn-sm" id="faucet-btn">Venus faucet</button></span></div>
           </div>
           </div>
@@ -97,15 +97,15 @@
             <span class="v-chip"><span class="tok" data-icon="tslab" style="width:16px;height:16px"></span>Venus TSLAB</span>
           </div>
           <div class="v-stats">
-            <div class="v-stat"><div class="k"><span data-icon="coin"></span> Debt to repay</div><div class="v" id="a-repay-big">—</div><div class="s" id="a-repay">—</div></div>
-            <div class="v-stat"><div class="k"><span data-icon="gavel"></span> Max give-back</div><div class="v" id="a-max-big">—</div><div class="s" id="a-max">—</div></div>
-            <div class="v-stat"><div class="k"><span data-icon="lock"></span> Bids</div><div class="v-stack"><span class="tok" style="background:#2470ff">B</span><span class="tok" style="background:#8b5cf6">C</span><span class="more" id="a-bids">—</span></div><div class="s">sealed — encrypted on-chain</div></div>
+            <div class="v-stat"><div class="k"><span data-icon="coin"></span> Debt to repay</div><div class="v" id="a-repay-big">·</div><div class="s" id="a-repay">·</div></div>
+            <div class="v-stat"><div class="k"><span data-icon="gavel"></span> Max give-back</div><div class="v" id="a-max-big">·</div><div class="s" id="a-max">·</div></div>
+            <div class="v-stat"><div class="k"><span data-icon="lock"></span> Bids</div><div class="v-stack"><span class="tok" style="background:#2470ff">B</span><span class="tok" style="background:#8b5cf6">C</span><span class="more" id="a-bids">·</span></div><div class="s">sealed, encrypted on-chain</div></div>
           </div>
           <div class="panel" style="margin-top:26px">
             <div class="quote"><span data-icon="gavel"></span> Try the auction yourself</div>
             <p style="margin-bottom:12px">The demo runs the whole liquidation on BNB Chain testnet: the price drops, the auction opens, and two liquidator bots (Bob and Carol) submit encrypted bids on their own.</p>
             <div class="eg" style="border-top:0;padding-top:0;margin-top:0">
-              <span class="m">1 · Price drops 60% ($400 → $240) — health factor 1.4 → 0.84</span><span>drill</span>
+              <span class="m">1 · Price drops 60% ($400 → $240), health factor 1.4 → 0.84</span><span>drill</span>
               <span class="m">2 · Auction opens: repay 1,000 mUSD, max give-back 100 mUSD</span><span>openAuction</span>
               <span class="m">3 · Bob and Carol each send a sealed bid</span><span>encrypted</span>
               <span class="m">4 · After the 10-minute window: close, reveal the winner, settle</span><span>close → settle</span>
@@ -121,22 +121,22 @@
         <div class="v-side">
           <div class="side-action">
           <div class="amt-card">
-            <div class="top"><label>Give-back — mUSD (max <span id="bid-max">—</span>)</label><span class="chip"><span class="tok" data-icon="musd" style="width:14px;height:14px"></span>mUSD</span></div>
+            <div class="top"><label>Give-back in mUSD (max <span id="bid-max">·</span>)</label><span class="chip"><span class="tok" data-icon="musd" style="width:14px;height:14px"></span>mUSD</span></div>
             <input id="bid-amt" inputmode="decimal" placeholder="0.00" />
-            <div class="bot"><span>You keep <b id="bid-keep">—</b> of the bonus</span><span class="r"><button class="max">MAX</button></span></div>
+            <div class="bot"><span>You keep <b id="bid-keep">·</b> of the bonus</span><span class="r"><button class="max">MAX</button></span></div>
           </div>
           <button class="btn btn-primary act-btn" id="bid-btn" disabled>Connect a wallet to bid</button>
           <div class="msg hide" id="bid-msg"></div>
           </div>
           <div class="side-info">
           <div class="det-card">
-            <div class="det-row"><span class="k"><span data-icon="activity"></span>State</span><span class="v" id="a-state">—</span></div>
-            <div class="det-row"><span class="k"><span data-icon="clock"></span>Bidding deadline</span><span class="v" id="a-deadline">—</span></div>
-            <div class="det-row"><span class="k"><span data-icon="lock"></span>Best bid handle</span><span class="v mono" id="a-bidh">—</span></div>
-            <div class="det-row"><span class="k"><span data-icon="lock"></span>Winner handle</span><span class="v mono" id="a-win">—</span></div>
-            <div class="det-row"><span class="k"><span data-icon="shield"></span>Winner</span><span class="v" id="a-winner">—</span></div>
-            <div class="det-row"><span class="k"><span data-icon="coin"></span>Winning give-back</span><span class="v" id="a-winning">—</span></div>
-            <div class="det-row"><span class="k"><span data-icon="coin"></span>Borrower keeps</span><span class="v" id="a-keep" style="color:var(--good)">—</span></div>
+            <div class="det-row"><span class="k"><span data-icon="activity"></span>State</span><span class="v" id="a-state">·</span></div>
+            <div class="det-row"><span class="k"><span data-icon="clock"></span>Bidding deadline</span><span class="v" id="a-deadline">·</span></div>
+            <div class="det-row"><span class="k"><span data-icon="lock"></span>Best bid handle</span><span class="v mono" id="a-bidh">·</span></div>
+            <div class="det-row"><span class="k"><span data-icon="lock"></span>Winner handle</span><span class="v mono" id="a-win">·</span></div>
+            <div class="det-row"><span class="k"><span data-icon="shield"></span>Winner</span><span class="v" id="a-winner">·</span></div>
+            <div class="det-row"><span class="k"><span data-icon="coin"></span>Winning give-back</span><span class="v" id="a-winning">·</span></div>
+            <div class="det-row"><span class="k"><span data-icon="coin"></span>Borrower keeps</span><span class="v" id="a-keep" style="color:var(--good)">·</span></div>
             <div class="det-row"><span class="k">Auction controls</span><span class="v"><button class="btn btn-outline btn-sm" id="close-btn" disabled>Close bidding</button> <button class="btn btn-outline btn-sm" id="cancel-btn" disabled>Cancel expired</button></span></div>
             <div class="det-row"><span class="k">Need mUSD to repay?</span><span class="v"><button class="btn btn-outline btn-sm" id="mint-btn">Mint 1,000 mUSD</button></span></div>
           </div>
@@ -160,7 +160,7 @@
 
   <footer>
     <div class="wrap foot">
-      <div>Surplus — sealed-bid liquidations on BNB Chain testnet. Zama FHE · Venus TSLAB collateral.</div>
+      <div>Surplus: sealed-bid liquidations on BNB Chain testnet. Zama FHE · Venus TSLAB collateral.</div>
       <div><a href="index.html">Home</a></div>
     </div>
   </footer>

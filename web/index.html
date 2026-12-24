@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Surplus — Get liquidated? Keep the surplus.</title>
+  <title>Surplus · Get liquidated? Keep the surplus.</title>
   <meta name="description" content="Surplus is a lending market on BNB Chain where liquidations are sealed-bid auctions. Liquidators bid blind. The borrower keeps the surplus." />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="design/logo/apple-touch-icon.png" />
@@ -36,7 +36,7 @@
       <div>
         <span class="hero-chip"><span class="hicon" data-icon="zama"></span>Zama FHE · BNB Chain Testnet · Venus TSLAB</span>
         <h1>Get liquidated? Keep the surplus.</h1>
-        <p>When your loan goes underwater, a bot takes your collateral <b>and the bonus on top</b>. Surplus turns that moment into a blind auction — liquidators bid how much of the bonus they'll give back, and <b>you keep it</b>.</p>
+        <p>When your loan goes underwater, a bot takes your collateral <b>and the bonus on top</b>. Surplus turns that moment into a blind auction: liquidators bid how much of the bonus they'll give back, and <b>you keep it</b>.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <a class="btn btn-outline" href="app.html">Open the app</a>
           <a class="btn btn-outline" href="#live">See the live auction</a>
@@ -44,12 +44,12 @@
       </div>
       <div class="hero-stats">
         <div class="hero-stat">
-          <div class="k">Paid to bots · Dec 4–5 crash</div>
+          <div class="k">Paid to bots · Dec 4 to 5 crash</div>
           <div class="v"><span class="hicon" data-icon="gavel" style="width:20px;height:20px"></span>≈$1.36M</div>
         </div>
         <div class="hero-stat">
           <div class="k">Borrower keeps · live auction 1</div>
-          <div class="v" id="hero-keep">—</div>
+          <div class="v" id="hero-keep">·</div>
         </div>
       </div>
     </section>
@@ -58,10 +58,10 @@
     <section class="strip">
       <div class="strip-card">
         <div class="strip-cols">
-          <div class="strip-col"><div class="k"><span data-icon="coin"></span>Total supplied</div><div class="v" id="s-supplied">—</div><div class="s">mUSD in the pool</div></div>
-          <div class="strip-col"><div class="k"><span data-icon="wallet"></span>Borrowed</div><div class="v" id="s-borrowed">—</div><div class="s">by Alice, against TSLAB</div></div>
-          <div class="strip-col"><div class="k"><span data-icon="price"></span>TSLAB price</div><div class="v" id="s-price">—</div><div class="s">Venus oracle, demo drill</div></div>
-          <div class="strip-col"><div class="k"><span data-icon="activity"></span>Alice's health factor</div><div class="v" id="s-health">—</div><div class="s" id="s-health-sub">below 1 = liquidatable</div></div>
+          <div class="strip-col"><div class="k"><span data-icon="coin"></span>Total supplied</div><div class="v" id="s-supplied">·</div><div class="s">mUSD in the pool</div></div>
+          <div class="strip-col"><div class="k"><span data-icon="wallet"></span>Borrowed</div><div class="v" id="s-borrowed">·</div><div class="s">by Alice, against TSLAB</div></div>
+          <div class="strip-col"><div class="k"><span data-icon="price"></span>TSLAB price</div><div class="v" id="s-price">·</div><div class="s">Venus oracle, demo drill</div></div>
+          <div class="strip-col"><div class="k"><span data-icon="activity"></span>Alice's health factor</div><div class="v" id="s-health">·</div><div class="s" id="s-health-sub">below 1 = liquidatable</div></div>
         </div>
         <div class="flow">
           <div class="flow-step"><span class="tok" data-icon="lock" style="background:#2a2a2e;width:30px;height:30px"></span><div><b>Sealed bid</b><small>encrypted in the liquidator's browser</small></div></div>
@@ -74,12 +74,12 @@
         </div>
       </div>
       <div class="strip-card strip-side">
-        <div class="k"><span><span data-icon="gavel"></span> Auction 1</span> <span class="chip" id="side-state"><i></i>—</span></div>
-        <div class="v" id="side-repay">—</div>
+        <div class="k"><span><span data-icon="gavel"></span> Auction 1</span> <span class="chip" id="side-state"><i></i>·</span></div>
+        <div class="v" id="side-repay">·</div>
         <div class="chips">
-          <span class="chip"><span data-icon="coin"></span>Repay <b id="side-repay-chip">—</b></span>
-          <span class="chip"><span data-icon="gavel"></span>Max give-back <b id="side-max">—</b></span>
-          <span class="chip"><span data-icon="lock"></span>Bids <b id="side-bids">—</b></span>
+          <span class="chip"><span data-icon="coin"></span>Repay <b id="side-repay-chip">·</b></span>
+          <span class="chip"><span data-icon="gavel"></span>Max give-back <b id="side-max">·</b></span>
+          <span class="chip"><span data-icon="lock"></span>Bids <b id="side-bids">·</b></span>
         </div>
       </div>
     </section>
@@ -101,10 +101,10 @@
 
     <!-- how it works -->
     <section class="sec" id="how">
-      <div class="sec-h"><div><h2>How it works</h2><p>Three steps. No new wallet, no new token — the collateral is Venus's own testnet TSLAB.</p></div></div>
+      <div class="sec-h"><div><h2>How it works</h2><p>Three steps. No new wallet, no new token: the collateral is Venus's own testnet TSLAB.</p></div></div>
       <div class="grid3">
         <div class="panel"><div class="num">1</div><h3>Borrow like normal</h3><p>Deposit tokenized stock and borrow mUSD. Same limits Venus sets for TSLAB: <b>60% max LTV</b>, liquidated past <b>70%</b>, <b>10% bonus</b>.</p></div>
-        <div class="panel"><div class="num">2</div><h3>Liquidators bid blind</h3><p>If the price drops, the liquidation is an auction. Each liquidator sends an <b>encrypted</b> bid: how much of the bonus they'll give back. Nobody sees a bid — not the borrower, not the other bots, not us.</p></div>
+        <div class="panel"><div class="num">2</div><h3>Liquidators bid blind</h3><p>If the price drops, the liquidation is an auction. Each liquidator sends an <b>encrypted</b> bid: how much of the bonus they'll give back. Nobody sees a bid. Not the borrower, not the other bots, not us.</p></div>
         <div class="panel"><div class="num">3</div><h3>You keep the surplus</h3><p>The best bid wins and only the winner is revealed. They repay the debt and take the collateral minus the give-back. The give-back lands in your wallet.</p></div>
       </div>
     </section>
@@ -115,28 +115,28 @@
       <div class="grid2">
         <div class="panel">
           <div class="quote">Why a borrower would use it</div>
-          <p>On a public lending market, the moment your health factor drops below 1 you are going to be liquidated — the only question is who gets the bonus. Today the fastest bot takes all of it.</p>
-          <p style="margin-top:10px">In Surplus the bonus is bid back to you. On a $2,000 debt (50% close factor = $1,000 repaid, 10% bonus = $100), two liquidators bid $40 and $70 to give back — the $70 bid wins and <b>$70 of your collateral comes back to you</b> instead of going to a bot.</p>
-          <div class="eg"><span class="m">Today — fastest bot keeps the bonus</span><span>you get $0</span><span class="m">Surplus — best sealed bid gives back $70</span><span class="good">you get $70</span></div>
+          <p>On a public lending market, the moment your health factor drops below 1 you are going to be liquidated. The only question is who gets the bonus. Today the fastest bot takes all of it.</p>
+          <p style="margin-top:10px">In Surplus the bonus is bid back to you. On a $2,000 debt (50% close factor = $1,000 repaid, 10% bonus = $100), two liquidators bid $40 and $70 to give back. The $70 bid wins and <b>$70 of your collateral comes back to you</b> instead of going to a bot.</p>
+          <div class="eg"><span class="m">Today: fastest bot keeps the bonus</span><span>you get $0</span><span class="m">Surplus: best sealed bid gives back $70</span><span class="good">you get $70</span></div>
         </div>
         <div class="panel">
           <div class="quote">Why a liquidator would use it</div>
           <p>Today a liquidator wins by being the fastest: bots watch the mempool for the oracle update, back-run it, pay priority fees and use private bundles. In the Venus THE incident, <b>254 liquidation bots competed across 8,048 transactions</b>.</p>
-          <p style="margin-top:10px">In Surplus you win by <b>offering the best give-back</b> — and only as long as you still profit. If the bonus is $100 and a bot gives back $70, it keeps $30 it would have earned by winning a gas race for the full $100. Bids are sealed, so nobody can copy your bid and outbid it by a cent.</p>
-          <div class="eg"><span class="m">Today — a gas race against 254 bots</span><span>winner takes $100</span><span class="m">Surplus — sealed bid, best give-back wins</span><span class="good">keeps $30, borrower gets $70</span></div>
+          <p style="margin-top:10px">In Surplus you win by <b>offering the best give-back</b>, and only as long as you still profit. If the bonus is $100 and a bot gives back $70, it keeps $30 it would have earned by winning a gas race for the full $100. Bids are sealed, so nobody can copy your bid and outbid it by a cent.</p>
+          <div class="eg"><span class="m">Today: a gas race against 254 bots</span><span>winner takes $100</span><span class="m">Surplus: sealed bid, best give-back wins</span><span class="good">keeps $30, borrower gets $70</span></div>
         </div>
       </div>
     </section>
 
     <!-- the crash in numbers -->
     <section class="sec" id="numbers">
-      <div class="sec-h"><div><h2>The crash in numbers</h2><p>Venus Protocol, the Dec 4–5 2026 crash — why the bonus matters.</p></div></div>
+      <div class="sec-h"><div><h2>The crash in numbers</h2><p>Venus Protocol, the Dec 4 to 5, 2026 crash. Why the bonus matters.</p></div></div>
       <div class="strip-card">
         <div class="strip-cols">
           <div class="strip-col"><div class="k">Debt repaid on Venus</div><div class="v">$13.6M</div><div class="s">3,095 liquidations in about two hours</div></div>
           <div class="strip-col"><div class="k">Paid in bonuses</div><div class="v">≈$1.36M</div><div class="s">at the ~10% liquidation incentive</div></div>
           <div class="strip-col"><div class="k">Bots competing</div><div class="v">254</div><div class="s">across 8,048 transactions (THE incident)</div></div>
-          <div class="strip-col"><div class="k">Time it took</div><div class="v">2h</div><div class="s">$9.1M of $13.6M repaid 22:00–00:00</div></div>
+          <div class="strip-col"><div class="k">Time it took</div><div class="v">2h</div><div class="s">$9.1M of $13.6M repaid 22:00 to 00:00</div></div>
         </div>
       </div>
     </section>
@@ -146,16 +146,16 @@
       <div class="sec-h"><div><h2>What stays private</h2><p>Sealed bids are the product. Everything else about the loan is public by design.</p></div></div>
       <div class="grid2">
         <div class="panel">
-          <div class="quote"><span data-icon="lock"></span> Encrypted — nobody can read it</div>
+          <div class="quote"><span data-icon="lock"></span> Encrypted: nobody can read it</div>
           <div class="eg" style="border-top:0;padding-top:0;margin-top:0">
             <span class="m">Every bid amount</span><span>ciphertext (FHE.fromExternal)</span>
             <span class="m">The current best bid</span><span>FHE.gt + FHE.select on ciphertext</span>
             <span class="m">The winner's address</span><span>hidden until close (eaddress select)</span>
-            <span class="m">Losing bids</span><span>forever — never stored, no decrypt path</span>
+            <span class="m">Losing bids</span><span>forever: never stored, no decrypt path</span>
           </div>
         </div>
         <div class="panel">
-          <div class="quote"><span data-icon="eyeOff"></span> Public — on purpose</div>
+          <div class="quote"><span data-icon="eyeOff"></span> Public: on purpose</div>
           <div class="eg" style="border-top:0;padding-top:0;margin-top:0">
             <span class="m">That an auction exists</span><span>the loan is liquidatable either way</span>
             <span class="m">Collateral and debt</span><span>the pool is public</span>
@@ -166,7 +166,7 @@
       </div>
       <div class="panel" style="margin-top:14px">
         <div class="quote">Why the bids must be sealed</div>
-        <p>If bids were public, liquidators would see each other and outbid by a cent — the borrower would get back almost nothing, and it would be the same gas race as today. Surplus compares bids on ciphertext with Zama's FHE and reveals only the winner, so every liquidator bids their true best give-back. Without FHE you would need a trusted auctioneer holding sealed bids off-chain; the contract replaces that party.</p>
+        <p>If bids were public, liquidators would see each other and outbid by a cent, and the borrower would get back almost nothing, and it would be the same gas race as today. Surplus compares bids on ciphertext with Zama's FHE and reveals only the winner, so every liquidator bids their true best give-back. Without FHE you would need a trusted auctioneer holding sealed bids off-chain; the contract replaces that party.</p>
       </div>
     </section>
 
@@ -175,11 +175,11 @@
       <div class="sec-h"><div><h2>Check it yourself</h2><p>Every step of the live run is a real BNB Chain testnet transaction.</p></div><a class="btn btn-outline btn-sm" href="app.html#verify">Open Verify</a></div>
       <div class="list-card" id="check-list">
         <div class="list-row"><div class="asset"><span class="tok" data-icon="coin" style="background:#2775ca"></span><div><b>Alice borrows 2,000 mUSD</b><small>against 10 TSLAB at the Venus oracle price of $400</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x4b667354ec14792175aef995418f11538c675fb63036256f1c48d10217aec31a">0x4b6673… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="price" style="background:#8b5cf6"></span><div><b>Price drill $400 → $240</b><small>health factor 1.4 → 0.84 — liquidatable</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x402943bfb5cd6061277b23bd131f2e3b65e4cf3de560dba72bd2587186e1027f">0x402943… ↗</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="price" style="background:#8b5cf6"></span><div><b>Price drill $400 → $240</b><small>health factor 1.4 → 0.84, liquidatable</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x402943bfb5cd6061277b23bd131f2e3b65e4cf3de560dba72bd2587186e1027f">0x402943… ↗</a></div>
         <div class="list-row"><div class="asset"><span class="tok" data-icon="gavel" style="background:#2470ff"></span><div><b>Auction 1 opens</b><small>repay 1,000 mUSD · max give-back 100 mUSD</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x17471b8e70d8f41acbca4e1861db4b591301d7b165fa4d10982476df2706a63a">0x17471b… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Bob submits a sealed bid</b><small>encrypted input — nobody can read it</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x5f181e03374fee6df3e34ea816dfab9b0d20f06045de61d8879d4b6d0d9807a6">0x5f181e… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Carol submits a sealed bid</b><small>encrypted input — nobody can read it</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0xfef032cbf9a668afc80199164561cc566d2dfd28b3d0913041bd371d6a696745">0xfef032… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="shield" style="background:#0f9d6b"></span><div><b>Close — only the winner becomes public</b><small>two handles made publicly decryptable</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189">0x50ec12… ↗</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Bob submits a sealed bid</b><small>encrypted input, nobody can read it</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x5f181e03374fee6df3e34ea816dfab9b0d20f06045de61d8879d4b6d0d9807a6">0x5f181e… ↗</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Carol submits a sealed bid</b><small>encrypted input, nobody can read it</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0xfef032cbf9a668afc80199164561cc566d2dfd28b3d0913041bd371d6a696745">0xfef032… ↗</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="shield" style="background:#0f9d6b"></span><div><b>Close: only the winner becomes public</b><small>two handles made publicly decryptable</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189">0x50ec12… ↗</a></div>
       </div>
     </section>
 
@@ -187,13 +187,13 @@
     <section class="sec" id="faq">
       <div class="sec-h"><div><h2>Questions</h2><p>Short answers.</p></div></div>
       <div class="faq">
-        <details open><summary>What is Surplus, in one sentence?</summary><p>A lending market on BNB Chain where, when a loan is liquidated, liquidators bid blind on how much of their bonus they give back — and the borrower keeps it.</p></details>
+        <details open><summary>What is Surplus, in one sentence?</summary><p>A lending market on BNB Chain where, when a loan is liquidated, liquidators bid blind on how much of their bonus they give back, and the borrower keeps it.</p></details>
         <details><summary>Is this a real market or a demo?</summary><p>It is a live market on BNB Chain testnet. The collateral is Venus's own testnet TSLAB token and the price is Venus's own oracle. The mUSD debt token is a testnet mock, and the price drill is a labelled demo aid (Venus's testnet price is fixed at $400).</p></details>
         <details><summary>What exactly is a sealed bid?</summary><p>A liquidator sends an encrypted number: how much of the liquidation bonus they will give back to the borrower. The contract compares the encrypted bids with FHE, keeps the best bid and the winner's address encrypted, and at close makes only those two public. Losing bids are never stored and never decryptable.</p></details>
-        <details><summary>Why would a liquidator give anything back?</summary><p>Because in Surplus they win by price, not by speed. Today a liquidator wins a gas race for the full bonus (254 bots, 8,048 txs in the Venus THE incident). Here the best sealed bid wins — and only as long as it still profits. Giving back $70 of a $100 bonus keeps $30 that would otherwise go to whoever paid the most gas.</p></details>
+        <details><summary>Why would a liquidator give anything back?</summary><p>Because in Surplus they win by price, not by speed. Today a liquidator wins a gas race for the full bonus (254 bots, 8,048 txs in the Venus THE incident). Here the best sealed bid wins, and only as long as it still profits. Giving back $70 of a $100 bonus keeps $30 that would otherwise go to whoever paid the most gas.</p></details>
         <details><summary>What if nobody bids?</summary><p>The auction expires after its 10-minute window and anyone can cancel it with <span class="mono">cancelExpired</span>; the loan is released and can be auctioned again. A bidless auction never locks the borrower.</p></details>
         <details><summary>Does it work on mainnet?</summary><p>The contracts are written for Zama's FHEVM and run unchanged on Zama's BNB Chain mainnet when it goes live (Zama mainnet on BNB Chain is slated for 2027). On mainnet a lending market adopts the auction as its liquidation path, or Surplus runs its own market on the same assets.</p></details>
-        <details><summary>What are the limits?</summary><p>Health factors are public by design — Surplus does not hide who is liquidatable, it changes who gets the bonus. The auction is one sealed-bid round per liquidation. A borrower cannot withdraw collateral while their auction is active.</p></details>
+        <details><summary>What are the limits?</summary><p>Health factors are public by design. Surplus does not hide who is liquidatable, it changes who gets the bonus. The auction is one sealed-bid round per liquidation. A borrower cannot withdraw collateral while their auction is active.</p></details>
       </div>
     </section>
 
@@ -215,11 +215,11 @@
         <div>
           <span class="hero-chip"><span class="hicon" data-icon="zama"></span>Try it on BNB Chain testnet</span>
           <h1 style="font-size:28px">Get liquidated? Keep the surplus.</h1>
-          <p style="margin-bottom:16px">Connect a wallet, take TSLAB from Venus's faucet, deposit, borrow — and watch the auction when the price drops.</p>
+          <p style="margin-bottom:16px">Connect a wallet, take TSLAB from Venus's faucet, deposit, borrow, and watch the auction when the price drops.</p>
           <a class="btn btn-outline" href="app.html">Open the app</a>
         </div>
         <div class="hero-stats">
-          <div class="hero-stat"><div class="k">Borrower keeps</div><div class="v" id="hero-keep-2">—</div></div>
+          <div class="hero-stat"><div class="k">Borrower keeps</div><div class="v" id="hero-keep-2">·</div></div>
           <div class="hero-stat"><div class="k">Pool</div><div class="v" style="font-size:16px">0x1e5f…9d59</div></div>
         </div>
       </div>

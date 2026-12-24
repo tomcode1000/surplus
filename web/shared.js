@@ -1,4 +1,4 @@
-// Surplus web — shared chain config, ABIs, theme and wallet helpers.
+// Surplus web: shared chain config, ABIs, theme and wallet helpers.
 import { createPublicClient, http, fallback, createWalletClient, custom, formatUnits, parseUnits } from 'https://esm.sh/viem@2.45.3';
 
 export const CHAIN = {

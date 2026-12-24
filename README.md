@@ -2,14 +2,14 @@
 
 **Get liquidated. Keep the surplus.**
 
-Surplus is a small lending market on BNB Chain where liquidations are **sealed-bid auctions**. When a loan goes underwater, liquidators do not race each other — they submit **encrypted bids** of how much of their liquidation bonus they will give back to the borrower. The contract finds the best bid on ciphertext with Zama's FHE, reveals only the winner, and the borrower keeps the difference.
+Surplus is a small lending market on BNB Chain where liquidations are **sealed-bid auctions**. When a loan goes underwater, liquidators do not race each other: they submit **encrypted bids** of how much of their liquidation bonus they will give back to the borrower. The contract finds the best bid on ciphertext with Zama's FHE, reveals only the winner, and the borrower keeps the difference.
 
 - Track: **Zama — Confidential Onchain Finance** (BNB Chain Privacy Hackathon, HackQuest)
 - Network: **BNB Smart Chain testnet (chain 97)**
 - Collateral: **Venus's testnet TSLAB token**, priced by **Venus's own oracle**
 - Built on: **Zama Protocol FHE** (`@fhevm/solidity 0.14.9`), Hardhat 3, viem
 
-## For judges — start here
+## For judges: start here
 
 The live run is on **BNB Smart Chain testnet** against Venus's testnet TSLAB and Venus's oracle. Every link is a real transaction ([full record](docs/runs/2026-12-24-run-venus.json)).
 
@@ -17,24 +17,24 @@ The live run is on **BNB Smart Chain testnet** against Venus's testnet TSLAB and
 |---|---|---|
 | Alice's loan and the price drop | [borrow 2,000 mUSD](https://testnet.bscscan.com/tx/0x4b667354ec14792175aef995418f11538c675fb63036256f1c48d10217aec31a) → [drill $400 → $240](https://testnet.bscscan.com/tx/0x402943bfb5cd6061277b23bd131f2e3b65e4cf3de560dba72bd2587186e1027f) → [openAuction](https://testnet.bscscan.com/tx/0x17471b8e70d8f41acbca4e1861db4b591301d7b165fa4d10982476df2706a63a) | health factor 1.4 → 0.84; auction 1: repay 1,000 mUSD, max give-back 100 mUSD |
 | Bids are encrypted | [bob's bid](https://testnet.bscscan.com/tx/0x5f181e03374fee6df3e34ea816dfab9b0d20f06045de61d8879d4b6d0d9807a6) · [carol's bid](https://testnet.bscscan.com/tx/0xfef032cbf9a668afc80199164561cc566d2dfd28b3d0913041bd371d6a696745) | two `submitBid` txs with encrypted inputs (FHEVM input proof); no plaintext bid anywhere on-chain |
-| Only the winner is revealed | [close](https://testnet.bscscan.com/tx/0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189) | `close` makes exactly two handles publicly decryptable — best bid and winner; ACL `isAllowedForDecryption` = true for those two only |
-| The losing bid stays secret | `getAuction(1)` on the [auction contract](https://testnet.bscscan.com/address/0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647) | the contract stores only the best bid and winner handles — the losing bid is not stored anywhere |
-| The borrower gets the surplus | _settle tx — pending_ | the winner repays the debt, Alice receives the give-back in TSLAB |
+| Only the winner is revealed | [close](https://testnet.bscscan.com/tx/0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189) | `close` makes exactly two handles publicly decryptable (best bid and winner); ACL `isAllowedForDecryption` = true for those two only |
+| The losing bid stays secret | `getAuction(1)` on the [auction contract](https://testnet.bscscan.com/address/0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647) | the contract stores only the best bid and winner handles. The losing bid is not stored anywhere |
+| The borrower gets the surplus | _settle tx: pending_ | the winner repays the debt, Alice receives the give-back in TSLAB |
 | Tests | `npm test` | 16 passing |
 
 **Live deployment:** pool [`0x1e5f…9d59`](https://testnet.bscscan.com/address/0x1e5fec3dcdcc11b23e09e08910e1b61b3bd99d59) · auction [`0x749F…F647`](https://testnet.bscscan.com/address/0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647) · price source [`0x9745…d5F8`](https://testnet.bscscan.com/address/0x9745C991B6A09Bc625551350B0e082391d15d5F8) · collateral [Venus TSLAB](https://testnet.bscscan.com/address/0x10d63B1203E5A0719AbbE927C8BFc87135b2F129) · Venus oracle [`0x3cD6…7823`](https://testnet.bscscan.com/address/0x3cD69251D04A28d887Ac14cbe2E14c52F3D57823)
 
 ## The idea
 
-Today on a lending market like Venus, a liquidation is **first-come-first-served** — Venus's own docs say liquidations are "not auctioned and have no bidding process": any liquidator can call `liquidateBorrow()`, and the first transaction that lands wins. Bots race on speed, gas and private bundles.
+Today on a lending market like Venus, a liquidation is **first-come-first-served**: Venus's own docs say liquidations are "not auctioned and have no bidding process": any liquidator can call `liquidateBorrow()`, and the first transaction that lands wins. Bots race on speed, gas and private bundles.
 
-When a borrower is liquidated, the liquidator repays part of the debt and seizes collateral **plus a bonus**. On Venus: close factor 50%, liquidation incentive 10% — repaying $1,000 seizes $1,100 of collateral, of which $50 goes to the protocol and the liquidator nets about $1,050. The borrower loses the whole 10% bonus, and the fastest bot gets it.
+When a borrower is liquidated, the liquidator repays part of the debt and seizes collateral **plus a bonus**. On Venus: close factor 50%, liquidation incentive 10%. Repaying $1,000 seizes $1,100 of collateral, of which $50 goes to the protocol and the liquidator nets about $1,050. The borrower loses the whole 10% bonus, and the fastest bot gets it.
 
-In the **Dec 4–5, 2026 crash**, Venus liquidators repaid **$13.6M of debt across 3,095 liquidations** in about two hours (BNB Chain Core Pool: $13.4M, 5.5% of its $245M borrows; $9.1M of it between 22:00 and 00:00). At a ~10% incentive, roughly **$1.36M of borrower collateral went to liquidation bonuses** — about half to the protocol, about half to liquidators and bots. ([sources and numbers](RESEARCH.md))
+In the **Dec 4 to 5, 2026 crash**, Venus liquidators repaid **$13.6M of debt across 3,095 liquidations** in about two hours (BNB Chain Core Pool: $13.4M, 5.5% of its $245M borrows; $9.1M of it between 22:00 and 00:00). At a ~10% incentive, roughly **$1.36M of borrower collateral went to liquidation bonuses**: about half to the protocol, about half to liquidators and bots. ([sources and numbers](RESEARCH.md))
 
 Surplus replaces "first caller wins" with a blind auction:
 
-- **Bids are encrypted** (`externalEuint128` → `FHE.fromExternal`). No one — not the borrower, not the other liquidators, not the contract — sees a bid.
+- **Bids are encrypted** (`externalEuint128` → `FHE.fromExternal`). No one sees a bid: not the borrower, not the other liquidators, not the contract.
 - The contract keeps the **best bid** and the **winner's address** on ciphertext (`FHE.gt`, `FHE.select`, including `eaddress` select).
 - At close, **only the winner's bid and address** are made publicly decryptable (`FHE.makePubliclyDecryptable`) and verified on-chain against Zama's KMS signatures (`FHE.checkSignatures`).
 - Settlement pays the winner the collateral minus the returned bonus, and **pays the borrower the returned bonus**.
@@ -42,13 +42,13 @@ Surplus replaces "first caller wins" with a blind auction:
 
 **Example.** Debt $100, collateral $110, bonus $10.
 Today: the fastest bot repays $100, takes $110, keeps $10. Borrower gets $0.
-Surplus: bids are "bonus I give back" — A $2, B $6, C $4. **B wins**, takes $4, borrower gets **$6**.
+Surplus: bids are "bonus I give back": A $2, B $6, C $4. **B wins**, takes $4, borrower gets **$6**.
 
 ### Why a borrower would use it
 
-When you borrow on a public lending market, the moment your health factor drops below 1, you are going to be liquidated — the only question is who gets the bonus. Today the fastest bot takes all of it: repay $1,000 of a $2,000 debt, and the liquidator seizes $1,100 of collateral, keeping about $50–100 of your money on top of the debt.
+When you borrow on a public lending market, the moment your health factor drops below 1, you are going to be liquidated. The only question is who gets the bonus. Today the fastest bot takes all of it: repay $1,000 of a $2,000 debt, and the liquidator seizes $1,100 of collateral, keeping about $50 to $100 of your money on top of the debt.
 
-In Surplus the same loan goes to a blind auction, and **the bonus is bid back to you**. On a $2,000 debt (50% close factor = $1,000 repaid, 10% bonus = $100): two liquidators bid $40 and $70 to give back — the $70 bid wins, and **$70 of your collateral comes back to you** instead of going to a bot.
+In Surplus the same loan goes to a blind auction, and **the bonus is bid back to you**. On a $2,000 debt (50% close factor = $1,000 repaid, 10% bonus = $100): two liquidators bid $40 and $70 to give back. The $70 bid wins, and **$70 of your collateral comes back to you** instead of going to a bot.
 
 You get the same collateral asset (Venus's TSLAB), the same oracle price and the same limits Venus sets for TSLAB (60% LTV, liquidated past 70%, 10% bonus). What changes is only the moment of liquidation: the surplus is yours.
 
@@ -56,7 +56,7 @@ You get the same collateral asset (Venus's TSLAB), the same oracle price and the
 
 Today a liquidator wins by being the fastest: the bots watch the mempool for the oracle update and back-run it, pay priority fees and use private bundles. In the Venus THE incident, **254 liquidation bots competed across 8,048 transactions**.
 
-In Surplus a liquidator wins by **offering the best give-back** — and only as long as it still profits. If the bonus is $100 and a bot gives back $70, it keeps $30 it would have earned by winning a gas race for the full $100. Bids are sealed, so no bot can copy your bid and outbid it by a cent, and there is no gas war to lose. Fast incumbents may prefer today's race; every other liquidator — and every borrower — is better off in the auction.
+In Surplus a liquidator wins by **offering the best give-back**, and only as long as it still profits. If the bonus is $100 and a bot gives back $70, it keeps $30 it would have earned by winning a gas race for the full $100. Bids are sealed, so no bot can copy your bid and outbid it by a cent, and there is no gas war to lose. Fast incumbents may prefer today's race; every other liquidator, and every borrower, is better off in the auction.
 
 ### What stays private
 
@@ -85,14 +85,14 @@ See [`PLAN.md`](PLAN.md) for the plan and threat model and [`RESEARCH.md`](RESEA
 | `contracts/LiquidationAuction.sol` | sealed bids, best bid + winner on ciphertext, reveal, settle, borrower surplus |
 | `contracts/VenusPriceSource.sol` | reads Venus's oracle `getPrice(TSLAB)`, owner-only demo drill |
 | `contracts/IPriceSource.sol` | the price-source interface |
-| `contracts/mocks/MockToken.sol` | mock ERC-20 with a faucet — the debt token mUSD is a **testnet mock** |
+| `contracts/mocks/MockToken.sol` | mock ERC-20 with a faucet. The debt token mUSD is a **testnet mock** |
 | `contracts/mocks/MockOracle.sol`, `MockVenusOracle.sol` | local-test price sources |
 
 Risk parameters (Venus's own TSLAB figures, VIP-633): 60% max LTV, 70% liquidation threshold, 10% liquidation incentive, 0% protocol share (the whole bonus is auctioned), 50% close factor, 5% APR simple interest.
 
 ### Testnet addresses
 
-_Filled by `scripts/deploy-venus.mjs` — see [`docs/runs/`](docs/runs/)._
+_Filled by `scripts/deploy-venus.mjs`, see [`docs/runs/`](docs/runs/)._
 
 ## Run it
 
@@ -112,7 +112,7 @@ node scripts/run-venus.mjs    # the full live run: faucet, borrow, drill, auctio
 ## Limits (honest)
 
 - The pool and the mUSD debt token are **testnet mocks**; the collateral and the price are Venus's own testnet token and oracle. A real lending market would plug the auction into its own liquidation path.
-- Health factors are public by design. Surplus does not hide who is liquidatable — it changes who gets the bonus.
+- Health factors are public by design. Surplus does not hide who is liquidatable. It changes who gets the bonus.
 - The drill multiplier is a demo aid: Venus's testnet price does not move on its own.
 - The auction is a single sealed-bid round per liquidation, not a full order book.
 - A borrower cannot withdraw collateral while their auction is active.
