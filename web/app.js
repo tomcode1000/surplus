@@ -1,0 +1,231 @@
+import { CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits } from './shared.js';
+
+initTheme();
+const $ = (id) => document.getElementById(id);
+let account = null;
+
+// ── tabs ─────────────────────────────────────────────────
+function showTab(tab) {
+  for (const t of ['market', 'auction', 'verify']) {
+    $('view-' + t).classList.toggle('hide', t !== tab);
+    document.querySelector(`#tabs [data-tab="${t}"]`).classList.toggle('on', t === tab);
+  }
+  document.querySelector('.app-head h1').textContent = tab[0].toUpperCase() + tab.slice(1);
+}
+document.querySelectorAll('#tabs [data-tab]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.tab; }));
+function route() { showTab((location.hash || '#market').slice(1)); }
+window.addEventListener('hashchange', route);
+route();
+
+// ── connect ──────────────────────────────────────────────
+$('connect').addEventListener('click', async () => {
+  try {
+    account = await connectWallet();
+    $('connect').textContent = short(account);
+    $('acct-pill').textContent = account;
+    await refresh();
+  } catch (e) { alert(e.message || String(e)); }
+});
+
+function msg(id, text, cls = '') { const el = $(id); el.textContent = text; el.className = 'msg ' + cls; el.classList.remove('hide'); }
+function needWallet() { if (!account) { msg('act-msg', 'Connect your wallet first.', 'err'); return true; } return false; }
+
+// ── read state ───────────────────────────────────────────
+async function refresh() {
+  try {
+    const [price, a] = await Promise.all([
+      publicClient.readContract({ address: CONFIG.priceSource, abi: ABIS.price, functionName: 'price' }),
+      publicClient.readContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'getAuction', args: [1n] }),
+    ]);
+    $('p-price').textContent = '$' + fmt(price, 18, 0);
+    paintAuction(a);
+    if (account) {
+      const [coll, debt, health, wT, wM] = await Promise.all([
+        publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'collateralOf', args: [account] }),
+        publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'debtOf', args: [account] }),
+        publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'healthFactor', args: [account] }),
+        publicClient.readContract({ address: CONFIG.tslab, abi: ABIS.tslab, functionName: 'balanceOf', args: [account] }),
+        publicClient.readContract({ address: CONFIG.musd, abi: ABIS.erc20, functionName: 'balanceOf', args: [account] }),
+      ]);
+      $('p-collateral').textContent = fmt(coll) + ' TSLAB';
+      $('p-debt').textContent = fmt(debt) + ' mUSD';
+      const h = Number(health) / 1e18;
+      $('p-health').textContent = h > 1e6 ? '∞' : h.toFixed(2);
+      $('p-health').style.color = h < 1 ? 'var(--bad)' : '';
+      const bar = $('p-health-bar');
+      bar.classList.toggle('low', h < 1);
+      bar.firstElementChild.style.width = Math.min(100, Math.max(4, (h > 1e6 ? 1 : h) * 50)) + '%';
+      $('p-wallet-tslab').textContent = fmt(wT) + ' TSLAB';
+      $('p-wallet-musd').textContent = fmt(wM) + ' mUSD';
+      $('p-auction').textContent = (await publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'activeAuction', args: [account] })) === 0n ? 'none' : 'active';
+    }
+    updateActionUI();
+    updateBidUI(a);
+  } catch (e) { console.error(e); }
+}
+setInterval(refresh, 12000);
+
+// ── auction panel ────────────────────────────────────────
+let lastAuction = null;
+function auctionState(a) {
+  const [, , , deadline, closed, settled, anyBid] = a;
+  const now = Math.floor(Date.now() / 1000);
+  if (settled) return 'Settled';
+  if (closed) return 'Closed — winner revealed';
+  if (anyBid && now < Number(deadline)) return 'Bidding open';
+  if (!anyBid && now >= Number(deadline)) return 'Expired — no bids';
+  return 'Open';
+}
+function paintAuction(a) {
+  lastAuction = a;
+  const [, repay, maxGiveBack, deadline, closed, settled, anyBid, bidH, winH, winner, winningBid] = a;
+  $('a-state').textContent = auctionState(a);
+  $('a-repay').textContent = fmt(repay, 18, 2) + ' mUSD';
+  $('a-max').textContent = fmt(maxGiveBack, 18, 2) + ' mUSD';
+  $('a-deadline').textContent = new Date(Number(deadline) * 1000).toLocaleString();
+  $('a-bidh').textContent = bidH ? bidH.slice(0, 14) + '…' : '—';
+  $('a-win').textContent = winH ? winH.slice(0, 14) + '…' : '—';
+  $('a-winner').textContent = settled ? short(winner) : (closed ? 'revealed — settle pending' : 'hidden');
+  $('a-winning').textContent = settled ? fmt(winningBid, 18, 2) + ' mUSD' : '—';
+  $('a-keep').textContent = settled ? fmt(winningBid, 18, 2) + ' mUSD' : '—';
+  $('bid-max').textContent = fmt(maxGiveBack, 18, 2) + ' mUSD';
+  $('close-btn').disabled = !(anyBid && !closed && !settled && Math.floor(Date.now() / 1000) >= Number(deadline));
+  $('cancel-btn').disabled = !(!anyBid && !closed && !settled && Math.floor(Date.now() / 1000) >= Number(deadline));
+  $('close-btn').onclick = () => doTx('close', [1n], 'close');
+  $('cancel-btn').onclick = () => doTx('cancelExpired', [1n], 'cancelExpired');
+}
+function updateBidUI(a) {
+  const [, , maxGiveBack, deadline, closed, settled] = a;
+  const open = !closed && !settled && Math.floor(Date.now() / 1000) < Number(deadline);
+  $('bid-btn').disabled = !account || !open;
+  $('bid-btn').textContent = !account ? 'Connect a wallet to bid' : (open ? 'Encrypt and submit sealed bid' : 'Bidding closed');
+  const amt = Number($('bid-amt').value || 0);
+  $('bid-keep').textContent = amt > 0 ? (Number(formatUnits(maxGiveBack, 18)) - amt).toFixed(2) + ' mUSD' : '—';
+}
+$('bid-amt').addEventListener('input', () => lastAuction && updateBidUI(lastAuction));
+
+// ── market actions ───────────────────────────────────────
+const ACTS = {
+  depositCollateral: { label: 'Deposit TSLAB', unit: 'TSLAB', token: 'tslab' },
+  borrow: { label: 'Borrow mUSD', unit: 'mUSD', token: 'musd' },
+  repay: { label: 'Repay mUSD', unit: 'mUSD', token: 'musd' },
+  depositSupply: { label: 'Supply mUSD', unit: 'mUSD', token: 'musd' },
+};
+let currentAct = 'depositCollateral';
+document.querySelectorAll('#seg-action [data-act]').forEach((b) => b.addEventListener('click', () => {
+  currentAct = b.dataset.act;
+  document.querySelectorAll('#seg-action [data-act]').forEach((x) => x.classList.toggle('on', x === b));
+  updateActionUI();
+}));
+function updateActionUI() {
+  const a = ACTS[currentAct];
+  $('amt-label').textContent = 'Amount — ' + a.unit;
+  $('amt-unit').textContent = a.unit;
+  $('act-btn').textContent = account ? a.label : 'Connect a wallet to continue';
+  $('act-btn').disabled = !account;
+  if (account) {
+    const src = a.token === 'tslab' ? $('p-wallet-tslab') : $('p-wallet-musd');
+    $('amt-bal').textContent = 'Wallet: ' + (src ? src.textContent : '—');
+  }
+}
+$('max-btn').addEventListener('click', () => {
+  const a = ACTS[currentAct];
+  const src = a.token === 'tslab' ? $('p-wallet-tslab') : $('p-wallet-musd');
+  const v = (src?.textContent || '').replace(/[^0-9.]/g, '');
+  $('amt').value = v;
+});
+$('act-btn').addEventListener('click', async () => {
+  if (needWallet()) return;
+  const a = ACTS[currentAct];
+  const val = $('amt').value.trim();
+  if (!val || Number(val) <= 0) { msg('act-msg', 'Enter an amount.', 'err'); return; }
+  const amount = parseUnits(val, 18);
+  const wallet = walletFor(account);
+  try {
+    const token = a.token === 'tslab' ? CONFIG.tslab : CONFIG.musd;
+    const tAbi = a.token === 'tslab' ? ABIS.tslab : ABIS.erc20;
+    const allow = await publicClient.readContract({ address: token, abi: tAbi, functionName: 'allowance', args: [account, CONFIG.pool] });
+    if (allow < amount) {
+      msg('act-msg', 'Approving ' + a.unit + '…');
+      const h1 = await wallet.writeContract({ address: token, abi: tAbi, functionName: 'approve', args: [CONFIG.pool, amount] });
+      await publicClient.waitForTransactionReceipt({ hash: h1 });
+    }
+    msg('act-msg', 'Sending ' + a.label + '…');
+    const h = await wallet.writeContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: currentAct, args: [amount] });
+    const r = await publicClient.waitForTransactionReceipt({ hash: h });
+    msg('act-msg', (r.status === 'success' ? 'Done — ' : 'Failed — ') + a.label + ' tx ' + h.slice(0, 12) + '…', r.status === 'success' ? 'ok' : 'err');
+    $('amt').value = '';
+    await refresh();
+  } catch (e) { msg('act-msg', (e.shortMessage || e.message || String(e)).slice(0, 200), 'err'); }
+});
+$('faucet-btn').addEventListener('click', async () => {
+  if (needWallet()) return;
+  try {
+    const wallet = walletFor(account);
+    const h = await wallet.writeContract({ address: CONFIG.tslab, abi: ABIS.tslab, functionName: 'faucet', args: [parseUnits('10', 18)] });
+    await publicClient.waitForTransactionReceipt({ hash: h });
+    msg('act-msg', 'Took 10 TSLAB from Venus faucet: ' + h.slice(0, 12) + '…', 'ok');
+    await refresh();
+  } catch (e) { msg('act-msg', (e.shortMessage || e.message || String(e)).slice(0, 200), 'err'); }
+});
+$('mint-btn').addEventListener('click', async () => {
+  if (needWallet()) return;
+  try {
+    const wallet = walletFor(account);
+    const h = await wallet.writeContract({ address: CONFIG.musd, abi: ABIS.erc20, functionName: 'mint', args: [account, parseUnits('1000', 18)] });
+    await publicClient.waitForTransactionReceipt({ hash: h });
+    msg('bid-msg', 'Minted 1,000 mUSD: ' + h.slice(0, 12) + '…', 'ok');
+    await refresh();
+  } catch (e) { msg('bid-msg', (e.shortMessage || e.message || String(e)).slice(0, 200), 'err'); }
+});
+
+// ── sealed bid (browser FHEVM SDK) ───────────────────────
+$('bid-btn').addEventListener('click', async () => {
+  if (needWallet()) return;
+  const val = $('bid-amt').value.trim();
+  if (!val || Number(val) <= 0) { msg('bid-msg', 'Enter a give-back amount.', 'err'); return; }
+  const giveBack = parseUnits(val, 18);
+  try {
+    msg('bid-msg', 'Loading Zama FHEVM SDK in your browser (first time can take a minute)…');
+    const { createFhevmClient, setFhevmRuntimeConfig, hasFhevmRuntimeConfig } = await import('https://esm.sh/@fhevm/sdk@0.14.9/viem');
+    const { bscTestnet: fhevmBscTestnet, sepolia: fhevmSepolia } = await import('https://esm.sh/@fhevm/sdk@0.14.9/chains');
+    const { createPublicClient, http } = await import('https://esm.sh/viem@2.45.3');
+    if (!hasFhevmRuntimeConfig()) setFhevmRuntimeConfig({});
+    const sep = createPublicClient({ transport: http('https://ethereum-sepolia-rpc.publicnode.com') });
+    const fhevm = createFhevmClient({ publicClient, chain: fhevmBscTestnet, options: { keyVerification: { chain: fhevmSepolia, client: sep } } });
+    await fhevm.ready;
+    msg('bid-msg', 'Encrypting your bid…');
+    const { encryptedValues, inputProof } = await fhevm.encryptValues({ values: [{ type: 'euint128', value: giveBack }], contractAddress: CONFIG.auction, userAddress: account });
+    const wallet = walletFor(account);
+    msg('bid-msg', 'Submitting encrypted bid…');
+    const h = await wallet.writeContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'submitBid', args: [1n, encryptedValues[0], inputProof] });
+    const r = await publicClient.waitForTransactionReceipt({ hash: h });
+    msg('bid-msg', r.status === 'success' ? 'Sealed bid submitted — nobody can read it. tx ' + h.slice(0, 12) + '…' : 'Bid failed', r.status === 'success' ? 'ok' : 'err');
+    await refresh();
+  } catch (e) { msg('bid-msg', (e.shortMessage || e.message || String(e)).slice(0, 240), 'err'); }
+});
+
+async function doTx(fn, args, label) {
+  if (needWallet()) return;
+  try {
+    const wallet = walletFor(account);
+    msg('a-msg', 'Sending ' + label + '…');
+    const h = await wallet.writeContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: fn, args });
+    const r = await publicClient.waitForTransactionReceipt({ hash: h });
+    msg('a-msg', r.status === 'success' ? label + ' done: ' + h.slice(0, 12) + '…' : label + ' failed', r.status === 'success' ? 'ok' : 'err');
+    await refresh();
+  } catch (e) { msg('a-msg', (e.shortMessage || e.message || String(e)).slice(0, 200), 'err'); }
+}
+
+// ── verify list ──────────────────────────────────────────
+const TXS = [
+  ['Alice borrows 2,000 mUSD', '0x4b667354ec14792175aef995418f11538c675fb63036256f1c48d10217aec31a'],
+  ['Price drill 60% ($400 → $240)', '0x402943bfb5cd6061277b23bd131f2e3b65e4cf3de560dba72bd2587186e1027f'],
+  ['openAuction(Alice)', '0x17471b8e70d8f41acbca4e1861db4b591301d7b165fa4d10982476df2706a63a'],
+  ["Bob's sealed bid (encrypted)", '0x5f181e03374fee6df3e34ea816dfab9b0d20f06045de61d8879d4b6d0d9807a6'],
+  ["Carol's sealed bid (encrypted)", '0xfef032cbf9a668afc80199164561cc566d2dfd28b3d0913041bd371d6a696745'],
+  ['close — only the winner becomes public', '0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189'],
+];
+$('tx-body').innerHTML = TXS.map(([l, h]) => `<tr><td>${l}</td><td><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="${txLink(h)}">${h.slice(0, 18)}…</a></td></tr>`).join('');
+
+refresh();

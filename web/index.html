@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Surplus — Get liquidated? Keep the surplus.</title>
+  <meta name="description" content="Surplus is a lending market on BNB Chain where liquidations are sealed-bid auctions. Liquidators bid blind. The borrower keeps the surplus." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="index.html">
+        <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span>
+        Surplus
+      </a>
+      <nav class="links">
+        <a class="active" href="index.html">Home</a>
+        <a href="app.html#market">Market</a>
+        <a href="app.html#auction">Auction</a>
+        <a href="app.html#verify">Verify</a>
+      </nav>
+      <div class="nav-right">
+        <span class="pill"><span class="dot"></span>BNB Chain Testnet</span>
+        <button class="icon-btn" data-theme-toggle title="Switch theme" aria-label="Switch theme"></button>
+        <a class="btn btn-primary btn-sm" href="app.html">Open app</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- hero -->
+    <section class="hero">
+      <div class="wrap hero-in">
+        <div>
+          <span class="eyebrow"><b>Confidential liquidation</b> · Zama FHE on BNB Chain</span>
+          <h1>Get liquidated?<br /><span class="accent">Keep the surplus.</span></h1>
+          <p class="lede">When your loan goes underwater, a bot takes your collateral <strong>and the bonus on top</strong>. Surplus turns that moment into a blind auction: liquidators bid how much of the bonus they'll give back — and <strong>you keep it</strong>.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="app.html">Open the app</a>
+            <a class="btn btn-ghost" href="#live">See the live auction</a>
+          </div>
+        </div>
+
+        <div class="live-card" id="hero-card">
+          <div class="live-head">
+            <h3>Live auction · Venus TSLAB</h3>
+            <span class="tag" id="hero-state">loading…</span>
+          </div>
+          <div id="hero-rows">
+            <div class="bid-row"><span class="who">Loading on-chain state…</span></div>
+          </div>
+          <div class="live-foot">
+            <span>Borrower keeps</span>
+            <span class="big" id="hero-keep">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- stats (Radiant-style strip) -->
+    <div class="wrap">
+      <div class="stats" id="stats">
+        <div class="stat"><div class="k">Total supplied</div><div class="v" id="s-supplied">—</div><div class="s">mUSD in the pool</div></div>
+        <div class="stat"><div class="k">Borrowed</div><div class="v" id="s-borrowed">—</div><div class="s">by Alice, against TSLAB</div></div>
+        <div class="stat"><div class="k">TSLAB price</div><div class="v" id="s-price">—</div><div class="s">Venus oracle, demo drill</div></div>
+        <div class="stat"><div class="k">Alice's health factor</div><div class="v" id="s-health">—</div><div class="s" id="s-health-sub">below 1 = liquidatable</div></div>
+      </div>
+    </div>
+
+    <!-- how it works -->
+    <section class="block" id="how">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2>How it works</h2>
+            <p class="sub">Three steps. No new wallet, no new token — the collateral is Venus's own testnet TSLAB.</p>
+          </div>
+        </div>
+        <div class="grid3">
+          <div class="step">
+            <div class="n">1</div>
+            <h3>Borrow like normal</h3>
+            <p>Deposit tokenized stock and borrow mUSD. Same limits Venus sets for TSLAB: 60% max LTV, liquidated past 70%, 10% bonus.</p>
+          </div>
+          <div class="step">
+            <div class="n">2</div>
+            <h3>Liquidators bid blind</h3>
+            <p>If the price drops, the liquidation is an auction. Each liquidator sends an <b>encrypted</b> bid: how much of the bonus they'll give back. Nobody sees a bid — not the borrower, not the other bots, not us.</p>
+          </div>
+          <div class="step">
+            <div class="n">3</div>
+            <h3>You keep the surplus</h3>
+            <p>The best bid wins and only the winner is revealed. They repay the debt and take the collateral minus the give-back. The give-back lands in your wallet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- why borrowers / liquidators -->
+    <section class="block" id="why">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2>Why both sides use it</h2>
+            <p class="sub">The same loan as Venus's TSLAB market. The only thing that changes is the moment of liquidation.</p>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="quote">Why a borrower would use it</div>
+            <p>On a public lending market, the moment your health factor drops below 1 you are going to be liquidated — the only question is who gets the bonus. Today the fastest bot takes all of it.</p>
+            <p>In Surplus the bonus is bid back to you. On a $2,000 debt (50% close factor = $1,000 repaid, 10% bonus = $100), two liquidators bid $40 and $70 to give back — the $70 bid wins and <b>$70 of your collateral comes back to you</b> instead of going to a bot.</p>
+            <div class="example">
+              <span class="m">Today — fastest bot keeps the bonus</span><span>you get $0</span>
+              <span class="m">Surplus — best sealed bid gives back $70</span><span class="good">you get $70</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="quote">Why a liquidator would use it</div>
+            <p>Today a liquidator wins by being the fastest: bots watch the mempool for the oracle update, back-run it, pay priority fees and use private bundles. In the Venus THE incident, <b>254 liquidation bots competed across 8,048 transactions</b>.</p>
+            <p>In Surplus you win by <b>offering the best give-back</b> — and only as long as you still profit. If the bonus is $100 and a bot gives back $70, it keeps $30 it would have earned by winning a gas race for the full $100. Bids are sealed, so nobody can copy your bid and outbid it by a cent.</p>
+            <div class="example">
+              <span class="m">Today — a gas race against 254 bots</span><span>winner takes $100</span>
+              <span class="m">Surplus — sealed bid, best give-back wins</span><span class="good">keeps $30, borrower gets $70</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- live auction table (Morpho-style) -->
+    <section class="block" id="live">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2>The live auction</h2>
+            <p class="sub">Auction 1 on BNB Chain testnet. Alice's loan was liquidated after the price drill; two encrypted bids were submitted; the winner is being revealed.</p>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="app.html#auction">Open in the app</a>
+        </div>
+        <div class="table-card">
+          <div class="table-top">
+            <span class="chip">Auction <b id="t-id">#1</b></span>
+            <span class="chip">Borrower <b>Alice</b></span>
+            <span class="chip">Repay <b id="t-repay">—</b></span>
+            <span class="chip">Max give-back <b id="t-max">—</b></span>
+            <span class="chip">State <b id="t-state">—</b></span>
+          </div>
+          <table class="tbl">
+            <thead><tr><th>Bidder</th><th>Bid</th><th>Seen by anyone?</th><th>Status</th></tr></thead>
+            <tbody id="t-bids">
+              <tr><td colspan="4" style="color:var(--muted)">Loading on-chain state…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div>Surplus — a lending market where liquidators bid blind and the borrower keeps the surplus. Built on Zama FHE · BNB Chain Privacy Hackathon.</div>
+      <div>
+        <a href="https://testnet.bscscan.com/address/0x1e5fec3dcdcc11b23e09e08910e1b61b3bd99d59" target="_blank" rel="noreferrer">Pool</a> ·
+        <a href="https://testnet.bscscan.com/address/0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647" target="_blank" rel="noreferrer">Auction</a> ·
+        <a href="https://testnet.bscscan.com/address/0x10d63B1203E5A0719AbbE927C8BFc87135b2F129" target="_blank" rel="noreferrer">Venus TSLAB</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="landing.js"></script>
+</body>
+</html>
