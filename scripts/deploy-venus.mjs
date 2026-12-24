@@ -27,9 +27,11 @@ async function deploy(name, path, args) {
 }
 
 const run = { date: new Date().toISOString(), network: 'bsc-testnet', chainId: 97, deployer: account.address, deployments: [] };
-run.deployments.push(await deploy('MockToken mUSD (debt)', 'mocks/MockToken.sol/MockToken.json', ['Mock USD', 'mUSD', 18]));
+// Reuse the mUSD mock already deployed on testnet (0x10e5...C1F1) to save gas.
+const debt = '0x10e52AE1548EC0603391f1154747dEC036c8C1F1';
+run.deployments.push({ name: 'MockToken mUSD (debt, already deployed)', address: debt });
 run.deployments.push(await deploy('VenusPriceSource', 'VenusPriceSource.sol/VenusPriceSource.json', [VENUS_ORACLE, TSLAB]));
-const [debt, oracle] = run.deployments.map((d) => d.address);
+const oracle = run.deployments[1].address;
 run.deployments.push(await deploy('LendingPool', 'LendingPool.sol/LendingPool.json', [TSLAB, debt, oracle]));
 
 const poolAbi = artifact('LendingPool.sol/LendingPool.json').abi;
