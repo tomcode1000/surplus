@@ -227,3 +227,14 @@ footer a { color: var(--text); }
 .hero-chip .hicon { width: 16px; height: 16px; border-radius: 50%; overflow: hidden; display: inline-flex; }
 .hero-chip .hicon svg { width: 16px; height: 16px; }
 .btn svg { flex: none; }
+
+/* FAQ */
+.faq { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow, none); }
+.faq details { border-top: 1px solid var(--line); padding: 0 24px; }
+.faq details:first-child { border-top: 0; }
+.faq summary { list-style: none; cursor: pointer; padding: 16px 0; font-weight: 650; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--dim); font-size: 20px; font-weight: 400; line-height: 1; }
+.faq details[open] summary::after { content: "–"; }
+.faq details p { margin: 0 0 16px; color: var(--dim); font-size: 14.5px; max-width: 820px; }
+.check-row a { color: var(--accent); font-family: var(--mono); font-size: 12.5px; }

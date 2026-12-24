@@ -1,6 +1,7 @@
 import { CONFIG, ABIS, publicClient, fmt, fmtUsd, short, initTheme, paintIcons, ICONS } from './shared.js';
 
 initTheme();
+paintIcons();
 const $ = (id) => document.getElementById(id);
 const now = () => Math.floor(Date.now() / 1000);
 
@@ -27,7 +28,9 @@ function stateOf(a) {
 function paint(d) {
   const [, repay, maxGiveBack, , closed, settled, anyBid, , , winner, winningBid] = d.auction;
   const st = stateOf(d.auction);
-  $('hero-keep').textContent = settled ? fmt(winningBid) + ' mUSD' : (closed ? 'revealed' : 'hidden');
+  const keepText = settled ? fmt(winningBid) + ' mUSD' : (closed ? 'revealed' : 'hidden');
+  $('hero-keep').textContent = keepText;
+  if ($('hero-keep-2')) $('hero-keep-2').textContent = keepText;
   $('s-supplied').textContent = fmtUsd(d.supplied);
   $('s-borrowed').textContent = fmtUsd(d.borrowed);
   $('s-price').textContent = '$' + fmt(d.price, 18, 0) + (Number(d.drill) < 10000 ? ` (${Number(d.drill) / 100}%)` : '');
