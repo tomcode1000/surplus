@@ -20,7 +20,8 @@ The live run is on **BNB Smart Chain testnet** against Venus's testnet TSLAB and
 | Only the winner is revealed | [close](https://testnet.bscscan.com/tx/0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189) | `close` makes exactly two handles publicly decryptable (best bid and winner); ACL `isAllowedForDecryption` = true for those two only |
 | The losing bid stays secret | `getAuction(1)` on the [auction contract](https://testnet.bscscan.com/address/0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647) | the contract stores only the best bid and winner handles. The losing bid is not stored anywhere |
 | The borrower gets the surplus | _settle tx: pending_ | the winner repays the debt, Alice receives the give-back in TSLAB |
-| Tests | `npm test` | 16 passing |
+| Tests | `npm test` | 24 passing |
+| The auction rule over 300 simulated auctions | [docs/eval-auction.md](docs/eval-auction.md) | 767 losing bids, **0 revealed**; the borrower kept on average **76.42%** of the bonus |
 
 **Live deployment:** pool [`0x1e5f…9d59`](https://testnet.bscscan.com/address/0x1e5fec3dcdcc11b23e09e08910e1b61b3bd99d59) · auction [`0x749F…F647`](https://testnet.bscscan.com/address/0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647) · price source [`0x9745…d5F8`](https://testnet.bscscan.com/address/0x9745C991B6A09Bc625551350B0e082391d15d5F8) · collateral [Venus TSLAB](https://testnet.bscscan.com/address/0x10d63B1203E5A0719AbbE927C8BFc87135b2F129) · Venus oracle [`0x3cD6…7823`](https://testnet.bscscan.com/address/0x3cD69251D04A28d887Ac14cbe2E14c52F3D57823)
 

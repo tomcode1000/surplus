@@ -50,10 +50,39 @@ async function cleanupExpired() {
   const count = Number(await read(C.auction, A.auction, 'auctionCount'));
   for (let i = 1; i <= count; i++) {
     const a = await read(C.auction, A.auction, 'getAuction', [BigInt(i)]);
-    if (!a[4] && !a[5] && !a[6] && Math.floor(Date.now() / 1000) >= Number(a[3])) {
+    const expired = Math.floor(Date.now() / 1000) >= Number(a[3]);
+    if (!a[4] && !a[5] && !a[6] && expired) {
       try { await send(dave, C.auction, A.auction, 'cancelExpired', [BigInt(i)]); console.log('cancelled expired auction', i); } catch (e) { console.log('cancel', i, e.shortMessage); }
+    } else if (!a[4] && !a[5] && a[6] && expired) {
+      // expired with bids: close it, then try to settle
+      try {
+        await send(dave, C.auction, A.auction, 'close', [BigInt(i)]);
+        console.log('closed expired auction with bids', i);
+        await trySettle(BigInt(i));
+      } catch (e) { console.log('close', i, e.shortMessage); }
+    } else if (a[4] && !a[5]) {
+      await trySettle(BigInt(i));
     }
   }
+}
+
+async function trySettle(id) {
+  try {
+    if (!fhevmReady) { await fhevm.ready; fhevmReady = true; }
+    const closed = await read(C.auction, A.auction, 'getAuction', [id]);
+    for (let k = 0; k < 5; k++) {
+      try {
+        const bp = await fhevm.decryptPublicValuesWithSignatures({ encryptedValues: [closed[7]] });
+        const wp = await fhevm.decryptPublicValuesWithSignatures({ encryptedValues: [closed[8]] });
+        const h = await send(dave, C.auction, A.auction, 'settle', [id,
+          { handles: bp.checkSignaturesArgs.handlesList, cleartext: bp.checkSignaturesArgs.abiEncodedCleartexts, proof: bp.checkSignaturesArgs.decryptionProof },
+          { handles: wp.checkSignaturesArgs.handlesList, cleartext: wp.checkSignaturesArgs.abiEncodedCleartexts, proof: wp.checkSignaturesArgs.decryptionProof }]);
+        console.log('settled auction', id.toString(), 'tx', h, 'borrower kept', Number(bp.clearValues[0]) / 1e18, 'mUSD');
+        return true;
+      } catch (e) { console.log('settle', id.toString(), 'attempt', k + 1, String(e.shortMessage || e.message).slice(0, 100)); await new Promise((r) => setTimeout(r, 20000)); }
+    }
+  } catch (e) { console.log('trySettle', String(e.message).slice(0, 120)); }
+  return false;
 }
 
 let running = false;
@@ -115,9 +144,12 @@ async function runDemo() {
       last = { ...last, msg: `sealed bid from a bot (${giveBack} mUSD give-back) — encrypted`, txs };
       console.log(last.msg);
     }
-    // wait for the deadline, close, then try to settle
-    const wait = Number(a[3]) - Math.floor(Date.now() / 1000) + 8;
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait * 1000));
+    // wait until the chain's latest block timestamp is past the deadline, then close
+    for (;;) {
+      const block = await publicClient.getBlock();
+      if (BigInt(block.timestamp) >= a[3]) break;
+      await new Promise((r) => setTimeout(r, 5000));
+    }
     txs.close = await send(dave, C.auction, A.auction, 'close', [id]);
     last = { ...last, state: 'closed', msg: `auction #${id} closed — only the winner is revealed`, txs };
     console.log(last.msg);

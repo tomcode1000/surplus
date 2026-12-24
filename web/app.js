@@ -89,6 +89,7 @@ function auctionState(a) {
 function paintAuction(a) {
   lastAuction = a;
   if ($('a-title')) $('a-title').textContent = 'Auction #' + auctionId;
+  if ($('a-borrower')) $('a-borrower').textContent = 'Borrower ' + short(a[0]);
   const [, repay, maxGiveBack, deadline, closed, settled, anyBid, bidH, winH, winner, winningBid] = a;
   $('a-state').textContent = auctionState(a);
   $('a-repay-big').textContent = fmt(repay, 18, 0) + ' mUSD';
