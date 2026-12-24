@@ -53,6 +53,7 @@
         </div>
 
         <div class="v-side">
+          <div class="side-action">
           <div class="seg" id="seg-action">
             <button data-act="depositCollateral" class="on">Deposit</button>
             <button data-act="borrow">Borrow</button>
@@ -66,6 +67,8 @@
           </div>
           <button class="btn btn-primary act-btn" id="act-btn" disabled>Connect a wallet to continue</button>
           <div class="msg hide" id="act-msg"></div>
+          </div>
+          <div class="side-info">
           <div class="det-card">
             <div class="det-row"><span class="k"><span data-icon="tslab"></span>Collateral (TSLAB)</span><span class="v" id="p-collateral">—</span></div>
             <div class="det-row"><span class="k"><span data-icon="musd"></span>Debt (mUSD)</span><span class="v" id="p-debt">—</span></div>
@@ -75,6 +78,7 @@
             <div class="det-row"><span class="k"><span data-icon="wallet"></span>Wallet mUSD</span><span class="v" id="p-wallet-musd">—</span></div>
             <div class="det-row"><span class="k"><span data-icon="gavel"></span>Active auction</span><span class="v" id="p-auction">—</span></div>
             <div class="det-row"><span class="k">Need TSLAB?</span><span class="v"><button class="btn btn-outline btn-sm" id="faucet-btn">Venus faucet</button></span></div>
+          </div>
           </div>
         </div>
       </div>
@@ -115,6 +119,7 @@
         </div>
 
         <div class="v-side">
+          <div class="side-action">
           <div class="amt-card">
             <div class="top"><label>Give-back — mUSD (max <span id="bid-max">—</span>)</label><span class="chip"><span class="tok" data-icon="musd" style="width:14px;height:14px"></span>mUSD</span></div>
             <input id="bid-amt" inputmode="decimal" placeholder="0.00" />
@@ -122,6 +127,8 @@
           </div>
           <button class="btn btn-primary act-btn" id="bid-btn" disabled>Connect a wallet to bid</button>
           <div class="msg hide" id="bid-msg"></div>
+          </div>
+          <div class="side-info">
           <div class="det-card">
             <div class="det-row"><span class="k"><span data-icon="activity"></span>State</span><span class="v" id="a-state">—</span></div>
             <div class="det-row"><span class="k"><span data-icon="clock"></span>Bidding deadline</span><span class="v" id="a-deadline">—</span></div>
@@ -134,6 +141,7 @@
             <div class="det-row"><span class="k">Need mUSD to repay?</span><span class="v"><button class="btn btn-outline btn-sm" id="mint-btn">Mint 1,000 mUSD</button></span></div>
           </div>
           <div class="msg hide" id="a-msg"></div>
+          </div>
         </div>
       </div>
     </div>

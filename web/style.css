@@ -146,7 +146,7 @@ button { font-family: inherit; cursor: pointer; }
 /* ── app (Morpho vault-detail composition) ───────────── */
 .back { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--dim); margin: 18px 0 6px; }
 .back:hover { color: var(--text); background: var(--card); }
-.vault { display: grid; grid-template-columns: 1.25fr .75fr; gap: 40px; align-items: start; padding: 4px 0 8px; }
+.vault { display: grid; grid-template-columns: 1fr; gap: 26px; align-items: start; padding: 4px 0 8px; }
 .v-title { font-size: clamp(42px, 5.4vw, 64px); font-weight: 320; letter-spacing: -.035em; line-height: 1.02; margin: 0; }
 .v-title span { color: var(--faint); }
 .v-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
@@ -167,7 +167,11 @@ button { font-family: inherit; cursor: pointer; }
 .v-stack .more { margin-left: 8px; font-size: 13px; color: var(--dim); }
 
 /* right column: amount card + details card (Morpho) */
-.v-side { padding-top: 4px; }
+.v-side { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; padding-top: 0; }
+.side-action { display: flex; flex-direction: column; }
+.side-info { display: flex; flex-direction: column; }
+.side-action .det-card, .side-info .det-card { margin-top: 0; }
+.side-action .msg { margin-bottom: 0; }
 .v-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
 .v-tabs button { border: 0; background: transparent; color: var(--dim); font-weight: 650; font-size: 14px; padding: 8px 14px; border-radius: 10px; }
 .v-tabs button.on { background: var(--text); color: var(--bg); }
@@ -207,7 +211,7 @@ footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--d
 footer a { color: var(--text); }
 
 @media (max-width: 980px) {
-  .hero-banner, .strip, .vault, .grid2 { grid-template-columns: 1fr; }
+  .hero-banner, .strip, .vault, .v-side, .grid2 { grid-template-columns: 1fr; }
   .grid3 { grid-template-columns: 1fr; }
   .strip-cols { grid-template-columns: repeat(2, 1fr); gap: 14px 0; }
   .strip-col:nth-child(3) { border-left: 0; padding-left: 0; }
