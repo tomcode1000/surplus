@@ -260,5 +260,5 @@ footer a { color: var(--text); }
 @media (max-width: 760px) { .flow-arrow { display: none; } .flow-step { flex: 1 1 45%; } }
 
 /* short header lead (replaces the long description + byline) */
-.v-lead { color: var(--dim); font-size: 15px; margin: 8px 0 0; max-width: 560px; }
-.v-lead + .v-chips { margin-top: 12px; }
+.v-lead { color: var(--dim); font-size: 14px; margin: 0 0 8px; max-width: 620px; }
+.v-title + .v-chips { margin-top: 18px; }
