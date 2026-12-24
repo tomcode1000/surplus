@@ -1,0 +1,3020 @@
+{
+ "summary": {
+  "date": "2026-12-24T16:37:12.885Z",
+  "auctions": 300,
+  "totalLosingBids": 767,
+  "losingBidsRevealed": 0,
+  "valuesRevealedPerAuction": 2,
+  "ruleViolations": 0,
+  "borrowerPctOfBonus": {
+   "average": 76.42,
+   "median": 81.18,
+   "min": 10.38,
+   "max": 99.96,
+   "zeroCases": 0
+  },
+  "note": "Uniform random bids in [0, bonus] with 2 to 5 bidders. The rule picks the maximum, so with k bids the borrower expects k/(k+1) of the bonus (67% for 2 bids, 83% for 5): measured average 76.42%. Across 300 auctions 767 losing bids existed and 0 were ever revealed; only 2 values per auction are public (winning give-back, winner)."
+ },
+ "cases": [
+  {
+   "i": 1,
+   "repay": 4799.03,
+   "bonus": 479.9,
+   "bidders": 4,
+   "winningGiveBack": 262.3,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 54.66,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 2,
+   "repay": 493.07,
+   "bonus": 49.31,
+   "bidders": 5,
+   "winningGiveBack": 49.29,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 99.96,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 3,
+   "repay": 3298.35,
+   "bonus": 329.84,
+   "bidders": 3,
+   "winningGiveBack": 204.8,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 62.09,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 4,
+   "repay": 1623.88,
+   "bonus": 162.39,
+   "bidders": 5,
+   "winningGiveBack": 125.07,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 77.02,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 5,
+   "repay": 4723.34,
+   "bonus": 472.33,
+   "bidders": 3,
+   "winningGiveBack": 165.44,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 35.03,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 6,
+   "repay": 4227.5,
+   "bonus": 422.75,
+   "bidders": 4,
+   "winningGiveBack": 348.91,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 82.53,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 7,
+   "repay": 4097.67,
+   "bonus": 409.77,
+   "bidders": 4,
+   "winningGiveBack": 386.17,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 94.24,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 8,
+   "repay": 170.68,
+   "bonus": 17.07,
+   "bidders": 3,
+   "winningGiveBack": 13.27,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 77.74,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 9,
+   "repay": 1410.27,
+   "bonus": 141.03,
+   "bidders": 2,
+   "winningGiveBack": 119.93,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 85.04,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 10,
+   "repay": 709.26,
+   "bonus": 70.93,
+   "bidders": 4,
+   "winningGiveBack": 36.17,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 50.99,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 11,
+   "repay": 1955.08,
+   "bonus": 195.51,
+   "bidders": 5,
+   "winningGiveBack": 183.37,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 93.79,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 12,
+   "repay": 3918.02,
+   "bonus": 391.8,
+   "bidders": 4,
+   "winningGiveBack": 145.25,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 37.07,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 13,
+   "repay": 3924.5,
+   "bonus": 392.45,
+   "bidders": 5,
+   "winningGiveBack": 381.18,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 97.13,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 14,
+   "repay": 465.22,
+   "bonus": 46.52,
+   "bidders": 4,
+   "winningGiveBack": 43.14,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 92.73,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 15,
+   "repay": 3292.94,
+   "bonus": 329.29,
+   "bidders": 5,
+   "winningGiveBack": 281.81,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 85.58,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 16,
+   "repay": 3448.16,
+   "bonus": 344.82,
+   "bidders": 2,
+   "winningGiveBack": 151.54,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 43.95,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 17,
+   "repay": 4420.48,
+   "bonus": 442.05,
+   "bidders": 2,
+   "winningGiveBack": 154.06,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 34.85,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 18,
+   "repay": 3885.58,
+   "bonus": 388.56,
+   "bidders": 5,
+   "winningGiveBack": 380.89,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 98.03,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 19,
+   "repay": 3557.17,
+   "bonus": 355.72,
+   "bidders": 3,
+   "winningGiveBack": 208.16,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 58.52,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 20,
+   "repay": 3327.75,
+   "bonus": 332.78,
+   "bidders": 4,
+   "winningGiveBack": 305.3,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 91.74,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 21,
+   "repay": 1982.04,
+   "bonus": 198.2,
+   "bidders": 3,
+   "winningGiveBack": 137.75,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 69.5,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 22,
+   "repay": 560.68,
+   "bonus": 56.07,
+   "bidders": 3,
+   "winningGiveBack": 40.28,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 71.84,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 23,
+   "repay": 2892.09,
+   "bonus": 289.21,
+   "bidders": 5,
+   "winningGiveBack": 287.08,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 99.26,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 24,
+   "repay": 3689.88,
+   "bonus": 368.99,
+   "bidders": 2,
+   "winningGiveBack": 325.55,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 88.23,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 25,
+   "repay": 2740.47,
+   "bonus": 274.05,
+   "bidders": 5,
+   "winningGiveBack": 229.33,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 83.68,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 26,
+   "repay": 2973.81,
+   "bonus": 297.38,
+   "bidders": 2,
+   "winningGiveBack": 111.85,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 37.61,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 27,
+   "repay": 2874.79,
+   "bonus": 287.48,
+   "bidders": 3,
+   "winningGiveBack": 252.94,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 87.99,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 28,
+   "repay": 1413.57,
+   "bonus": 141.36,
+   "bidders": 3,
+   "winningGiveBack": 131.37,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 92.93,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 29,
+   "repay": 3783.39,
+   "bonus": 378.34,
+   "bidders": 2,
+   "winningGiveBack": 285.91,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 75.57,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 30,
+   "repay": 1883.66,
+   "bonus": 188.37,
+   "bidders": 3,
+   "winningGiveBack": 179.45,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 95.26,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 31,
+   "repay": 470.17,
+   "bonus": 47.02,
+   "bidders": 4,
+   "winningGiveBack": 40.47,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 86.07,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 32,
+   "repay": 2237.8,
+   "bonus": 223.78,
+   "bidders": 5,
+   "winningGiveBack": 216.95,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 96.95,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 33,
+   "repay": 3386.68,
+   "bonus": 338.67,
+   "bidders": 5,
+   "winningGiveBack": 220.26,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 65.04,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 34,
+   "repay": 354.82,
+   "bonus": 35.48,
+   "bidders": 5,
+   "winningGiveBack": 21.73,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 61.25,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 35,
+   "repay": 4193.12,
+   "bonus": 419.31,
+   "bidders": 4,
+   "winningGiveBack": 308.6,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 73.6,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 36,
+   "repay": 4291.12,
+   "bonus": 429.11,
+   "bidders": 5,
+   "winningGiveBack": 414.73,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 96.65,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 37,
+   "repay": 873.29,
+   "bonus": 87.33,
+   "bidders": 4,
+   "winningGiveBack": 52.54,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 60.16,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 38,
+   "repay": 143.76,
+   "bonus": 14.38,
+   "bidders": 5,
+   "winningGiveBack": 11.09,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 77.12,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 39,
+   "repay": 3120.04,
+   "bonus": 312,
+   "bidders": 4,
+   "winningGiveBack": 254.02,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 81.42,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 40,
+   "repay": 1022.46,
+   "bonus": 102.25,
+   "bidders": 3,
+   "winningGiveBack": 54.63,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 53.43,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 41,
+   "repay": 4977.22,
+   "bonus": 497.72,
+   "bidders": 4,
+   "winningGiveBack": 486.35,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 97.72,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 42,
+   "repay": 4470.19,
+   "bonus": 447.02,
+   "bidders": 5,
+   "winningGiveBack": 414.47,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 92.72,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 43,
+   "repay": 677.32,
+   "bonus": 67.73,
+   "bidders": 2,
+   "winningGiveBack": 58.58,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 86.49,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 44,
+   "repay": 4296.48,
+   "bonus": 429.65,
+   "bidders": 5,
+   "winningGiveBack": 378.65,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 88.13,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 45,
+   "repay": 964.21,
+   "bonus": 96.42,
+   "bidders": 5,
+   "winningGiveBack": 72.68,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 75.38,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 46,
+   "repay": 1808.31,
+   "bonus": 180.83,
+   "bidders": 3,
+   "winningGiveBack": 76.32,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 42.21,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 47,
+   "repay": 1884.04,
+   "bonus": 188.4,
+   "bidders": 5,
+   "winningGiveBack": 174.03,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 92.37,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 48,
+   "repay": 237.59,
+   "bonus": 23.76,
+   "bidders": 4,
+   "winningGiveBack": 21.19,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 89.18,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 49,
+   "repay": 2546.74,
+   "bonus": 254.67,
+   "bidders": 3,
+   "winningGiveBack": 143.86,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 56.49,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 50,
+   "repay": 375.38,
+   "bonus": 37.54,
+   "bidders": 4,
+   "winningGiveBack": 30.65,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 81.65,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 51,
+   "repay": 2857.83,
+   "bonus": 285.78,
+   "bidders": 4,
+   "winningGiveBack": 284.15,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 99.43,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 52,
+   "repay": 3029.66,
+   "bonus": 302.97,
+   "bidders": 5,
+   "winningGiveBack": 288.83,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 95.33,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 53,
+   "repay": 918.54,
+   "bonus": 91.85,
+   "bidders": 5,
+   "winningGiveBack": 80.99,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 88.18,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 54,
+   "repay": 3061.56,
+   "bonus": 306.16,
+   "bidders": 5,
+   "winningGiveBack": 273.53,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 89.34,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 55,
+   "repay": 3183.97,
+   "bonus": 318.4,
+   "bidders": 3,
+   "winningGiveBack": 298.68,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 93.81,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 56,
+   "repay": 4335.7,
+   "bonus": 433.57,
+   "bidders": 3,
+   "winningGiveBack": 409.27,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 94.4,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 57,
+   "repay": 2311.36,
+   "bonus": 231.14,
+   "bidders": 2,
+   "winningGiveBack": 216.58,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 93.7,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 58,
+   "repay": 4711.3,
+   "bonus": 471.13,
+   "bidders": 5,
+   "winningGiveBack": 407.91,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 86.58,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 59,
+   "repay": 4868.39,
+   "bonus": 486.84,
+   "bidders": 3,
+   "winningGiveBack": 403.07,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 82.79,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 60,
+   "repay": 1545.1,
+   "bonus": 154.51,
+   "bidders": 5,
+   "winningGiveBack": 108.7,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 70.35,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 61,
+   "repay": 231.64,
+   "bonus": 23.16,
+   "bidders": 4,
+   "winningGiveBack": 17.01,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 73.45,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 62,
+   "repay": 1067.2,
+   "bonus": 106.72,
+   "bidders": 2,
+   "winningGiveBack": 67.37,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 63.13,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 63,
+   "repay": 1255.99,
+   "bonus": 125.6,
+   "bidders": 2,
+   "winningGiveBack": 93.59,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 74.51,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 64,
+   "repay": 457.48,
+   "bonus": 45.75,
+   "bidders": 4,
+   "winningGiveBack": 33.81,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 73.9,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 65,
+   "repay": 4113.78,
+   "bonus": 411.38,
+   "bidders": 2,
+   "winningGiveBack": 117.23,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 28.5,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 66,
+   "repay": 4725.57,
+   "bonus": 472.56,
+   "bidders": 4,
+   "winningGiveBack": 392.4,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 83.04,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 67,
+   "repay": 1356.03,
+   "bonus": 135.6,
+   "bidders": 2,
+   "winningGiveBack": 35.1,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 25.88,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 68,
+   "repay": 4197.03,
+   "bonus": 419.7,
+   "bidders": 3,
+   "winningGiveBack": 392.38,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 93.49,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 69,
+   "repay": 1357.64,
+   "bonus": 135.76,
+   "bidders": 2,
+   "winningGiveBack": 40.84,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 30.08,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 70,
+   "repay": 4605.36,
+   "bonus": 460.54,
+   "bidders": 4,
+   "winningGiveBack": 322.57,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 70.04,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 71,
+   "repay": 4847.21,
+   "bonus": 484.72,
+   "bidders": 2,
+   "winningGiveBack": 50.29,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 10.38,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 72,
+   "repay": 4269.54,
+   "bonus": 426.95,
+   "bidders": 3,
+   "winningGiveBack": 400.73,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 93.86,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 73,
+   "repay": 1237.54,
+   "bonus": 123.75,
+   "bidders": 5,
+   "winningGiveBack": 112.72,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 91.09,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 74,
+   "repay": 642.25,
+   "bonus": 64.23,
+   "bidders": 5,
+   "winningGiveBack": 45.81,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 71.32,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 75,
+   "repay": 3774.53,
+   "bonus": 377.45,
+   "bidders": 2,
+   "winningGiveBack": 352.99,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 93.52,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 76,
+   "repay": 2132.68,
+   "bonus": 213.27,
+   "bidders": 3,
+   "winningGiveBack": 197.52,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 92.61,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 77,
+   "repay": 241.1,
+   "bonus": 24.11,
+   "bidders": 4,
+   "winningGiveBack": 20.47,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 84.9,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 78,
+   "repay": 2331.06,
+   "bonus": 233.11,
+   "bidders": 3,
+   "winningGiveBack": 201.44,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 86.41,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 79,
+   "repay": 2189.25,
+   "bonus": 218.93,
+   "bidders": 3,
+   "winningGiveBack": 188.37,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 86.04,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 80,
+   "repay": 1265.25,
+   "bonus": 126.53,
+   "bidders": 2,
+   "winningGiveBack": 105.81,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 83.62,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 81,
+   "repay": 452.13,
+   "bonus": 45.21,
+   "bidders": 3,
+   "winningGiveBack": 42.43,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 93.85,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 82,
+   "repay": 2438.61,
+   "bonus": 243.86,
+   "bidders": 4,
+   "winningGiveBack": 227.35,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 93.23,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 83,
+   "repay": 3262.8,
+   "bonus": 326.28,
+   "bidders": 2,
+   "winningGiveBack": 315.67,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 96.75,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 84,
+   "repay": 621.7,
+   "bonus": 62.17,
+   "bidders": 2,
+   "winningGiveBack": 61.39,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 98.75,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 85,
+   "repay": 1595.05,
+   "bonus": 159.51,
+   "bidders": 5,
+   "winningGiveBack": 159.04,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 99.71,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 86,
+   "repay": 2090.69,
+   "bonus": 209.07,
+   "bidders": 5,
+   "winningGiveBack": 185.03,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 88.5,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 87,
+   "repay": 2513.54,
+   "bonus": 251.35,
+   "bidders": 2,
+   "winningGiveBack": 109.58,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 43.6,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 88,
+   "repay": 3486.51,
+   "bonus": 348.65,
+   "bidders": 3,
+   "winningGiveBack": 330.5,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 94.79,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 89,
+   "repay": 1507.31,
+   "bonus": 150.73,
+   "bidders": 4,
+   "winningGiveBack": 111.02,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 73.65,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 90,
+   "repay": 2740.5,
+   "bonus": 274.05,
+   "bidders": 5,
+   "winningGiveBack": 249.92,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 91.2,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 91,
+   "repay": 4820.81,
+   "bonus": 482.08,
+   "bidders": 5,
+   "winningGiveBack": 313.54,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 65.04,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 92,
+   "repay": 763.43,
+   "bonus": 76.34,
+   "bidders": 5,
+   "winningGiveBack": 72.82,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 95.39,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 93,
+   "repay": 4109.92,
+   "bonus": 410.99,
+   "bidders": 5,
+   "winningGiveBack": 272.08,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 66.2,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 94,
+   "repay": 4143,
+   "bonus": 414.3,
+   "bidders": 2,
+   "winningGiveBack": 177.57,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 42.86,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 95,
+   "repay": 4877.45,
+   "bonus": 487.75,
+   "bidders": 4,
+   "winningGiveBack": 457.15,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 93.73,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 96,
+   "repay": 4574.8,
+   "bonus": 457.48,
+   "bidders": 4,
+   "winningGiveBack": 453.37,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 99.1,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 97,
+   "repay": 4005.12,
+   "bonus": 400.51,
+   "bidders": 5,
+   "winningGiveBack": 390.3,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 97.45,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 98,
+   "repay": 3881.61,
+   "bonus": 388.16,
+   "bidders": 3,
+   "winningGiveBack": 184.12,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 47.43,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 99,
+   "repay": 3850.34,
+   "bonus": 385.03,
+   "bidders": 5,
+   "winningGiveBack": 351.68,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 91.34,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 100,
+   "repay": 2073.66,
+   "bonus": 207.37,
+   "bidders": 4,
+   "winningGiveBack": 165.62,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 79.87,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 101,
+   "repay": 4696.12,
+   "bonus": 469.61,
+   "bidders": 3,
+   "winningGiveBack": 435.09,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 92.65,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 102,
+   "repay": 1877.54,
+   "bonus": 187.75,
+   "bidders": 2,
+   "winningGiveBack": 142.31,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 75.8,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 103,
+   "repay": 1819.86,
+   "bonus": 181.99,
+   "bidders": 5,
+   "winningGiveBack": 118.03,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 64.86,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 104,
+   "repay": 2397.68,
+   "bonus": 239.77,
+   "bidders": 5,
+   "winningGiveBack": 183.12,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 76.37,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 105,
+   "repay": 3551.03,
+   "bonus": 355.1,
+   "bidders": 4,
+   "winningGiveBack": 308.85,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 86.98,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 106,
+   "repay": 3006.7,
+   "bonus": 300.67,
+   "bidders": 5,
+   "winningGiveBack": 236.8,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 78.76,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 107,
+   "repay": 1080.27,
+   "bonus": 108.03,
+   "bidders": 4,
+   "winningGiveBack": 92.68,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 85.79,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 108,
+   "repay": 461.08,
+   "bonus": 46.11,
+   "bidders": 4,
+   "winningGiveBack": 27.57,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 59.79,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 109,
+   "repay": 2009.09,
+   "bonus": 200.91,
+   "bidders": 2,
+   "winningGiveBack": 154.01,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 76.66,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 110,
+   "repay": 3749.32,
+   "bonus": 374.93,
+   "bidders": 2,
+   "winningGiveBack": 325.11,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 86.71,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 111,
+   "repay": 2123.45,
+   "bonus": 212.35,
+   "bidders": 4,
+   "winningGiveBack": 68.4,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 32.21,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 112,
+   "repay": 2255.55,
+   "bonus": 225.56,
+   "bidders": 2,
+   "winningGiveBack": 83.72,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 37.12,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 113,
+   "repay": 3669.06,
+   "bonus": 366.91,
+   "bidders": 3,
+   "winningGiveBack": 252.28,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 68.76,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 114,
+   "repay": 2087.57,
+   "bonus": 208.76,
+   "bidders": 2,
+   "winningGiveBack": 143.98,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 68.97,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 115,
+   "repay": 3226.54,
+   "bonus": 322.65,
+   "bidders": 2,
+   "winningGiveBack": 271.3,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 84.08,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 116,
+   "repay": 4870.46,
+   "bonus": 487.05,
+   "bidders": 4,
+   "winningGiveBack": 414.39,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 85.08,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 117,
+   "repay": 2834.01,
+   "bonus": 283.4,
+   "bidders": 4,
+   "winningGiveBack": 208.25,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 73.48,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 118,
+   "repay": 1755.15,
+   "bonus": 175.52,
+   "bidders": 3,
+   "winningGiveBack": 117.37,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 66.87,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 119,
+   "repay": 1580.68,
+   "bonus": 158.07,
+   "bidders": 3,
+   "winningGiveBack": 122.93,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 77.77,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 120,
+   "repay": 380,
+   "bonus": 38,
+   "bidders": 5,
+   "winningGiveBack": 31.73,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 83.5,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 121,
+   "repay": 4457.51,
+   "bonus": 445.75,
+   "bidders": 2,
+   "winningGiveBack": 340.38,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 76.36,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 122,
+   "repay": 933.27,
+   "bonus": 93.33,
+   "bidders": 5,
+   "winningGiveBack": 78.17,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 83.76,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 123,
+   "repay": 3354.75,
+   "bonus": 335.48,
+   "bidders": 3,
+   "winningGiveBack": 243.1,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 72.46,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 124,
+   "repay": 4233.59,
+   "bonus": 423.36,
+   "bidders": 3,
+   "winningGiveBack": 363.29,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 85.81,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 125,
+   "repay": 431.56,
+   "bonus": 43.16,
+   "bidders": 2,
+   "winningGiveBack": 38.36,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 88.88,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 126,
+   "repay": 2815.37,
+   "bonus": 281.54,
+   "bidders": 4,
+   "winningGiveBack": 79.15,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 28.11,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 127,
+   "repay": 4195.77,
+   "bonus": 419.58,
+   "bidders": 4,
+   "winningGiveBack": 370.44,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 88.29,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 128,
+   "repay": 1328.59,
+   "bonus": 132.86,
+   "bidders": 4,
+   "winningGiveBack": 117.42,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 88.38,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 129,
+   "repay": 2054.86,
+   "bonus": 205.49,
+   "bidders": 4,
+   "winningGiveBack": 189.37,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 92.16,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 130,
+   "repay": 4700.85,
+   "bonus": 470.09,
+   "bidders": 2,
+   "winningGiveBack": 432.81,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 92.07,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 131,
+   "repay": 2408.02,
+   "bonus": 240.8,
+   "bidders": 4,
+   "winningGiveBack": 208.59,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 86.62,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 132,
+   "repay": 4161.09,
+   "bonus": 416.11,
+   "bidders": 2,
+   "winningGiveBack": 96.14,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 23.1,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 133,
+   "repay": 4997.5,
+   "bonus": 499.75,
+   "bidders": 2,
+   "winningGiveBack": 262.88,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 52.6,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 134,
+   "repay": 2635.69,
+   "bonus": 263.57,
+   "bidders": 3,
+   "winningGiveBack": 227.45,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 86.3,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 135,
+   "repay": 4880.34,
+   "bonus": 488.03,
+   "bidders": 3,
+   "winningGiveBack": 280.37,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 57.45,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 136,
+   "repay": 748.93,
+   "bonus": 74.89,
+   "bidders": 2,
+   "winningGiveBack": 74.42,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 99.37,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 137,
+   "repay": 3371.35,
+   "bonus": 337.14,
+   "bidders": 3,
+   "winningGiveBack": 320.33,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 95.01,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 138,
+   "repay": 3511.41,
+   "bonus": 351.14,
+   "bidders": 4,
+   "winningGiveBack": 279.89,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 79.71,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 139,
+   "repay": 4548.17,
+   "bonus": 454.82,
+   "bidders": 2,
+   "winningGiveBack": 334.99,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 73.65,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 140,
+   "repay": 2047.71,
+   "bonus": 204.77,
+   "bidders": 4,
+   "winningGiveBack": 149.9,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 73.2,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 141,
+   "repay": 3384.22,
+   "bonus": 338.42,
+   "bidders": 5,
+   "winningGiveBack": 313.58,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 92.66,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 142,
+   "repay": 2471.03,
+   "bonus": 247.1,
+   "bidders": 3,
+   "winningGiveBack": 176.39,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 71.38,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 143,
+   "repay": 1934.09,
+   "bonus": 193.41,
+   "bidders": 3,
+   "winningGiveBack": 38.15,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 19.72,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 144,
+   "repay": 187.85,
+   "bonus": 18.79,
+   "bidders": 3,
+   "winningGiveBack": 15.83,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 84.25,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 145,
+   "repay": 3353.44,
+   "bonus": 335.34,
+   "bidders": 4,
+   "winningGiveBack": 264.32,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 78.82,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 146,
+   "repay": 3385.89,
+   "bonus": 338.59,
+   "bidders": 5,
+   "winningGiveBack": 267.38,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 78.97,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 147,
+   "repay": 2377.26,
+   "bonus": 237.73,
+   "bidders": 4,
+   "winningGiveBack": 139.78,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 58.8,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 148,
+   "repay": 3115.01,
+   "bonus": 311.5,
+   "bidders": 2,
+   "winningGiveBack": 165.93,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 53.27,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 149,
+   "repay": 1643.31,
+   "bonus": 164.33,
+   "bidders": 5,
+   "winningGiveBack": 154.95,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 94.29,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 150,
+   "repay": 4179.03,
+   "bonus": 417.9,
+   "bidders": 2,
+   "winningGiveBack": 249.64,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 59.74,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 151,
+   "repay": 4585.71,
+   "bonus": 458.57,
+   "bidders": 4,
+   "winningGiveBack": 438.81,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 95.69,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 152,
+   "repay": 1473.89,
+   "bonus": 147.39,
+   "bidders": 3,
+   "winningGiveBack": 113.64,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 77.1,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 153,
+   "repay": 4252.74,
+   "bonus": 425.27,
+   "bidders": 2,
+   "winningGiveBack": 320.75,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 75.42,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 154,
+   "repay": 1067.1,
+   "bonus": 106.71,
+   "bidders": 4,
+   "winningGiveBack": 101.16,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 94.8,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 155,
+   "repay": 4551.97,
+   "bonus": 455.2,
+   "bidders": 5,
+   "winningGiveBack": 245.16,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 53.86,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 156,
+   "repay": 1295.41,
+   "bonus": 129.54,
+   "bidders": 5,
+   "winningGiveBack": 126.91,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 97.97,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 157,
+   "repay": 485.5,
+   "bonus": 48.55,
+   "bidders": 2,
+   "winningGiveBack": 32.99,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 67.95,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 158,
+   "repay": 3642.08,
+   "bonus": 364.21,
+   "bidders": 4,
+   "winningGiveBack": 281.61,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 77.32,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 159,
+   "repay": 3651.19,
+   "bonus": 365.12,
+   "bidders": 5,
+   "winningGiveBack": 334.08,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 91.5,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 160,
+   "repay": 2707.2,
+   "bonus": 270.72,
+   "bidders": 3,
+   "winningGiveBack": 227.31,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 83.96,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 161,
+   "repay": 2959.79,
+   "bonus": 295.98,
+   "bidders": 3,
+   "winningGiveBack": 282.6,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 95.48,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 162,
+   "repay": 2177.21,
+   "bonus": 217.72,
+   "bidders": 3,
+   "winningGiveBack": 136.79,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 62.83,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 163,
+   "repay": 1189.02,
+   "bonus": 118.9,
+   "bidders": 5,
+   "winningGiveBack": 84.47,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 71.04,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 164,
+   "repay": 3666.17,
+   "bonus": 366.62,
+   "bidders": 5,
+   "winningGiveBack": 276.03,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 75.29,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 165,
+   "repay": 3641.75,
+   "bonus": 364.18,
+   "bidders": 4,
+   "winningGiveBack": 167.76,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 46.07,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 166,
+   "repay": 3039.15,
+   "bonus": 303.92,
+   "bidders": 3,
+   "winningGiveBack": 239.08,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 78.67,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 167,
+   "repay": 4177.36,
+   "bonus": 417.74,
+   "bidders": 2,
+   "winningGiveBack": 113.58,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 27.19,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 168,
+   "repay": 620.57,
+   "bonus": 62.06,
+   "bidders": 2,
+   "winningGiveBack": 38.92,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 62.71,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 169,
+   "repay": 1574.53,
+   "bonus": 157.45,
+   "bidders": 5,
+   "winningGiveBack": 89.75,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 57,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 170,
+   "repay": 4983.47,
+   "bonus": 498.35,
+   "bidders": 4,
+   "winningGiveBack": 477.63,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 95.84,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 171,
+   "repay": 4461.63,
+   "bonus": 446.16,
+   "bidders": 3,
+   "winningGiveBack": 251.6,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 56.39,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 172,
+   "repay": 4913.09,
+   "bonus": 491.31,
+   "bidders": 5,
+   "winningGiveBack": 406,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 82.64,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 173,
+   "repay": 4745.34,
+   "bonus": 474.53,
+   "bidders": 4,
+   "winningGiveBack": 373.67,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 78.75,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 174,
+   "repay": 3829.66,
+   "bonus": 382.97,
+   "bidders": 5,
+   "winningGiveBack": 160.19,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 41.83,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 175,
+   "repay": 4108.83,
+   "bonus": 410.88,
+   "bidders": 4,
+   "winningGiveBack": 246.39,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 59.97,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 176,
+   "repay": 4754.13,
+   "bonus": 475.41,
+   "bidders": 2,
+   "winningGiveBack": 432.62,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 91,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 177,
+   "repay": 1017.43,
+   "bonus": 101.74,
+   "bidders": 3,
+   "winningGiveBack": 99.35,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 97.65,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 178,
+   "repay": 4087.47,
+   "bonus": 408.75,
+   "bidders": 2,
+   "winningGiveBack": 282.48,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 69.11,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 179,
+   "repay": 946,
+   "bonus": 94.6,
+   "bidders": 4,
+   "winningGiveBack": 62.61,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 66.18,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 180,
+   "repay": 4181.21,
+   "bonus": 418.12,
+   "bidders": 4,
+   "winningGiveBack": 366.19,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 87.58,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 181,
+   "repay": 736.21,
+   "bonus": 73.62,
+   "bidders": 4,
+   "winningGiveBack": 64.56,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 87.69,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 182,
+   "repay": 3976.15,
+   "bonus": 397.62,
+   "bidders": 3,
+   "winningGiveBack": 389.12,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 97.86,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 183,
+   "repay": 2844.43,
+   "bonus": 284.44,
+   "bidders": 4,
+   "winningGiveBack": 229.46,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 80.67,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 184,
+   "repay": 380.34,
+   "bonus": 38.03,
+   "bidders": 5,
+   "winningGiveBack": 37.48,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 98.55,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 185,
+   "repay": 345.27,
+   "bonus": 34.53,
+   "bidders": 5,
+   "winningGiveBack": 32.12,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 93.02,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 186,
+   "repay": 3185.91,
+   "bonus": 318.59,
+   "bidders": 4,
+   "winningGiveBack": 161.84,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 50.8,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 187,
+   "repay": 1181.6,
+   "bonus": 118.16,
+   "bidders": 3,
+   "winningGiveBack": 112.85,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 95.51,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 188,
+   "repay": 917.86,
+   "bonus": 91.79,
+   "bidders": 2,
+   "winningGiveBack": 87.98,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 95.85,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 189,
+   "repay": 2828.81,
+   "bonus": 282.88,
+   "bidders": 2,
+   "winningGiveBack": 256.37,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 90.63,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 190,
+   "repay": 4322.67,
+   "bonus": 432.27,
+   "bidders": 2,
+   "winningGiveBack": 377.53,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 87.34,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 191,
+   "repay": 824.79,
+   "bonus": 82.48,
+   "bidders": 5,
+   "winningGiveBack": 75.02,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 90.96,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 192,
+   "repay": 1446.14,
+   "bonus": 144.61,
+   "bidders": 5,
+   "winningGiveBack": 137.64,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 95.18,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 193,
+   "repay": 703.22,
+   "bonus": 70.32,
+   "bidders": 4,
+   "winningGiveBack": 46.49,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 66.11,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 194,
+   "repay": 1021.61,
+   "bonus": 102.16,
+   "bidders": 5,
+   "winningGiveBack": 82.2,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 80.46,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 195,
+   "repay": 4568.47,
+   "bonus": 456.85,
+   "bidders": 5,
+   "winningGiveBack": 325.1,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 71.16,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 196,
+   "repay": 848.24,
+   "bonus": 84.82,
+   "bidders": 3,
+   "winningGiveBack": 84.78,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 99.95,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 197,
+   "repay": 3752,
+   "bonus": 375.2,
+   "bidders": 4,
+   "winningGiveBack": 338.18,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 90.13,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 198,
+   "repay": 1676.96,
+   "bonus": 167.7,
+   "bidders": 4,
+   "winningGiveBack": 113.26,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 67.54,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 199,
+   "repay": 4767.68,
+   "bonus": 476.77,
+   "bidders": 2,
+   "winningGiveBack": 252.37,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 52.93,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 200,
+   "repay": 3832.66,
+   "bonus": 383.27,
+   "bidders": 5,
+   "winningGiveBack": 295.25,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 77.03,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 201,
+   "repay": 2685.75,
+   "bonus": 268.58,
+   "bidders": 2,
+   "winningGiveBack": 204.47,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 76.13,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 202,
+   "repay": 1302.71,
+   "bonus": 130.27,
+   "bidders": 3,
+   "winningGiveBack": 105.75,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 81.18,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 203,
+   "repay": 713.11,
+   "bonus": 71.31,
+   "bidders": 2,
+   "winningGiveBack": 49.23,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 69.04,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 204,
+   "repay": 2997.78,
+   "bonus": 299.78,
+   "bidders": 4,
+   "winningGiveBack": 278.81,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 93,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 205,
+   "repay": 1337.58,
+   "bonus": 133.76,
+   "bidders": 5,
+   "winningGiveBack": 114.48,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 85.59,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 206,
+   "repay": 2476.55,
+   "bonus": 247.66,
+   "bidders": 5,
+   "winningGiveBack": 243,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 98.12,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 207,
+   "repay": 4735.99,
+   "bonus": 473.6,
+   "bidders": 3,
+   "winningGiveBack": 215.53,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 45.51,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 208,
+   "repay": 2546.45,
+   "bonus": 254.65,
+   "bidders": 3,
+   "winningGiveBack": 201.33,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 79.06,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 209,
+   "repay": 4163.11,
+   "bonus": 416.31,
+   "bidders": 2,
+   "winningGiveBack": 372.77,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 89.54,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 210,
+   "repay": 2643.17,
+   "bonus": 264.32,
+   "bidders": 3,
+   "winningGiveBack": 125.6,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 47.52,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 211,
+   "repay": 3756.32,
+   "bonus": 375.63,
+   "bidders": 4,
+   "winningGiveBack": 345.4,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 91.95,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 212,
+   "repay": 4783.17,
+   "bonus": 478.32,
+   "bidders": 3,
+   "winningGiveBack": 301.85,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 63.11,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 213,
+   "repay": 1439.18,
+   "bonus": 143.92,
+   "bidders": 5,
+   "winningGiveBack": 101.01,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 70.18,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 214,
+   "repay": 818.39,
+   "bonus": 81.84,
+   "bidders": 5,
+   "winningGiveBack": 76.75,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 93.78,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 215,
+   "repay": 3739.44,
+   "bonus": 373.94,
+   "bidders": 2,
+   "winningGiveBack": 244.21,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 65.31,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 216,
+   "repay": 2596.85,
+   "bonus": 259.69,
+   "bidders": 2,
+   "winningGiveBack": 34.16,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 13.15,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 217,
+   "repay": 2547.33,
+   "bonus": 254.73,
+   "bidders": 3,
+   "winningGiveBack": 204.34,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 80.22,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 218,
+   "repay": 2206.71,
+   "bonus": 220.67,
+   "bidders": 5,
+   "winningGiveBack": 199.46,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 90.39,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 219,
+   "repay": 595.41,
+   "bonus": 59.54,
+   "bidders": 5,
+   "winningGiveBack": 51.08,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 85.79,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 220,
+   "repay": 1239.88,
+   "bonus": 123.99,
+   "bidders": 4,
+   "winningGiveBack": 113.14,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 91.25,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 221,
+   "repay": 3504.75,
+   "bonus": 350.48,
+   "bidders": 4,
+   "winningGiveBack": 313.02,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 89.31,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 222,
+   "repay": 3047.96,
+   "bonus": 304.8,
+   "bidders": 2,
+   "winningGiveBack": 257.4,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 84.45,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 223,
+   "repay": 567.4,
+   "bonus": 56.74,
+   "bidders": 5,
+   "winningGiveBack": 56.44,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 99.47,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 224,
+   "repay": 2334.94,
+   "bonus": 233.49,
+   "bidders": 2,
+   "winningGiveBack": 171.98,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 73.66,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 225,
+   "repay": 1263.56,
+   "bonus": 126.36,
+   "bidders": 2,
+   "winningGiveBack": 75.16,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 59.48,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 226,
+   "repay": 2374.74,
+   "bonus": 237.47,
+   "bidders": 4,
+   "winningGiveBack": 177.3,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 74.66,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 227,
+   "repay": 3586.84,
+   "bonus": 358.68,
+   "bidders": 3,
+   "winningGiveBack": 238.23,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 66.42,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 228,
+   "repay": 2904.5,
+   "bonus": 290.45,
+   "bidders": 3,
+   "winningGiveBack": 147.85,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 50.9,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 229,
+   "repay": 4345.34,
+   "bonus": 434.53,
+   "bidders": 4,
+   "winningGiveBack": 301.23,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 69.32,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 230,
+   "repay": 1109.96,
+   "bonus": 111,
+   "bidders": 2,
+   "winningGiveBack": 103.35,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 93.11,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 231,
+   "repay": 363.52,
+   "bonus": 36.35,
+   "bidders": 2,
+   "winningGiveBack": 24.97,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 68.69,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 232,
+   "repay": 1465.04,
+   "bonus": 146.5,
+   "bidders": 3,
+   "winningGiveBack": 100.96,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 68.91,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 233,
+   "repay": 321.75,
+   "bonus": 32.18,
+   "bidders": 5,
+   "winningGiveBack": 29.02,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 90.18,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 234,
+   "repay": 1595.78,
+   "bonus": 159.58,
+   "bidders": 2,
+   "winningGiveBack": 82.42,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 51.65,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 235,
+   "repay": 1956.65,
+   "bonus": 195.67,
+   "bidders": 4,
+   "winningGiveBack": 130.67,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 66.78,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 236,
+   "repay": 2147.33,
+   "bonus": 214.73,
+   "bidders": 5,
+   "winningGiveBack": 189.88,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 88.43,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 237,
+   "repay": 4354.16,
+   "bonus": 435.42,
+   "bidders": 4,
+   "winningGiveBack": 377.27,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 86.65,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 238,
+   "repay": 2953.33,
+   "bonus": 295.33,
+   "bidders": 4,
+   "winningGiveBack": 273.56,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 92.63,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 239,
+   "repay": 1021.55,
+   "bonus": 102.16,
+   "bidders": 4,
+   "winningGiveBack": 86.64,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 84.81,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 240,
+   "repay": 4644.98,
+   "bonus": 464.5,
+   "bidders": 4,
+   "winningGiveBack": 368.84,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 79.41,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 241,
+   "repay": 2903.92,
+   "bonus": 290.39,
+   "bidders": 5,
+   "winningGiveBack": 258,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 88.85,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 242,
+   "repay": 1039.64,
+   "bonus": 103.96,
+   "bidders": 3,
+   "winningGiveBack": 101.79,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 97.91,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 243,
+   "repay": 126.51,
+   "bonus": 12.65,
+   "bidders": 4,
+   "winningGiveBack": 10.84,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 85.69,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 244,
+   "repay": 356.57,
+   "bonus": 35.66,
+   "bidders": 4,
+   "winningGiveBack": 30.34,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 85.08,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 245,
+   "repay": 1462.03,
+   "bonus": 146.2,
+   "bidders": 3,
+   "winningGiveBack": 89.23,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 61.03,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 246,
+   "repay": 1933.49,
+   "bonus": 193.35,
+   "bidders": 3,
+   "winningGiveBack": 186.67,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 96.55,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 247,
+   "repay": 3075.16,
+   "bonus": 307.52,
+   "bidders": 2,
+   "winningGiveBack": 186.07,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 60.51,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 248,
+   "repay": 1728.35,
+   "bonus": 172.84,
+   "bidders": 5,
+   "winningGiveBack": 169.3,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 97.95,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 249,
+   "repay": 517.15,
+   "bonus": 51.72,
+   "bidders": 3,
+   "winningGiveBack": 37.07,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 71.67,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 250,
+   "repay": 1207.94,
+   "bonus": 120.79,
+   "bidders": 5,
+   "winningGiveBack": 74.36,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 61.56,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 251,
+   "repay": 4576.56,
+   "bonus": 457.66,
+   "bidders": 4,
+   "winningGiveBack": 318.92,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 69.68,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 252,
+   "repay": 3430.4,
+   "bonus": 343.04,
+   "bidders": 4,
+   "winningGiveBack": 314.66,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 91.73,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 253,
+   "repay": 1413.76,
+   "bonus": 141.38,
+   "bidders": 3,
+   "winningGiveBack": 64.25,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 45.44,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 254,
+   "repay": 2000.89,
+   "bonus": 200.09,
+   "bidders": 4,
+   "winningGiveBack": 181.23,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 90.57,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 255,
+   "repay": 2696.01,
+   "bonus": 269.6,
+   "bidders": 5,
+   "winningGiveBack": 159.28,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 59.08,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 256,
+   "repay": 2740.98,
+   "bonus": 274.1,
+   "bidders": 3,
+   "winningGiveBack": 222.23,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 81.08,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 257,
+   "repay": 3845.85,
+   "bonus": 384.59,
+   "bidders": 5,
+   "winningGiveBack": 348.93,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 90.73,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 258,
+   "repay": 1911.95,
+   "bonus": 191.2,
+   "bidders": 2,
+   "winningGiveBack": 99.23,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 51.9,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 259,
+   "repay": 4333.23,
+   "bonus": 433.32,
+   "bidders": 5,
+   "winningGiveBack": 371.26,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 85.68,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 260,
+   "repay": 3454.81,
+   "bonus": 345.48,
+   "bidders": 2,
+   "winningGiveBack": 192.29,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 55.66,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 261,
+   "repay": 3881.32,
+   "bonus": 388.13,
+   "bidders": 2,
+   "winningGiveBack": 255.7,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 65.88,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 262,
+   "repay": 2535.5,
+   "bonus": 253.55,
+   "bidders": 2,
+   "winningGiveBack": 79.64,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 31.41,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 263,
+   "repay": 3112.98,
+   "bonus": 311.3,
+   "bidders": 3,
+   "winningGiveBack": 268.96,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 86.4,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 264,
+   "repay": 3655.42,
+   "bonus": 365.54,
+   "bidders": 3,
+   "winningGiveBack": 231.76,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 63.4,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 265,
+   "repay": 2074.44,
+   "bonus": 207.44,
+   "bidders": 5,
+   "winningGiveBack": 92.93,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 44.8,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 266,
+   "repay": 3525.49,
+   "bonus": 352.55,
+   "bidders": 5,
+   "winningGiveBack": 337.92,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 95.85,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 267,
+   "repay": 423.56,
+   "bonus": 42.36,
+   "bidders": 4,
+   "winningGiveBack": 37.26,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 87.96,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 268,
+   "repay": 681.78,
+   "bonus": 68.18,
+   "bidders": 3,
+   "winningGiveBack": 61.79,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 90.63,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 269,
+   "repay": 4777.75,
+   "bonus": 477.78,
+   "bidders": 4,
+   "winningGiveBack": 285.51,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 59.76,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 270,
+   "repay": 1119.93,
+   "bonus": 111.99,
+   "bidders": 5,
+   "winningGiveBack": 74.98,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 66.95,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 271,
+   "repay": 4751.5,
+   "bonus": 475.15,
+   "bidders": 5,
+   "winningGiveBack": 462.4,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 97.32,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 272,
+   "repay": 2073.51,
+   "bonus": 207.35,
+   "bidders": 5,
+   "winningGiveBack": 143.18,
+   "winner": "bot4",
+   "borrowerPctOfBonus": 69.05,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 273,
+   "repay": 3572.04,
+   "bonus": 357.2,
+   "bidders": 2,
+   "winningGiveBack": 322.47,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 90.28,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 274,
+   "repay": 2059.54,
+   "bonus": 205.95,
+   "bidders": 4,
+   "winningGiveBack": 202.07,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 98.12,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 275,
+   "repay": 2180.74,
+   "bonus": 218.07,
+   "bidders": 3,
+   "winningGiveBack": 180.85,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 82.93,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 276,
+   "repay": 2255.48,
+   "bonus": 225.55,
+   "bidders": 3,
+   "winningGiveBack": 205.15,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 90.96,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 277,
+   "repay": 4291.28,
+   "bonus": 429.13,
+   "bidders": 4,
+   "winningGiveBack": 229.18,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 53.41,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 278,
+   "repay": 922.29,
+   "bonus": 92.23,
+   "bidders": 5,
+   "winningGiveBack": 57.38,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 62.21,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 279,
+   "repay": 2580.78,
+   "bonus": 258.08,
+   "bidders": 5,
+   "winningGiveBack": 204.02,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 79.05,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 280,
+   "repay": 1155.58,
+   "bonus": 115.56,
+   "bidders": 2,
+   "winningGiveBack": 110.72,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 95.81,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 281,
+   "repay": 2307.57,
+   "bonus": 230.76,
+   "bidders": 3,
+   "winningGiveBack": 219.27,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 95.02,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 282,
+   "repay": 2851.08,
+   "bonus": 285.11,
+   "bidders": 2,
+   "winningGiveBack": 265.34,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 93.07,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 283,
+   "repay": 1773.76,
+   "bonus": 177.38,
+   "bidders": 3,
+   "winningGiveBack": 128.17,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 72.26,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 284,
+   "repay": 1972.84,
+   "bonus": 197.28,
+   "bidders": 2,
+   "winningGiveBack": 193.34,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 98,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 285,
+   "repay": 1241.08,
+   "bonus": 124.11,
+   "bidders": 3,
+   "winningGiveBack": 86.85,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 69.98,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 286,
+   "repay": 998.18,
+   "bonus": 99.82,
+   "bidders": 4,
+   "winningGiveBack": 54,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 54.1,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 287,
+   "repay": 875.35,
+   "bonus": 87.54,
+   "bidders": 3,
+   "winningGiveBack": 86.6,
+   "winner": "bot3",
+   "borrowerPctOfBonus": 98.93,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 288,
+   "repay": 496.73,
+   "bonus": 49.67,
+   "bidders": 2,
+   "winningGiveBack": 38.62,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 77.75,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 289,
+   "repay": 3071.18,
+   "bonus": 307.12,
+   "bidders": 2,
+   "winningGiveBack": 237.15,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 77.22,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 290,
+   "repay": 4094.78,
+   "bonus": 409.48,
+   "bidders": 5,
+   "winningGiveBack": 185.21,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 45.23,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 291,
+   "repay": 2259.13,
+   "bonus": 225.91,
+   "bidders": 3,
+   "winningGiveBack": 72.95,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 32.29,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 292,
+   "repay": 1659.38,
+   "bonus": 165.94,
+   "bidders": 3,
+   "winningGiveBack": 64.9,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 39.11,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 293,
+   "repay": 3588.81,
+   "bonus": 358.88,
+   "bidders": 5,
+   "winningGiveBack": 335.97,
+   "winner": "bot5",
+   "borrowerPctOfBonus": 93.62,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 294,
+   "repay": 789.39,
+   "bonus": 78.94,
+   "bidders": 2,
+   "winningGiveBack": 48.47,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 61.4,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 295,
+   "repay": 4885.46,
+   "bonus": 488.55,
+   "bidders": 4,
+   "winningGiveBack": 395.14,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 80.88,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 296,
+   "repay": 3862.48,
+   "bonus": 386.25,
+   "bidders": 2,
+   "winningGiveBack": 371.78,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 96.25,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 297,
+   "repay": 2447.99,
+   "bonus": 244.8,
+   "bidders": 5,
+   "winningGiveBack": 190.6,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 77.86,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 298,
+   "repay": 3991.35,
+   "bonus": 399.14,
+   "bidders": 2,
+   "winningGiveBack": 390.47,
+   "winner": "bot2",
+   "borrowerPctOfBonus": 97.83,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 299,
+   "repay": 4892.48,
+   "bonus": 489.25,
+   "bidders": 4,
+   "winningGiveBack": 451.43,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 92.27,
+   "losingBidsRevealed": 0
+  },
+  {
+   "i": 300,
+   "repay": 564.51,
+   "bonus": 56.45,
+   "bidders": 2,
+   "winningGiveBack": 30.38,
+   "winner": "bot1",
+   "borrowerPctOfBonus": 53.82,
+   "losingBidsRevealed": 0
+  }
+ ]
+}

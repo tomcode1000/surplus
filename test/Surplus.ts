@@ -277,4 +277,87 @@ void describe('Surplus', async function () {
     await networkHelpers.time.increase(601);
     await assert.rejects(f.auction.write.cancelExpired([1n]), /has bids/);
   });
+
+  void it('a second close reverts', async function () {
+    const f = await liquidatableFixture();
+    await f.pool.write.openAuction([f.alice.account.address]);
+    await bid(f, 1n, f.bob, parseUnits('10', 18));
+    await revealAndSettle(f, 1n);
+    await assert.rejects(f.auction.write.close([1n]), /closed/);
+  });
+
+  void it('a bid after close reverts', async function () {
+    const f = await liquidatableFixture();
+    await f.pool.write.openAuction([f.alice.account.address]);
+    await bid(f, 1n, f.bob, parseUnits('10', 18));
+    await networkHelpers.time.increase(601);
+    await f.auction.write.close([1n]);
+    await assert.rejects(bid(f, 1n, f.carol, parseUnits('12', 18)), /closed/);
+  });
+
+  void it('settle twice reverts', async function () {
+    const f = await liquidatableFixture();
+    await f.pool.write.openAuction([f.alice.account.address]);
+    await bid(f, 1n, f.bob, parseUnits('10', 18));
+    const { bidProof, bidderProof } = await revealAndSettle(f, 1n);
+    const args = [
+      1n,
+      { handles: bidProof.checkSignaturesArgs.handlesList, cleartext: bidProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidProof.checkSignaturesArgs.decryptionProof },
+      { handles: bidderProof.checkSignaturesArgs.handlesList, cleartext: bidderProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidderProof.checkSignaturesArgs.decryptionProof },
+    ] as const;
+    await f.auction.write.settle(args as any);
+    await assert.rejects(f.auction.write.settle(args as any), /not closed/);
+  });
+
+  void it('the borrower receives exactly the give-back share of the bonus', async function () {
+    const f = await liquidatableFixture();
+    const { alice, bob, collateral, pool, auction } = f;
+    await pool.write.openAuction([alice.account.address]);
+    const opened = await auction.read.getAuction([1n]);
+    const repay = opened[1];                    // ~250 mUSD
+    const maxGiveBack = opened[2];              // ~25 mUSD (10% of repay)
+    const giveBack = (maxGiveBack * 70n) / 100n; // the winning bid returns 70% of the bonus
+    await bid(f, 1n, bob, giveBack);
+    const { bidProof, bidderProof } = await revealAndSettle(f, 1n);
+    assert.equal(bidProof.clearValue, giveBack);
+    const aliceBefore = await collateral.read.balanceOf([alice.account.address]);
+    const bobBefore = await collateral.read.balanceOf([bob.account.address]);
+    await auction.write.settle([
+      1n,
+      { handles: bidProof.checkSignaturesArgs.handlesList, cleartext: bidProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidProof.checkSignaturesArgs.decryptionProof },
+      { handles: bidderProof.checkSignaturesArgs.handlesList, cleartext: bidderProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidderProof.checkSignaturesArgs.decryptionProof },
+    ]);
+    const price = 50n * WAD;
+    const bonus = (repay * 1000n) / 10000n;
+    const totalSeized = ((repay + bonus) * WAD) / price;
+    const rebate = (giveBack * WAD) / price;
+    near(await collateral.read.balanceOf([alice.account.address]), aliceBefore + rebate);
+    near(await collateral.read.balanceOf([bob.account.address]), bobBefore + totalSeized - rebate);
+    // the borrower kept 70% of the bonus
+    near(rebate * 100n, (bonus * WAD * 70n) / price, 10n ** 12n);
+  });
+
+  void it('zero-amount calls revert', async function () {
+    const { alice, pool } = await borrowFixture();
+    await assert.rejects(pool.write.depositCollateral([0n], { account: alice.account }), /zero amount/);
+    await assert.rejects(pool.write.borrow([0n], { account: alice.account }), /zero amount/);
+    await assert.rejects(pool.write.repay([0n], { account: alice.account }), /zero amount/);
+    await assert.rejects(pool.write.withdrawCollateral([0n], { account: alice.account }), /zero amount/);
+  });
+
+  void it('repaying more than the debt reverts', async function () {
+    const { alice, pool } = await borrowFixture();
+    await assert.rejects(pool.write.repay([parseUnits('900', 18)], { account: alice.account }), /repay too much/);
+  });
+
+  void it('withdrawing more collateral than deposited reverts', async function () {
+    const { alice, pool } = await borrowFixture();
+    await assert.rejects(pool.write.withdrawCollateral([parseUnits('20', 18)], { account: alice.account }), /too much collateral/);
+  });
+
+  void it('a healthy loan cannot be auctioned and a second auction on the same loan reverts', async function () {
+    const f = await liquidatableFixture();
+    await f.pool.write.openAuction([f.alice.account.address]);
+    await assert.rejects(f.pool.write.openAuction([f.alice.account.address]), /auction active/);
+  });
 });

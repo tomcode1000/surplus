@@ -101,7 +101,9 @@ function paintAuction(a) {
   $('a-win').textContent = winH ? winH.slice(0, 14) + '…' : '·';
   $('a-winner').textContent = settled ? short(winner) : (closed ? 'revealed, settle pending' : 'hidden');
   $('a-winning').textContent = settled ? fmt(winningBid, 18, 2) + ' mUSD' : '·';
-  $('a-keep').textContent = settled ? fmt(winningBid, 18, 2) + ' mUSD' : '·';
+  const pct = maxGiveBack > 0n ? Number((winningBid * 100n) / maxGiveBack) : 0;
+  $('a-keep').textContent = settled ? fmt(winningBid, 18, 2) + ' mUSD (' + pct + '% of the bonus)' : '·';
+  if ($('a-losing')) $('a-losing').textContent = closed || settled ? 'never revealed' : 'sealed';
   $('bid-max').textContent = fmt(maxGiveBack, 18, 2) + ' mUSD';
   $('close-btn').disabled = !(anyBid && !closed && !settled && Math.floor(Date.now() / 1000) >= Number(deadline));
   $('cancel-btn').disabled = !(!anyBid && !closed && !settled && Math.floor(Date.now() / 1000) >= Number(deadline));

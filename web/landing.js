@@ -28,7 +28,8 @@ function stateOf(a) {
 function paint(d) {
   const [, repay, maxGiveBack, , closed, settled, anyBid, , , winner, winningBid] = d.auction;
   const st = stateOf(d.auction);
-  const keepText = settled ? fmt(winningBid) + ' mUSD' : (closed ? 'revealed' : 'hidden');
+  const pct = maxGiveBack > 0n ? Number((winningBid * 100n) / maxGiveBack) : 0;
+  const keepText = settled ? fmt(winningBid) + ' mUSD (' + pct + '% of the bonus)' : (closed ? 'revealed' : 'hidden');
   $('hero-keep').textContent = keepText;
   if ($('hero-keep-2')) $('hero-keep-2').textContent = keepText;
   $('s-supplied').textContent = fmtUsd(d.supplied);
@@ -55,7 +56,7 @@ function paint(d) {
       <span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></span>
     </div>`;
   if (settled) {
-    rows.push(row('C', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Carol', winner, `<b>${fmt(winningBid, 18, 2)} mUSD</b>`, 'yes, winner after close', '<span class="chip"><i style="background:var(--good)"></i>Won</span>'));
+    rows.push(row('C', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Carol', winner, `<b>${fmt(winningBid, 18, 2)} mUSD</b> (${pct}% of bonus)`, 'yes, winner after close', '<span class="chip"><i style="background:var(--good)"></i>Won</span>'));
     rows.push(row('B', '#2a2a2e', 'Bob', CONFIG.bob, 'encrypted', '<b>never</b>: not stored, not decryptable', '<span class="chip">Lost</span>'));
   } else if (closed) {
     rows.push(row('?', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Winner (revealed)', CONFIG.carol, 'revealed at close', 'yes, winner only', '<span class="chip"><i style="background:var(--warn)"></i>Settle pending</span>'));

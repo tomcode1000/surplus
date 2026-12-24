@@ -38,12 +38,23 @@ async function send(account, address, abi_, functionName, args) {
 const read = (address, abi_, functionName, args = []) => publicClient.readContract({ address, abi: abi_, functionName, args });
 
 // Warm the FHEVM SDK once at start (CRS download takes minutes on a slow link).
-let fhevm = null;
 if (!hasFhevmRuntimeConfig()) setFhevmRuntimeConfig({});
 const sep = createPublicClient({ chain: sepolia, transport: vhttp('https://ethereum-sepolia-rpc.publicnode.com', { timeout: 20_000 }) });
-fhevm = createFhevmClient({ publicClient, chain: fhevmBscTestnet, options: { keyVerification: { chain: fhevmSepolia, client: sep } } });
+const newFhevm = () => createFhevmClient({ publicClient, chain: fhevmBscTestnet, options: { keyVerification: { chain: fhevmSepolia, client: sep } } });
+let fhevm = newFhevm();
 let fhevmReady = false;
 fhevm.ready.then(() => { fhevmReady = true; console.log('fhevm ready'); }).catch((e) => console.error('fhevm ready failed', e.message));
+
+// Cancel any expired, bidless auctions so their borrowers are freed.
+async function cleanupExpired() {
+  const count = Number(await read(C.auction, A.auction, 'auctionCount'));
+  for (let i = 1; i <= count; i++) {
+    const a = await read(C.auction, A.auction, 'getAuction', [BigInt(i)]);
+    if (!a[4] && !a[5] && !a[6] && Math.floor(Date.now() / 1000) >= Number(a[3])) {
+      try { await send(dave, C.auction, A.auction, 'cancelExpired', [BigInt(i)]); console.log('cancelled expired auction', i); } catch (e) { console.log('cancel', i, e.shortMessage); }
+    }
+  }
+}
 
 let running = false;
 let last = { state: 'idle', msg: '' };
@@ -53,6 +64,7 @@ async function runDemo() {
   running = true;
   const txs = {};
   try {
+    await cleanupExpired();
     const n = Number(await read(C.auction, A.auction, 'auctionCount')) + 1;
     const borrower = derive(`demo-borrower-${n}-${Date.now()}`);
     last = { state: 'working', msg: `auction #${n}: funding borrower…`, txs };
@@ -76,13 +88,29 @@ async function runDemo() {
     const a = await read(C.auction, A.auction, 'getAuction', [id]);
     last = { state: 'bidding', msg: `auction #${id} open — bots are submitting encrypted bids`, auctionId: Number(id), borrower: borrower.address, deadline: Number(a[3]), health: health.toString(), txs };
     console.log(last.msg);
-    // bots: mUSD + approve, then encrypted bids
+    // bots: gas top-up (a submitBid costs ~415k gas), mUSD + approve, then encrypted bids
+    for (const bot of [bob, carol]) {
+      const b = await publicClient.getBalance({ address: bot.address });
+      if (b < 60_000_000_000_000n) {
+        const h = await walletOf(dave).sendTransaction({ to: bot.address, value: 60_000_000_000_000n - b, gasPrice: GAS });
+        await publicClient.waitForTransactionReceipt({ hash: h });
+        console.log('topped up bot', bot.address.slice(0, 10), 'to 0.00006 tBNB');
+      }
+    }
     for (const [bot, giveBack] of [[bob, 40n], [carol, 70n]]) {
       if ((await read(C.musd, A.erc20, 'balanceOf', [bot.address])) < parseUnits('1000', 18)) await send(bot, C.musd, A.erc20, 'mint', [bot.address, parseUnits('1000', 18)]);
       if ((await read(C.musd, A.erc20, 'allowance', [bot.address, C.pool])) < parseUnits('1000', 18)) await send(bot, C.musd, A.erc20, 'approve', [C.pool, parseUnits('1000', 18)]);
       if (!fhevmReady) { last = { ...last, msg: 'waiting for the FHEVM client (first run downloads the key)…' }; await fhevm.ready; fhevmReady = true; }
-      const { encryptedValues, inputProof } = await fhevm.encryptValues({ values: [{ type: 'euint128', value: giveBack * WAD }], contractAddress: C.auction, userAddress: bot.address });
-      const bh = await send(bot, C.auction, A.auction, 'submitBid', [id, encryptedValues[0], inputProof]);
+      let bh = null, lastErr = null;
+      for (let attempt = 1; attempt <= 3 && !bh; attempt++) {
+        try {
+          const client = attempt === 1 ? fhevm : newFhevm(); // a fresh client reuses the cached key
+          await client.ready;
+          const { encryptedValues, inputProof } = await client.encryptValues({ values: [{ type: 'euint128', value: giveBack * WAD }], contractAddress: C.auction, userAddress: bot.address });
+          bh = await send(bot, C.auction, A.auction, 'submitBid', [id, encryptedValues[0], inputProof]);
+        } catch (e) { lastErr = e; console.log('bid attempt', attempt, 'failed:', String(e.shortMessage || e.message).slice(0, 160)); await new Promise((r) => setTimeout(r, 3000)); }
+      }
+      if (!bh) throw lastErr;
       txs[`bid_${giveBack}`] = bh;
       last = { ...last, msg: `sealed bid from a bot (${giveBack} mUSD give-back) — encrypted`, txs };
       console.log(last.msg);
