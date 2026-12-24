@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Add BNB Smart Chain Testnet to MetaMask</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b0b0f; color: #f4f4f5; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+    .card { max-width: 460px; padding: 32px; border: 1px solid #27272a; border-radius: 16px; background: #121216; }
+    h1 { font-size: 22px; margin: 0 0 8px; }
+    p { color: #a1a1aa; line-height: 1.5; }
+    button { margin-top: 16px; padding: 12px 20px; font-size: 16px; font-weight: 600; border: 0; border-radius: 10px; background: #f0b90b; color: #111; cursor: pointer; }
+    code { background: #1c1c22; padding: 2px 6px; border-radius: 6px; }
+    #status { margin-top: 14px; font-size: 14px; color: #a1a1aa; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Add BNB Smart Chain Testnet</h1>
+    <p>Chain ID <code>97</code> · currency <code>tBNB</code> · explorer <code>testnet.bscscan.com</code></p>
+    <button id="add">Add to MetaMask</button>
+    <div id="status"></div>
+  </div>
+  <script>
+    const params = [{
+      chainId: '0x61',
+      chainName: 'BNB Smart Chain Testnet',
+      nativeCurrency: { name: 'tBNB', symbol: 'tBNB', decimals: 18 },
+      rpcUrls: ['https://97.rpc.thirdweb.com', 'https://data-seed-prebsc-1-s1.bnbchain.org:8545'],
+      blockExplorerUrls: ['https://testnet.bscscan.com']
+    }];
+    const status = document.getElementById('status');
+    document.getElementById('add').onclick = async () => {
+      if (!window.ethereum) { status.textContent = 'MetaMask is not installed in this browser.'; return; }
+      try {
+        await window.ethereum.request({ method: 'wallet_addEthereumChain', params });
+        status.textContent = 'BNB Smart Chain Testnet added. Approve in MetaMask if prompted.';
+      } catch (e) {
+        status.textContent = 'Error: ' + (e.message || e.code);
+      }
+    };
+  </script>
+</body>
+</html>

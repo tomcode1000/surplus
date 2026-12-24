@@ -76,6 +76,11 @@ for (const [name, acct] of [['alice', alice], ['bob', bob], ['carol', carol]]) {
   }
 }
 
+// Reset the demo drill to 100% so the run starts at Venus's real testnet price ($400).
+if ((await read(ADDR.priceSource, ABIS.priceSource, 'drillBps')) !== 10000n) {
+  await send(dave, ADDR.priceSource, ABIS.priceSource, 'setDrillBps', [10000n], 'reset drill to 100% (Venus price $400)');
+}
+
 // 1. Dave supplies 10,000 mUSD of liquidity.
 if ((await read(ADDR.pool, ABIS.pool, 'suppliedOf', [dave.address])) === 0n) {
   if ((await read(ADDR.mUSD, ABIS.erc20, 'balanceOf', [dave.address])) < parseUnits('10000', 18)) {
