@@ -42,6 +42,14 @@ Surplus replaces "first caller wins" with a blind auction:
 Today: the fastest bot repays $100, takes $110, keeps $10. Borrower gets $0.
 Surplus: bids are "bonus I give back" — A $2, B $6, C $4. **B wins**, takes $4, borrower gets **$6**.
 
+### Why a borrower would use it
+
+When you borrow on a public lending market, the moment your health factor drops below 1, you are going to be liquidated — the only question is who gets the bonus. Today the fastest bot takes all of it: repay $1,000 of a $2,000 debt, and the liquidator seizes $1,100 of collateral, keeping about $50–100 of your money on top of the debt.
+
+In Surplus the same loan goes to a blind auction, and **the bonus is bid back to you**. On a $2,000 debt (50% close factor = $1,000 repaid, 10% bonus = $100): two liquidators bid $40 and $70 to give back — the $70 bid wins, and **$70 of your collateral comes back to you** instead of going to a bot.
+
+You get the same collateral asset (Venus's TSLAB), the same oracle price and the same limits Venus sets for TSLAB (60% LTV, liquidated past 70%, 10% bonus). What changes is only the moment of liquidation: the surplus is yours.
+
 ### Why a liquidator would use it
 
 Today a liquidator wins by being the fastest: the bots watch the mempool for the oracle update and back-run it, pay priority fees and use private bundles. In the Venus THE incident, **254 liquidation bots competed across 8,048 transactions**.
@@ -78,7 +86,7 @@ See [`PLAN.md`](PLAN.md) for the plan and threat model and [`RESEARCH.md`](RESEA
 | `contracts/mocks/MockToken.sol` | mock ERC-20 with a faucet — the debt token mUSD is a **testnet mock** |
 | `contracts/mocks/MockOracle.sol`, `MockVenusOracle.sol` | local-test price sources |
 
-Risk parameters: 75% max LTV, 80% liquidation threshold, 10% liquidation incentive, 0% protocol share, 50% close factor, 5% APR simple interest.
+Risk parameters (Venus's own TSLAB figures, VIP-633): 60% max LTV, 70% liquidation threshold, 10% liquidation incentive, 0% protocol share (the whole bonus is auctioned), 50% close factor, 5% APR simple interest.
 
 ### Testnet addresses
 

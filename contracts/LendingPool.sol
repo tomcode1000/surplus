@@ -25,8 +25,8 @@ contract LendingPool {
     address public immutable owner;
 
     // Risk parameters.
-    uint256 public collateralFactorBps = 7_500; // 75% max LTV
-    uint256 public liquidationThresholdBps = 8_000; // 80% liquidation threshold
+    uint256 public collateralFactorBps = 6_000; // 60% max LTV (Venus TSLAB, VIP-633)
+    uint256 public liquidationThresholdBps = 7_000; // 70% liquidation threshold (Venus TSLAB, VIP-633)
     uint256 public liquidationIncentiveBps = 1_000; // 10% bonus on repaid debt
     uint256 public protocolShareBps = 0; // share of the bonus to the protocol (0 in Surplus)
     uint256 public closeFactorBps = 5_000; // 50% of the debt per liquidation

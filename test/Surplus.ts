@@ -97,19 +97,19 @@ void describe('Surplus', async function () {
   void it('borrow within LTV works, above LTV reverts', async function () {
     const { alice, pool } = await borrowFixture();
     near(await pool.read.debtOf([alice.account.address]), parseUnits('500', 18));
-    // 10 mBNB = 1000 mUSD, 75% LTV = 750. Borrowing 300 more exceeds it.
+    // 10 mBNB = 1000 mUSD, 60% LTV = 600. Borrowing 300 more (800 total) exceeds it.
     await assert.rejects(pool.write.borrow([parseUnits('300', 18)], { account: alice.account }));
   });
 
   void it('health factor is healthy before the drop and below 1 after', async function () {
     const { alice, pool } = await borrowFixture();
-    assert.equal(await pool.read.healthFactor([alice.account.address]), (1600n * WAD) / 1000n);
+    assert.equal(await pool.read.healthFactor([alice.account.address]), (1400n * WAD) / 1000n); // 1000 * 70% / 500
     await assert.rejects(pool.write.openAuction([alice.account.address]), /healthy/);
   });
 
   void it('price drop opens an auction with a 50% close factor and 10% bonus', async function () {
     const { alice, pool, auction } = await liquidatableFixture();
-    assert.equal(await pool.read.healthFactor([alice.account.address]), (800n * WAD) / 1000n);
+    assert.equal(await pool.read.healthFactor([alice.account.address]), (700n * WAD) / 1000n); // 500 * 70% / 500
     await pool.write.openAuction([alice.account.address]);
     const a = await auction.read.getAuction([1n]);
     assert.equal(a[0].toLowerCase(), alice.account.address.toLowerCase());
