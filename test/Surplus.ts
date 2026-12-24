@@ -257,4 +257,24 @@ void describe('Surplus', async function () {
     await assert.rejects(src.write.setDrillBps([5000n], { account: other.account }), /not owner/);
     await assert.rejects(src.write.setDrillBps([0n]), /bad drill/);
   });
+
+  void it('an expired auction with no bids can be cancelled and the loan auctioned again', async function () {
+    const f = await liquidatableFixture();
+    await f.pool.write.openAuction([f.alice.account.address]);
+    await assert.rejects(f.auction.write.cancelExpired([1n]), /bidding open/);
+    await networkHelpers.time.increase(601);
+    await f.auction.write.cancelExpired([1n]);
+    assert.equal(await f.pool.read.activeAuction([f.alice.account.address]), 0n);
+    // the loan is still underwater, so a fresh auction can open
+    await f.pool.write.openAuction([f.alice.account.address]);
+    assert.equal(await f.pool.read.activeAuction([f.alice.account.address]), 2n);
+  });
+
+  void it('an auction with a bid cannot be cancelled', async function () {
+    const f = await liquidatableFixture();
+    await f.pool.write.openAuction([f.alice.account.address]);
+    await bid(f, 1n, f.bob, parseUnits('10', 18));
+    await networkHelpers.time.increase(601);
+    await assert.rejects(f.auction.write.cancelExpired([1n]), /has bids/);
+  });
 });

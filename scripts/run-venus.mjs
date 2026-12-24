@@ -3,7 +3,7 @@
 // auction opens -> two encrypted bids -> close reveals only the winner -> settle -> alice keeps the surplus.
 // Usage: node scripts/run-venus.mjs   (reads the latest docs/runs/*-deploy-venus.json for addresses)
 import fs from 'node:fs';
-import { createWalletClient, createPublicClient, http, keccak256, toHex, parseUnits } from 'viem';
+import { createWalletClient, createPublicClient, http, keccak256, toHex, parseUnits, parseAbi } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { bscTestnet, sepolia } from 'viem/chains';
 import { createFhevmClient, setFhevmRuntimeConfig, hasFhevmRuntimeConfig } from '@fhevm/sdk/viem';
@@ -26,7 +26,7 @@ console.log('deployment:', deployFile, ADDR);
 const abi = (p) => JSON.parse(fs.readFileSync(`artifacts/contracts/${p}`, 'utf8')).abi;
 const ABIS = {
   erc20: abi('mocks/MockToken.sol/MockToken.json'),
-  tslab: ['function faucet(uint256 amount)', 'function balanceOf(address) view returns (uint256)', 'function approve(address,uint256) returns (bool)', 'function allowance(address,address) view returns (uint256)', 'function decimals() view returns (uint8)'],
+  tslab: parseAbi(['function faucet(uint256 amount)', 'function balanceOf(address) view returns (uint256)', 'function approve(address,uint256) returns (bool)', 'function allowance(address,address) view returns (uint256)', 'function decimals() view returns (uint8)']),
   priceSource: abi('VenusPriceSource.sol/VenusPriceSource.json'),
   pool: abi('LendingPool.sol/LendingPool.json'),
   auction: abi('LiquidationAuction.sol/LiquidationAuction.json'),
@@ -56,6 +56,14 @@ const balOf = (a) => publicClient.getBalance({ address: a.address });
 
 run.actors = { dave: dave.address, alice: alice.address, bob: bob.address, carol: carol.address };
 log(`deployer ${dave.address} balance ${Number(await balOf(dave)) / 1e18} tBNB`);
+
+// Warm up the FHEVM client FIRST (it fetches the FHE key and CRS, which can take minutes on a first run).
+if (!hasFhevmRuntimeConfig()) setFhevmRuntimeConfig({});
+const sepoliaClient = createPublicClient({ chain: sepolia, transport: http('https://ethereum-sepolia-rpc.publicnode.com', { timeout: 20_000 }) });
+const fhevm = createFhevmClient({ publicClient, chain: fhevmBscTestnet, options: { keyVerification: { chain: fhevmSepolia, client: sepoliaClient } } });
+const tWarm = Date.now();
+await fhevm.ready;
+log(`fhevm client ready after ${((Date.now() - tWarm) / 1000).toFixed(1)}s`);
 
 // 0. Fund the demo actors (gas only).
 for (const [name, acct] of [['alice', alice], ['bob', bob], ['carol', carol]]) {
@@ -105,8 +113,16 @@ const healthAfter = await read(ADDR.pool, ABIS.pool, 'healthFactor', [alice.addr
 log(`price ${Number(priceAfter) / 1e18} mUSD per TSLAB, health factor ${healthAfter}`);
 if (process.env.STOP_AFTER === 'prep') { console.log('STOP_AFTER=prep'); process.exit(0); }
 
-// 4. Open the sealed-bid auction.
-if ((await read(ADDR.pool, ABIS.pool, 'activeAuction', [alice.address])) === 0n) {
+// 4. Open the sealed-bid auction (first cancelling any previous bidless, expired auction).
+let activeId = await read(ADDR.pool, ABIS.pool, 'activeAuction', [alice.address]);
+if (activeId !== 0n) {
+  const prev = await read(ADDR.auction, ABIS.auction, 'getAuction', [activeId]);
+  if (!prev[6] && !prev[5] && BigInt(Math.floor(Date.now() / 1000)) >= prev[3]) {
+    await send(dave, ADDR.auction, ABIS.auction, 'cancelExpired', [activeId], 'cancelExpired(previous bidless auction)');
+    activeId = 0n;
+  }
+}
+if (activeId === 0n) {
   await send(dave, ADDR.pool, ABIS.pool, 'openAuction', [alice.address], 'openAuction(alice)');
 }
 const id = await read(ADDR.pool, ABIS.pool, 'activeAuction', [alice.address]);
@@ -114,10 +130,6 @@ const opened = await read(ADDR.auction, ABIS.auction, 'getAuction', [id]);
 log(`auction ${id}: repay ${opened[1]}, maxGiveBack ${opened[2]}, deadline ${opened[3]}`);
 
 // 5. Two liquidators submit encrypted bids. Nobody can read them.
-if (!hasFhevmRuntimeConfig()) setFhevmRuntimeConfig({});
-const sepoliaClient = createPublicClient({ chain: sepolia, transport: http('https://ethereum-sepolia-rpc.publicnode.com') });
-const fhevm = createFhevmClient({ publicClient, chain: fhevmBscTestnet, options: { keyVerification: { chain: fhevmSepolia, client: sepoliaClient } } });
-await fhevm.ready;
 for (const [name, acct] of [['bob', bob], ['carol', carol]]) {
   if ((await read(ADDR.mUSD, ABIS.erc20, 'balanceOf', [acct.address])) < parseUnits('1000', 18)) {
     await send(acct, ADDR.mUSD, ABIS.erc20, 'mint', [acct.address, parseUnits('1000', 18)], `${name} mints 1,000 mUSD`);

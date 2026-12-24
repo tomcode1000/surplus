@@ -245,6 +245,13 @@ contract LendingPool {
         emit Liquidated(borrower, winner, s.repaid, s.giveBackActual, s.collateralToWinner, s.collateralToBorrower);
     }
 
+    /// @notice Release a borrower's loan when an auction ended with no bids. Called by the auction.
+    function cancelAuction(address borrower) external {
+        require(msg.sender == address(auction), "Pool: only auction");
+        require(activeAuction[borrower] != 0, "Pool: no auction");
+        activeAuction[borrower] = 0;
+    }
+
     // ---------------------------------------------------------------------
     // Views
     // ---------------------------------------------------------------------

@@ -19,7 +19,7 @@ const artifact = (p) => JSON.parse(fs.readFileSync(`artifacts/contracts/${p}`, '
 
 async function deploy(name, path, args) {
   const { abi, bytecode } = artifact(path);
-  const hash = await wallet.deployContract({ abi, bytecode, args, gas: 4_000_000n, gasPrice: 50_000_000n });
+  const hash = await wallet.deployContract({ abi, bytecode, args, gas: 3_600_000n, gasPrice: 50_000_000n });
   const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
   if (receipt.status !== 'success') throw new Error(`${name} deploy failed: ${hash}`);
   console.log(`${name}: ${receipt.contractAddress}  tx ${hash}  gas ${receipt.gasUsed}`);
@@ -30,8 +30,9 @@ const run = { date: new Date().toISOString(), network: 'bsc-testnet', chainId: 9
 // Reuse the mUSD mock already deployed on testnet (0x10e5...C1F1) to save gas.
 const debt = '0x10e52AE1548EC0603391f1154747dEC036c8C1F1';
 run.deployments.push({ name: 'MockToken mUSD (debt, already deployed)', address: debt });
-run.deployments.push(await deploy('VenusPriceSource', 'VenusPriceSource.sol/VenusPriceSource.json', [VENUS_ORACLE, TSLAB]));
-const oracle = run.deployments[1].address;
+// VenusPriceSource was already deployed (nonce 11) in the first attempt; reuse it.
+const oracle = '0x9745C991B6A09Bc625551350B0e082391d15d5F8';
+run.deployments.push({ name: 'VenusPriceSource (already deployed)', address: oracle });
 run.deployments.push(await deploy('LendingPool', 'LendingPool.sol/LendingPool.json', [TSLAB, debt, oracle]));
 
 const poolAbi = artifact('LendingPool.sol/LendingPool.json').abi;

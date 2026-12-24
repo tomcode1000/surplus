@@ -6,6 +6,8 @@ import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 interface ILendingPool {
     function settleAuction(address borrower, address winner, uint256 repayAmount, uint256 giveBack) external;
+
+    function cancelAuction(address borrower) external;
 }
 
 /// @title LiquidationAuction
@@ -46,6 +48,7 @@ contract LiquidationAuction is ZamaMultiChainConfig {
     event BidSubmitted(uint256 indexed id, address indexed bidder);
     event AuctionClosed(uint256 indexed id, bytes32 bestBidHandle, bytes32 bestBidderHandle);
     event AuctionSettled(uint256 indexed id, address indexed winner, uint256 giveBack, uint256 repayAmount);
+    event AuctionCancelled(uint256 indexed id);
 
     modifier onlyPool() {
         require(msg.sender == pool, "Auction: not pool");
@@ -117,6 +120,19 @@ contract LiquidationAuction is ZamaMultiChainConfig {
         FHE.makePubliclyDecryptable(a.bestBid);
         FHE.makePubliclyDecryptable(a.bestBidder);
         emit AuctionClosed(id, euint128.unwrap(a.bestBid), eaddress.unwrap(a.bestBidder));
+    }
+
+    /// @notice Cancel an auction that ended with no bids, releasing the borrower's loan.
+    /// @dev Without this an expired, bidless auction would lock the loan forever.
+    function cancelExpired(uint256 id) external {
+        Auction storage a = _auctions[id];
+        require(id != 0 && a.borrower != address(0), "Auction: unknown");
+        require(!a.closed && !a.settled, "Auction: closed");
+        require(!a.anyBid, "Auction: has bids");
+        require(block.timestamp >= a.deadline, "Auction: bidding open");
+        a.settled = true;
+        emit AuctionCancelled(id);
+        ILendingPool(pool).cancelAuction(a.borrower);
     }
 
     /// @notice A public-decryption result: the handle(s), the ABI-encoded cleartext and the KMS proof.
