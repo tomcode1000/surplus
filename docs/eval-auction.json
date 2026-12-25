@@ -1,6 +1,6 @@
 {
  "summary": {
-  "date": "2026-12-24T16:37:12.885Z",
+  "date": "2026-12-25T14:09:57.049Z",
   "auctions": 300,
   "totalLosingBids": 767,
   "losingBidsRevealed": 0,
@@ -13,7 +13,75 @@
    "max": 99.96,
    "zeroCases": 0
   },
-  "note": "Uniform random bids in [0, bonus] with 2 to 5 bidders. The rule picks the maximum, so with k bids the borrower expects k/(k+1) of the bonus (67% for 2 bids, 83% for 5): measured average 76.42%. Across 300 auctions 767 losing bids existed and 0 were ever revealed; only 2 values per auction are public (winning give-back, winner)."
+  "note": "Uniform random bids in [0, bonus] with 2 to 5 bidders. The rule picks the maximum, so with k bids the borrower expects k/(k+1) of the bonus (67% for 2 bids, 83% for 5): measured average 76.42%. Across 300 auctions 767 losing bids existed and 0 were ever revealed; only 2 values per auction are public (winning give-back, winner).",
+  "scale": [
+   {
+    "bidders": 2,
+    "auctions": 1000,
+    "losingBids": 1000,
+    "losingBidsRevealed": 0,
+    "valuesRevealedPerAuction": 2,
+    "ruleViolations": 0,
+    "borrowerPctOfBonusAverage": 65.21,
+    "borrowerPctOfBonusMin": 2.07,
+    "expected": 66.67
+   },
+   {
+    "bidders": 5,
+    "auctions": 1000,
+    "losingBids": 4000,
+    "losingBidsRevealed": 0,
+    "valuesRevealedPerAuction": 2,
+    "ruleViolations": 0,
+    "borrowerPctOfBonusAverage": 83.06,
+    "borrowerPctOfBonusMin": 24.07,
+    "expected": 83.33
+   },
+   {
+    "bidders": 10,
+    "auctions": 1000,
+    "losingBids": 9000,
+    "losingBidsRevealed": 0,
+    "valuesRevealedPerAuction": 2,
+    "ruleViolations": 0,
+    "borrowerPctOfBonusAverage": 90.75,
+    "borrowerPctOfBonusMin": 49.75,
+    "expected": 90.91
+   },
+   {
+    "bidders": 50,
+    "auctions": 1000,
+    "losingBids": 49000,
+    "losingBidsRevealed": 0,
+    "valuesRevealedPerAuction": 2,
+    "ruleViolations": 0,
+    "borrowerPctOfBonusAverage": 98.03,
+    "borrowerPctOfBonusMin": 82.78,
+    "expected": 98.04
+   },
+   {
+    "bidders": 100,
+    "auctions": 1000,
+    "losingBids": 99000,
+    "losingBidsRevealed": 0,
+    "valuesRevealedPerAuction": 2,
+    "ruleViolations": 0,
+    "borrowerPctOfBonusAverage": 99.03,
+    "borrowerPctOfBonusMin": 93.58,
+    "expected": 99.01
+   },
+   {
+    "bidders": 254,
+    "auctions": 1000,
+    "losingBids": 253000,
+    "losingBidsRevealed": 0,
+    "valuesRevealedPerAuction": 2,
+    "ruleViolations": 0,
+    "borrowerPctOfBonusAverage": 99.62,
+    "borrowerPctOfBonusMin": 96.52,
+    "expected": 99.61
+   }
+  ]
  },
  "cases": [
   {

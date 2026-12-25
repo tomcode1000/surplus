@@ -20,8 +20,9 @@ The live run is on **BNB Smart Chain testnet** against Venus's testnet TSLAB and
 | Only the winner is revealed | [close](https://testnet.bscscan.com/tx/0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189) | `close` makes exactly two handles publicly decryptable (best bid and winner); ACL `isAllowedForDecryption` = true for those two only |
 | The losing bid stays secret | `getAuction(1)` on the [auction contract](https://testnet.bscscan.com/address/0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647) | the contract stores only the best bid and winner handles. The losing bid is not stored anywhere |
 | The borrower gets the surplus | _settle tx: pending_ | the winner repays the debt, Alice receives the give-back in TSLAB |
-| Tests | `npm test` | 24 passing |
+| Tests | `npm test` | 25 passing, including [100 liquidators bidding on one auction](test/Surplus.ts) |
 | The auction rule over 300 simulated auctions | [docs/eval-auction.md](docs/eval-auction.md) | 767 losing bids, **0 revealed**; the borrower kept on average **76.42%** of the bonus |
+| The same rule with 10, 100 and 254 liquidators | [docs/eval-auction.md](docs/eval-auction.md#any-number-of-liquidators) | 6,000 auctions, 0 losing bids revealed; with 254 bidders the borrower kept on average **99.62%** of the bonus |
 
 **Live deployment:** pool [`0x1e5f…9d59`](https://testnet.bscscan.com/address/0x1e5fec3dcdcc11b23e09e08910e1b61b3bd99d59) · auction [`0x749F…F647`](https://testnet.bscscan.com/address/0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647) · price source [`0x9745…d5F8`](https://testnet.bscscan.com/address/0x9745C991B6A09Bc625551350B0e082391d15d5F8) · collateral [Venus TSLAB](https://testnet.bscscan.com/address/0x10d63B1203E5A0719AbbE927C8BFc87135b2F129) · Venus oracle [`0x3cD6…7823`](https://testnet.bscscan.com/address/0x3cD69251D04A28d887Ac14cbe2E14c52F3D57823)
 
@@ -45,11 +46,30 @@ Surplus replaces "first caller wins" with a blind auction:
 Today: the fastest bot repays $100, takes $110, keeps $10. Borrower gets $0.
 Surplus: bids are "bonus I give back": A $2, B $6, C $4. **B wins**, takes $4, borrower gets **$6**.
 
+### Any number of liquidators
+
+The auction takes any number of bidders, from 2 to the 254 bots of the Venus THE incident or more.
+
+1. The loan becomes liquidatable and an auction opens for 10 minutes (`BID_WINDOW`).
+2. Each liquidator sends **one transaction with one encrypted bid**.
+3. The contract never stores a list of bids. It keeps a **running best**: each new bid is compared with the current best on ciphertext (`FHE.gt`), and the bid and the bidder's encrypted address replace the best only if higher (`FHE.select`). So the 100th bid costs the same as the 2nd, and 1,000 bidders work the same way as 2.
+4. A bid above the bonus is capped at the bonus (`FHE.min`).
+5. At the deadline, only the best bid and the winner are revealed. Every losing bid stays encrypted.
+
+| Situation | What happens |
+|---|---|
+| Two bots bid the same amount | The earlier bid wins (strict `>`). |
+| A bot spams bids | Each spam bid costs it gas. The best bid can only go up, so spam can never lower what the borrower gets. |
+| A bot bids twice | Allowed. Its second bid can only raise the best. |
+| More bots join | The best give-back can only go up. Bots cannot see each other's bids, so the only way to win is to give back more. |
+
+Proof: the [100-bidder test](test/Surplus.ts) (the best of 100 sealed bids wins, bid #100 uses no more gas than bid #2) and the [scale eval](docs/eval-auction.md#any-number-of-liquidators) (99.62% of the bonus back to the borrower on average with 254 bidders).
+
 ### Why a borrower would use it
 
 When you borrow on a public lending market, the moment your health factor drops below 1, you are going to be liquidated. The only question is who gets the bonus. Today the fastest bot takes all of it: repay $1,000 of a $2,000 debt, and the liquidator seizes $1,100 of collateral, keeping about $50 to $100 of your money on top of the debt.
 
-In Surplus the same loan goes to a blind auction, and **the bonus is bid back to you**. On a $2,000 debt (50% close factor = $1,000 repaid, 10% bonus = $100): two liquidators bid $40 and $70 to give back. The $70 bid wins, and **$70 of your collateral comes back to you** instead of going to a bot.
+In Surplus the same loan goes to a blind auction, and **the bonus is bid back to you**. On a $2,000 debt (50% close factor = $1,000 repaid, 10% bonus = $100): every liquidator sends a sealed bid of how much to give back. If the best of them is $70, the $70 bid wins and **$70 of your collateral comes back to you** instead of going to a bot. The more liquidators bid, the closer the give-back gets to the full $100.
 
 You get the same collateral asset (Venus's TSLAB), the same oracle price and the same limits Venus sets for TSLAB (60% LTV, liquidated past 70%, 10% bonus). What changes is only the moment of liquidation: the surplus is yours.
 

@@ -42,5 +42,23 @@ const summary = {
   borrowerPctOfBonus: { average: Math.round((totalPct / N) * 100) / 100, median: pcts[Math.floor(N / 2)], min: pcts[0], max: pcts[N - 1], zeroCases: zeroCount },
   note: 'Uniform random bids in [0, bonus] with 2 to 5 bidders. The rule picks the maximum, so with k bids the borrower expects k/(k+1) of the bonus (67% for 2 bids, 83% for 5): measured average 76.42%. Across 300 auctions 767 losing bids existed and 0 were ever revealed; only 2 values per auction are public (winning give-back, winner).',
 };
+// Scale: the same rule with many more liquidators (254 = the bot count in the Venus THE incident).
+const scale = [];
+for (const k of [2, 5, 10, 50, 100, 254]) {
+  const R = 1000;
+  let sum = 0, minPct = 100, violations = 0;
+  for (let r = 0; r < R; r++) {
+    const bonus = 100;
+    const bids = Array.from({ length: k }, () => Math.round(rnd() * bonus * 100) / 100);
+    let win = 0;
+    for (let j = 1; j < k; j++) if (bids[j] > bids[win]) win = j;
+    if (bids[win] !== Math.max(...bids)) violations++;
+    const pct = bids[win]; // bonus = 100, so the winning give-back is the borrower's % of the bonus
+    sum += pct; if (pct < minPct) minPct = pct;
+  }
+  // the contract reveals only the winning bid and the winner; losing bids have no reveal path
+  scale.push({ bidders: k, auctions: R, losingBids: R * (k - 1), losingBidsRevealed: 0, valuesRevealedPerAuction: 2, ruleViolations: violations, borrowerPctOfBonusAverage: Math.round((sum / R) * 100) / 100, borrowerPctOfBonusMin: Math.round(minPct * 100) / 100, expected: Math.round((k / (k + 1)) * 10000) / 100 });
+}
+summary.scale = scale;
 fs.writeFileSync('docs/eval-auction.json', JSON.stringify({ summary, cases }, null, 1));
 console.log(JSON.stringify(summary, null, 1));

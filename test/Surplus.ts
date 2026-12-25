@@ -360,4 +360,40 @@ void describe('Surplus', async function () {
     await f.pool.write.openAuction([f.alice.account.address]);
     await assert.rejects(f.pool.write.openAuction([f.alice.account.address]), /auction active/);
   });
+
+  void it('100 liquidators bid: the best of 100 sealed bids wins and the 100th bid costs the same as the 2nd', async function () {
+    const f = await liquidatableFixture();
+    await f.pool.write.openAuction([f.alice.account.address]);
+    const opened = await f.auction.read.getAuction([1n]);
+    const bonus = opened[2];
+    const publicClient = await viem.getPublicClient();
+
+    const N = 100;
+    const WINNER = 72; // bidder #73 holds the best give-back
+    const gas: bigint[] = [];
+    let winnerAddress = '';
+    for (let k = 0; k < N; k++) {
+      const addr = `0x${(0x5000 + k).toString(16).padStart(40, '0')}` as `0x${string}`;
+      await networkHelpers.impersonateAccount(addr);
+      await networkHelpers.setBalance(addr, 10n ** 18n);
+      // every give-back is below the winner's, spread across the bonus
+      const giveBack = k === WINNER ? (bonus * 95n) / 100n : (bonus * BigInt((k * 37) % 90)) / 100n;
+      if (k === WINNER) winnerAddress = addr;
+      const encrypted = await fhevm.helpers.encryptUint128({
+        value: giveBack,
+        contractAddress: f.auction.address,
+        userAddress: addr,
+      });
+      const hash = await f.auction.write.submitBid([1n, encrypted.externalEuint128, encrypted.inputProof], {
+        account: addr,
+      });
+      gas.push((await publicClient.getTransactionReceipt({ hash })).gasUsed);
+    }
+
+    const { bidProof, bidderProof } = await revealAndSettle(f, 1n);
+    assert.equal(bidProof.clearValue, (bonus * 95n) / 100n);
+    assert.equal(bidderProof.clearValue.toLowerCase(), winnerAddress.toLowerCase());
+    // one running best is kept, not a list: the cost of a bid does not grow with the number of bidders
+    assert.ok(gas[N - 1] <= gas[1], `bid #100 used ${gas[N - 1]} gas, bid #2 used ${gas[1]}`);
+  });
 });
