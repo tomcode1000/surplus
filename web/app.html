@@ -125,6 +125,7 @@
             <input id="bid-amt" inputmode="decimal" placeholder="0.00" />
             <div class="bot"><span>You keep <b id="bid-keep">·</b> of the bonus</span><span class="r"><button class="max" id="bid-max-btn">MAX</button></span></div>
           </div>
+          <p style="font-size:13px;color:var(--dim);margin:8px 0 0;line-height:1.5">Bidding locks <span id="bid-lock">the repay amount</span> (the same for every bidder, so it reveals nothing). The winner's pays the debt; everyone else takes theirs back after settlement.</p>
           <button class="btn btn-primary act-btn" id="bid-btn" disabled>Connect a wallet to bid</button>
           <div class="msg hide" id="bid-msg"></div>
           </div>
@@ -138,7 +139,8 @@
             <div class="det-row"><span class="k"><span data-icon="coin"></span>Winning give-back</span><span class="v" id="a-winning">·</span></div>
             <div class="det-row"><span class="k"><span data-icon="coin"></span>Borrower keeps</span><span class="v" id="a-keep" style="color:var(--good)">·</span></div>
             <div class="det-row"><span class="k"><span data-icon="eyeOff"></span>Losing bid</span><span class="v" id="a-losing">sealed</span></div>
-            <div class="det-row"><span class="k">Auction controls</span><span class="v"><button class="btn btn-outline btn-sm" id="close-btn" disabled>Close bidding</button> <button class="btn btn-outline btn-sm" id="cancel-btn" disabled>Cancel expired</button></span></div>
+            <div class="det-row"><span class="k">Auction controls</span><span class="v"><button class="btn btn-outline btn-sm" id="close-btn" disabled>Close bidding</button> <button class="btn btn-outline btn-sm" id="cancel-btn" disabled>Cancel expired</button> <button class="btn btn-outline btn-sm" id="fallback-btn" disabled>No bids: liquidate now</button></span></div>
+            <div class="det-row"><span class="k">Your locked deposit</span><span class="v"><span id="a-deposit">·</span> <button class="btn btn-outline btn-sm" id="withdraw-btn" disabled>Take it back</button></span></div>
             <div class="det-row"><span class="k">Need mUSD to repay?</span><span class="v"><button class="btn btn-outline btn-sm" id="mint-btn">Mint 1,000 mUSD</button></span></div>
           </div>
           <div class="msg hide" id="a-msg"></div>

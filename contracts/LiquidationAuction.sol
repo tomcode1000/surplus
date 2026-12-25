@@ -3,9 +3,16 @@ pragma solidity ^0.8.27;
 
 import {FHE, euint128, eaddress, ebool, externalEuint128} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
 interface ILendingPool {
-    function settleAuction(address borrower, address winner, uint256 repayAmount, uint256 giveBack) external;
+    function settleAuction(
+        address borrower,
+        address winner,
+        uint256 repayAmount,
+        uint256 giveBack
+    ) external returns (uint256 repaid);
 
     function cancelAuction(address borrower) external;
 }
@@ -14,7 +21,11 @@ interface ILendingPool {
 /// @notice A sealed-bid liquidation auction. Liquidators bid how much of their liquidation bonus
 ///         they will give back to the borrower. Bids are encrypted end to end: the contract finds
 ///         the best bid and the winner with FHE, and only the winner is ever revealed.
+///         Every bidder locks the auction's repay amount (public, the same for everyone) with its
+///         first bid, so a winner can always pay: no one can win and then refuse to settle.
 contract LiquidationAuction is ZamaMultiChainConfig {
+    using SafeERC20 for IERC20;
+
     struct Auction {
         address borrower;
         uint256 repayAmount;
@@ -35,6 +46,13 @@ contract LiquidationAuction is ZamaMultiChainConfig {
     /// @notice The lending pool that opens auctions and receives the settlement.
     address public immutable pool;
 
+    /// @notice The token bidders lock and the winner repays the debt with.
+    IERC20 public immutable debtToken;
+
+    /// @notice Debt tokens locked per auction per bidder. The winner's pays the debt at settlement;
+    ///         everyone else takes theirs back with `withdrawDeposit` once the auction is over.
+    mapping(uint256 => mapping(address => uint256)) public deposits;
+
     /// @dev Index 0 is reserved so that 0 means "no auction".
     Auction[] private _auctions;
 
@@ -49,15 +67,23 @@ contract LiquidationAuction is ZamaMultiChainConfig {
     event AuctionClosed(uint256 indexed id, bytes32 bestBidHandle, bytes32 bestBidderHandle);
     event AuctionSettled(uint256 indexed id, address indexed winner, uint256 giveBack, uint256 repayAmount);
     event AuctionCancelled(uint256 indexed id);
+    event DepositLocked(uint256 indexed id, address indexed bidder, uint256 amount);
+    event DepositWithdrawn(uint256 indexed id, address indexed bidder, uint256 amount);
+    /// @notice The loan was healthy again (repaid or topped up) at settlement, so nothing was liquidated.
+    event LiquidationCalledOff(uint256 indexed id);
+    /// @notice Nobody bid, so the caller liquidated at the full bonus, exactly as on a market without auctions.
+    event FallbackLiquidated(uint256 indexed id, address indexed liquidator, uint256 repaid);
 
     modifier onlyPool() {
         require(msg.sender == pool, "Auction: not pool");
         _;
     }
 
-    constructor(address pool_) {
+    constructor(address pool_, IERC20 debtToken_) {
         require(pool_ != address(0), "Auction: zero pool");
+        require(address(debtToken_) != address(0), "Auction: zero token");
         pool = pool_;
+        debtToken = debtToken_;
         _auctions.push(); // id 0 reserved
     }
 
@@ -88,6 +114,14 @@ contract LiquidationAuction is ZamaMultiChainConfig {
         require(id != 0 && a.borrower != address(0), "Auction: unknown");
         require(!a.closed && !a.settled, "Auction: closed");
         require(block.timestamp < a.deadline, "Auction: bidding ended");
+
+        // Lock the repay amount with the first bid. The amount is public and the same for every
+        // bidder, so it says nothing about the bid. A wallet that cannot pay cannot bid.
+        if (deposits[id][msg.sender] == 0) {
+            deposits[id][msg.sender] = a.repayAmount;
+            debtToken.safeTransferFrom(msg.sender, address(this), a.repayAmount);
+            emit DepositLocked(id, msg.sender, a.repayAmount);
+        }
 
         euint128 bid = FHE.fromExternal(encryptedBid, inputProof);
         // A bid cannot give back more than the bonus that exists.
@@ -164,9 +198,52 @@ contract LiquidationAuction is ZamaMultiChainConfig {
 
         a.settled = true;
         a.winner = winner;
-        a.winningBid = uint256(giveBack);
-        emit AuctionSettled(id, winner, uint256(giveBack), a.repayAmount);
-        ILendingPool(pool).settleAuction(a.borrower, winner, a.repayAmount, uint256(giveBack));
+        uint256 repaid = _liquidate(id, a, winner, uint256(giveBack));
+        if (repaid == 0) {
+            emit LiquidationCalledOff(id);
+        } else {
+            a.winningBid = uint256(giveBack);
+            emit AuctionSettled(id, winner, uint256(giveBack), repaid);
+        }
+    }
+
+    /// @notice Nobody bid before the deadline: anyone can liquidate the loan at the full bonus,
+    ///         first come first served, exactly as on a market without auctions. So an auction
+    ///         is never worse for lenders than today's liquidations.
+    function fallbackLiquidate(uint256 id) external {
+        Auction storage a = _auctions[id];
+        require(id != 0 && a.borrower != address(0), "Auction: unknown");
+        require(!a.closed && !a.settled, "Auction: closed");
+        require(!a.anyBid, "Auction: has bids");
+        require(block.timestamp >= a.deadline, "Auction: bidding open");
+
+        a.settled = true;
+        a.winner = msg.sender;
+        deposits[id][msg.sender] = a.repayAmount;
+        debtToken.safeTransferFrom(msg.sender, address(this), a.repayAmount);
+        uint256 repaid = _liquidate(id, a, msg.sender, 0);
+        if (repaid == 0) emit LiquidationCalledOff(id);
+        else emit FallbackLiquidated(id, msg.sender, repaid);
+    }
+
+    /// @notice Take back a locked deposit once the auction is over (every bidder but the winner).
+    function withdrawDeposit(uint256 id) external {
+        require(_auctions[id].settled, "Auction: not settled");
+        uint256 amount = deposits[id][msg.sender];
+        require(amount > 0, "Auction: no deposit");
+        deposits[id][msg.sender] = 0;
+        debtToken.safeTransfer(msg.sender, amount);
+        emit DepositWithdrawn(id, msg.sender, amount);
+    }
+
+    /// @dev Pays the debt from the liquidator's locked deposit and refunds whatever was not needed.
+    function _liquidate(uint256 id, Auction storage a, address liquidator, uint256 giveBack) private returns (uint256 repaid) {
+        uint256 locked = deposits[id][liquidator];
+        deposits[id][liquidator] = 0;
+        debtToken.forceApprove(pool, locked);
+        repaid = ILendingPool(pool).settleAuction(a.borrower, liquidator, a.repayAmount, giveBack);
+        debtToken.forceApprove(pool, 0);
+        if (locked > repaid) debtToken.safeTransfer(liquidator, locked - repaid);
     }
 
     // ---------------------------------------------------------------------

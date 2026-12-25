@@ -50,6 +50,9 @@ export const ABIS = {
     { type: 'function', name: 'submitBid', stateMutability: 'nonpayable', inputs: [{ name: 'id', type: 'uint256' }, { name: 'encryptedBid', type: 'bytes32' }, { name: 'inputProof', type: 'bytes' }], outputs: [] },
     { type: 'function', name: 'close', stateMutability: 'nonpayable', inputs: [{ name: 'id', type: 'uint256' }], outputs: [] },
     { type: 'function', name: 'cancelExpired', stateMutability: 'nonpayable', inputs: [{ name: 'id', type: 'uint256' }], outputs: [] },
+    { type: 'function', name: 'fallbackLiquidate', stateMutability: 'nonpayable', inputs: [{ name: 'id', type: 'uint256' }], outputs: [] },
+    { type: 'function', name: 'withdrawDeposit', stateMutability: 'nonpayable', inputs: [{ name: 'id', type: 'uint256' }], outputs: [] },
+    { type: 'function', name: 'deposits', stateMutability: 'view', inputs: [{ name: 'id', type: 'uint256' }, { name: 'bidder', type: 'address' }], outputs: [{ type: 'uint256' }] },
     { type: 'function', name: 'settle', stateMutability: 'nonpayable', inputs: [{ name: 'id', type: 'uint256' }, { name: 'bid', type: 'tuple', components: [{ name: 'handles', type: 'bytes32[]' }, { name: 'cleartext', type: 'bytes' }, { name: 'proof', type: 'bytes' }] }, { name: 'bidder', type: 'tuple', components: [{ name: 'handles', type: 'bytes32[]' }, { name: 'cleartext', type: 'bytes' }, { name: 'proof', type: 'bytes' }] }], outputs: [] },
   ],
   erc20: [

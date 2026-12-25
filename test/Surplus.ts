@@ -31,10 +31,10 @@ void describe('Surplus', async function () {
     await debt.write.approve([pool.address, parseUnits('10000', 18)], { account: dave.account });
     await pool.write.depositSupply([parseUnits('10000', 18)], { account: dave.account });
 
-    // bob and carol are liquidators with debt tokens to repay.
-    for (const w of [bob, carol]) {
+    // bob, carol and dave are liquidators: each bid locks the repay amount in the auction.
+    for (const w of [bob, carol, dave]) {
       await debt.write.mint([w.account.address, parseUnits('1000', 18)]);
-      await debt.write.approve([pool.address, parseUnits('1000', 18)], { account: w.account });
+      await debt.write.approve([auction.address, parseUnits('1000', 18)], { account: w.account });
     }
 
     return { deployer, alice, bob, carol, dave, collateral, debt, oracle, pool, auction };
@@ -76,6 +76,22 @@ void describe('Surplus', async function () {
     const bidProof = await fhevm.helpers.decryptPublicUint128WithSignatures({ euint128: bidHandle });
     const bidderProof = await fhevm.helpers.decryptPublicAddressWithSignatures({ eaddress: bidderHandle });
     return { bidHandle, bidderHandle, bidProof, bidderProof };
+  }
+
+  type PublicProof = {
+    checkSignaturesArgs: { handlesList: `0x${string}`[]; abiEncodedCleartexts: `0x${string}`; decryptionProof: `0x${string}` };
+  };
+  function proofArgs(p: PublicProof) {
+    return {
+      handles: p.checkSignaturesArgs.handlesList,
+      cleartext: p.checkSignaturesArgs.abiEncodedCleartexts,
+      proof: p.checkSignaturesArgs.decryptionProof,
+    };
+  }
+
+  async function settleAll(f: Awaited<ReturnType<typeof deployFixture>>, id: bigint) {
+    const { bidProof, bidderProof } = await revealAndSettle(f, id);
+    return f.auction.write.settle([id, proofArgs(bidProof), proofArgs(bidderProof)]);
   }
 
   void it('supplier deposits and withdraws', async function () {
@@ -147,8 +163,8 @@ void describe('Surplus', async function () {
     assert.equal(bidProof.clearValue, parseUnits('18', 18));
     assert.equal(bidderProof.clearValue.toLowerCase(), carol.account.address.toLowerCase());
 
-    // The winner approves the pool to pull the repaid debt.
-    await debt.write.approve([pool.address, repay * 2n], { account: carol.account });
+    // carol's deposit already sits in the auction: she needs no approval or balance to settle.
+    const carolDebtBefore = await debt.read.balanceOf([carol.account.address]);
     const aliceBefore = await collateral.read.balanceOf([alice.account.address]);
     const carolBefore = await collateral.read.balanceOf([carol.account.address]);
 
@@ -167,13 +183,15 @@ void describe('Surplus', async function () {
     ]);
 
     // alice: 250 debt repaid, 5.5 mBNB seized, 0.36 mBNB (18 mUSD at 50) returned as the rebate.
-    near(await pool.read.debtOf([alice.account.address]), parseUnits('500', 18) - repay, 10n ** 14n);
+    near(await pool.read.debtOf([alice.account.address]), parseUnits('500', 18) - repay, 10n ** 15n); // settlement accrues ~10 minutes of interest first
     const price = 50n * WAD;
     const totalSeized = ((repay + bonus) * WAD) / price;
     const rebate = (parseUnits('18', 18) * WAD) / price;
     near(await collateral.read.balanceOf([alice.account.address]), aliceBefore + rebate);
     // carol: paid the debt, received the seized collateral minus alice's rebate.
     near(await collateral.read.balanceOf([carol.account.address]), carolBefore + totalSeized - rebate);
+    // her deposit paid the debt; only the unused remainder (rounding) came back
+    near(await debt.read.balanceOf([carol.account.address]), carolDebtBefore, 10n ** 14n);
 
     const settled = await auction.read.getAuction([id]);
     assert.equal(settled[5], true); // settled
@@ -219,7 +237,7 @@ void describe('Surplus', async function () {
     await f.pool.write.openAuction([f.alice.account.address]);
     await bid(f, 1n, f.bob, parseUnits('10', 18));
     const { bidHandle, bidderHandle, bidProof, bidderProof } = await revealAndSettle(f, 1n);
-    const forged = { ...bidProof.checkSignaturesArgs, decryptionProof: '0x1234' };
+    const forged = { ...bidProof.checkSignaturesArgs, decryptionProof: '0x1234' as const };
     await assert.rejects(
       f.auction.write.settle([
         1n,
@@ -373,9 +391,11 @@ void describe('Surplus', async function () {
     const gas: bigint[] = [];
     let winnerAddress = '';
     for (let k = 0; k < N; k++) {
-      const addr = `0x${(0x5000 + k).toString(16).padStart(40, '0')}` as `0x${string}`;
+      const addr: `0x${string}` = `0x${(0x5000 + k).toString(16).padStart(40, '0')}`;
       await networkHelpers.impersonateAccount(addr);
       await networkHelpers.setBalance(addr, 10n ** 18n);
+      await f.debt.write.mint([addr, opened[1]]);
+      await f.debt.write.approve([f.auction.address, opened[1]], { account: addr });
       // every give-back is below the winner's, spread across the bonus
       const giveBack = k === WINNER ? (bonus * 95n) / 100n : (bonus * BigInt((k * 37) % 90)) / 100n;
       if (k === WINNER) winnerAddress = addr;
@@ -394,6 +414,137 @@ void describe('Surplus', async function () {
     assert.equal(bidProof.clearValue, (bonus * 95n) / 100n);
     assert.equal(bidderProof.clearValue.toLowerCase(), winnerAddress.toLowerCase());
     // one running best is kept, not a list: the cost of a bid does not grow with the number of bidders
-    assert.ok(gas[N - 1] <= gas[1], `bid #100 used ${gas[N - 1]} gas, bid #2 used ${gas[1]}`);
+    assert.ok(gas[N - 1] <= gas[1], `bid #100 used ${gas[N - 1].toString()} gas, bid #2 used ${gas[1].toString()}`);
+  });
+
+  // ---------------------------------------------------------------------
+  // An auction can always finish: no stuck loans, no stuck deposits
+  // ---------------------------------------------------------------------
+
+  void it('a wallet that cannot pay the debt cannot bid', async function () {
+    const f = await liquidatableFixture();
+    await f.pool.write.openAuction([f.alice.account.address]);
+    const [, , , , , empty] = await viem.getWalletClients();
+    await assert.rejects(bid(f, 1n, empty, parseUnits('25', 18)));
+    assert.equal((await f.auction.read.getAuction([1n]))[6], false); // no bid recorded
+  });
+
+  void it('a winner who empties its wallet after bidding still settles from the locked deposit', async function () {
+    const f = await liquidatableFixture();
+    const { alice, bob, carol, debt, collateral, pool, auction } = f;
+    await pool.write.openAuction([alice.account.address]);
+    const repay = (await auction.read.getAuction([1n]))[1];
+    await bid(f, 1n, bob, parseUnits('20', 18));
+    assert.equal(await auction.read.deposits([1n, bob.account.address]), repay);
+    // bob revokes the approval and sends every mUSD away
+    await debt.write.approve([auction.address, 0n], { account: bob.account });
+    await debt.write.transfer([carol.account.address, await debt.read.balanceOf([bob.account.address])], { account: bob.account });
+    const before = await collateral.read.balanceOf([alice.account.address]);
+    await settleAll(f, 1n);
+    assert.equal((await auction.read.getAuction([1n]))[5], true);
+    assert.ok((await collateral.read.balanceOf([alice.account.address])) > before); // alice got her rebate
+    assert.equal(await pool.read.activeAuction([alice.account.address]), 0n);
+  });
+
+  void it('losing bidders take their deposit back after settlement, once', async function () {
+    const f = await liquidatableFixture();
+    const { alice, bob, carol, dave, debt, pool, auction } = f;
+    await pool.write.openAuction([alice.account.address]);
+    await bid(f, 1n, bob, parseUnits('10', 18));
+    await bid(f, 1n, carol, parseUnits('18', 18));
+    await bid(f, 1n, dave, parseUnits('5', 18));
+    await assert.rejects(auction.write.withdrawDeposit([1n], { account: bob.account }), /not settled/);
+    const bobBefore = await debt.read.balanceOf([bob.account.address]);
+    const daveBefore = await debt.read.balanceOf([dave.account.address]);
+    await settleAll(f, 1n);
+    const repay = (await auction.read.getAuction([1n]))[1];
+    await auction.write.withdrawDeposit([1n], { account: bob.account });
+    await auction.write.withdrawDeposit([1n], { account: dave.account });
+    assert.equal(await debt.read.balanceOf([bob.account.address]), bobBefore + repay);
+    assert.equal(await debt.read.balanceOf([dave.account.address]), daveBefore + repay);
+    await assert.rejects(auction.write.withdrawDeposit([1n], { account: bob.account }), /no deposit/);
+    // the winner's deposit paid the debt: nothing left to withdraw
+    await assert.rejects(auction.write.withdrawDeposit([1n], { account: carol.account }), /no deposit/);
+    // the auction holds no leftover tokens
+    assert.equal(await debt.read.balanceOf([auction.address]), 0n);
+  });
+
+  void it('bidding twice locks the deposit only once', async function () {
+    const f = await liquidatableFixture();
+    await f.pool.write.openAuction([f.alice.account.address]);
+    const repay = (await f.auction.read.getAuction([1n]))[1];
+    const before = await f.debt.read.balanceOf([f.bob.account.address]);
+    await bid(f, 1n, f.bob, parseUnits('5', 18));
+    await bid(f, 1n, f.bob, parseUnits('15', 18));
+    assert.equal(await f.debt.read.balanceOf([f.bob.account.address]), before - repay);
+    const { bidProof } = await revealAndSettle(f, 1n);
+    assert.equal(bidProof.clearValue, parseUnits('15', 18)); // the higher of its two bids counts
+  });
+
+  void it('the price keeps falling during the auction: settlement still finishes and the winner takes what exists', async function () {
+    const f = await liquidatableFixture();
+    const { alice, bob, collateral, pool, oracle } = f;
+    await pool.write.openAuction([alice.account.address]);
+    await bid(f, 1n, bob, parseUnits('20', 18));
+    // 50 -> 20 mUSD per mBNB: 10 mBNB (200 mUSD) no longer covers ~250 repaid + 25 bonus
+    await oracle.write.setPrice([20n * WAD]);
+    const aliceBefore = await collateral.read.balanceOf([alice.account.address]);
+    const bobBefore = await collateral.read.balanceOf([bob.account.address]);
+    await settleAll(f, 1n);
+    assert.equal(await pool.read.collateralOf([alice.account.address]), 0n);
+    assert.equal(await collateral.read.balanceOf([bob.account.address]), bobBefore + 10n * WAD);
+    assert.equal(await collateral.read.balanceOf([alice.account.address]), aliceBefore); // no surplus existed
+    assert.equal(await pool.read.activeAuction([alice.account.address]), 0n);
+  });
+
+  void it('a borrower who tops up during the auction is not liquidated and every deposit comes back', async function () {
+    const f = await liquidatableFixture();
+    const { alice, bob, carol, debt, collateral, pool, auction } = f;
+    await pool.write.openAuction([alice.account.address]);
+    await bid(f, 1n, bob, parseUnits('10', 18));
+    await bid(f, 1n, carol, parseUnits('18', 18));
+    // alice adds 20 mBNB: back to health before the auction settles
+    await collateral.write.mint([alice.account.address, 20n * WAD]);
+    await collateral.write.approve([pool.address, 20n * WAD], { account: alice.account });
+    await pool.write.depositCollateral([20n * WAD], { account: alice.account });
+    assert.ok((await pool.read.healthFactor([alice.account.address])) >= WAD);
+    const debtBefore = await pool.read.debtOf([alice.account.address]);
+    const carolBefore = await debt.read.balanceOf([carol.account.address]);
+    const repay = (await auction.read.getAuction([1n]))[1];
+    await settleAll(f, 1n);
+    assert.equal(await pool.read.collateralOf([alice.account.address]), 30n * WAD); // nothing seized
+    assert.ok((await pool.read.debtOf([alice.account.address])) >= debtBefore); // nothing repaid
+    assert.equal(await debt.read.balanceOf([carol.account.address]), carolBefore + repay); // winner refunded in full
+    assert.equal((await auction.read.getAuction([1n]))[10], 0n); // no winning give-back recorded
+    await auction.write.withdrawDeposit([1n], { account: bob.account });
+    assert.equal(await debt.read.balanceOf([auction.address]), 0n);
+    assert.equal(await pool.read.activeAuction([alice.account.address]), 0n);
+  });
+
+  void it('nobody bids: anyone can liquidate at the full bonus after the window, like a market without auctions', async function () {
+    const f = await liquidatableFixture();
+    const { alice, bob, collateral, debt, pool, auction } = f;
+    await pool.write.openAuction([alice.account.address]);
+    const repay = (await auction.read.getAuction([1n]))[1];
+    await assert.rejects(auction.write.fallbackLiquidate([1n], { account: bob.account }), /bidding open/);
+    await networkHelpers.time.increase(601);
+    const aliceBefore = await collateral.read.balanceOf([alice.account.address]);
+    const bobDebtBefore = await debt.read.balanceOf([bob.account.address]);
+    await auction.write.fallbackLiquidate([1n], { account: bob.account });
+    const bonus = (repay * 1000n) / 10000n;
+    near(await collateral.read.balanceOf([bob.account.address]), ((repay + bonus) * WAD) / (50n * WAD)); // repay + full bonus
+    assert.equal(await collateral.read.balanceOf([alice.account.address]), aliceBefore); // no give-back
+    near(await debt.read.balanceOf([bob.account.address]), bobDebtBefore - repay, 10n ** 14n);
+    assert.equal(await pool.read.activeAuction([alice.account.address]), 0n);
+    assert.equal(await debt.read.balanceOf([auction.address]), 0n);
+    await assert.rejects(auction.write.fallbackLiquidate([1n], { account: bob.account }), /closed/);
+  });
+
+  void it('the fallback is closed once anyone has bid', async function () {
+    const f = await liquidatableFixture();
+    await f.pool.write.openAuction([f.alice.account.address]);
+    await bid(f, 1n, f.bob, parseUnits('1', 18));
+    await networkHelpers.time.increase(601);
+    await assert.rejects(f.auction.write.fallbackLiquidate([1n], { account: f.carol.account }), /has bids/);
   });
 });

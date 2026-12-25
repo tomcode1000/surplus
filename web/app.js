@@ -110,6 +110,38 @@ function paintAuction(a) {
   $('cancel-btn').disabled = !(!anyBid && !closed && !settled && Math.floor(Date.now() / 1000) >= Number(deadline));
   $('close-btn').onclick = () => doTx('close', [auctionId], 'close');
   $('cancel-btn').onclick = () => doTx('cancelExpired', [auctionId], 'cancelExpired');
+  if ($('bid-lock')) $('bid-lock').textContent = fmt(repay, 18, 2) + ' mUSD';
+  const expiredNoBids = !anyBid && !closed && !settled && Math.floor(Date.now() / 1000) >= Number(deadline);
+  if ($('fallback-btn')) {
+    $('fallback-btn').disabled = !expiredNoBids;
+    $('fallback-btn').onclick = () => approveThen(repay, 'fallbackLiquidate', 'liquidation at the full bonus');
+  }
+  paintDeposit(settled);
+}
+async function paintDeposit(settled) {
+  if (!$('a-deposit')) return;
+  if (!account) { $('a-deposit').textContent = 'connect a wallet'; $('withdraw-btn').disabled = true; return; }
+  try {
+    const d = await publicClient.readContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'deposits', args: [auctionId, account] });
+    $('a-deposit').textContent = fmt(d, 18, 2) + ' mUSD';
+    $('withdraw-btn').disabled = !(settled && d > 0n);
+    $('withdraw-btn').onclick = () => doTx('withdrawDeposit', [auctionId], 'withdrawDeposit');
+  } catch { $('a-deposit').textContent = '·'; $('withdraw-btn').disabled = true; }
+}
+// Approve the auction for the repay amount if needed, then call fn.
+async function ensureAuctionAllowance(amount, msgId) {
+  const bal = await publicClient.readContract({ address: CONFIG.musd, abi: ABIS.erc20, functionName: 'balanceOf', args: [account] });
+  if (bal < amount) throw new Error('You need ' + fmt(amount, 18, 2) + ' mUSD to lock. Use "Mint 1,000 mUSD" first.');
+  const allowance = await publicClient.readContract({ address: CONFIG.musd, abi: ABIS.erc20, functionName: 'allowance', args: [account, CONFIG.auction] });
+  if (allowance >= amount) return;
+  msg(msgId, 'Approving the auction to lock ' + fmt(amount, 18, 2) + ' mUSD…');
+  const h = await walletFor(account).writeContract({ address: CONFIG.musd, abi: ABIS.erc20, functionName: 'approve', args: [CONFIG.auction, amount] });
+  await publicClient.waitForTransactionReceipt({ hash: h });
+}
+async function approveThen(amount, fn, label) {
+  if (needWallet()) return;
+  try { await ensureAuctionAllowance(amount, 'a-msg'); } catch (e) { msg('a-msg', (e.shortMessage || e.message || String(e)).slice(0, 200), 'err'); return; }
+  await doTx(fn, [auctionId], label);
 }
 function updateBidUI(a) {
   const [, , maxGiveBack, deadline, closed, settled] = a;
@@ -203,6 +235,7 @@ $('bid-btn').addEventListener('click', async () => {
   if (!val || Number(val) <= 0) { msg('bid-msg', 'Enter a give-back amount.', 'err'); return; }
   const giveBack = parseUnits(val, 18);
   try {
+    if (lastAuction) await ensureAuctionAllowance(lastAuction[1], 'bid-msg');
     msg('bid-msg', 'Loading Zama FHEVM SDK in your browser (first time can take a minute)…');
     const { createFhevmClient, setFhevmRuntimeConfig, hasFhevmRuntimeConfig } = await import('https://esm.sh/@fhevm/sdk@0.14.9/viem');
     const { bscTestnet: fhevmBscTestnet, sepolia: fhevmSepolia } = await import('https://esm.sh/@fhevm/sdk@0.14.9/chains');

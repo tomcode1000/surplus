@@ -151,7 +151,7 @@ for (const [name, acct] of [['bob', bob], ['carol', carol]]) {
     await send(acct, ADDR.mUSD, ABIS.erc20, 'mint', [acct.address, parseUnits('1000', 18)], `${name} mints 1,000 mUSD`);
   }
   if ((await read(ADDR.mUSD, ABIS.erc20, 'allowance', [acct.address, ADDR.pool])) < parseUnits('1000', 18)) {
-    await send(acct, ADDR.mUSD, ABIS.erc20, 'approve', [ADDR.pool, parseUnits('1000', 18)], `${name} approves pool`);
+    await send(acct, ADDR.mUSD, ABIS.erc20, 'approve', [ADDR.auction, parseUnits('1000', 18)], `${name} approves the auction (each bid locks the repay amount)`);
   }
 }
 async function bid(account, giveBack, label) {

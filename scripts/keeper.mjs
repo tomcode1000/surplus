@@ -128,7 +128,8 @@ async function runDemo() {
     }
     for (const [bot, giveBack] of [[bob, 40n], [carol, 70n]]) {
       if ((await read(C.musd, A.erc20, 'balanceOf', [bot.address])) < parseUnits('1000', 18)) await send(bot, C.musd, A.erc20, 'mint', [bot.address, parseUnits('1000', 18)]);
-      if ((await read(C.musd, A.erc20, 'allowance', [bot.address, C.pool])) < parseUnits('1000', 18)) await send(bot, C.musd, A.erc20, 'approve', [C.pool, parseUnits('1000', 18)]);
+      // each bid locks the repay amount in the auction; the winner's deposit pays the debt
+      if ((await read(C.musd, A.erc20, 'allowance', [bot.address, C.auction])) < parseUnits('1000', 18)) await send(bot, C.musd, A.erc20, 'approve', [C.auction, parseUnits('1000', 18)]);
       if (!fhevmReady) { last = { ...last, msg: 'waiting for the FHEVM client (first run downloads the key)…' }; await fhevm.ready; fhevmReady = true; }
       let bh = null, lastErr = null;
       for (let attempt = 1; attempt <= 3 && !bh; attempt++) {
@@ -164,6 +165,12 @@ async function runDemo() {
             { handles: bp.checkSignaturesArgs.handlesList, cleartext: bp.checkSignaturesArgs.abiEncodedCleartexts, proof: bp.checkSignaturesArgs.decryptionProof },
             { handles: wp.checkSignaturesArgs.handlesList, cleartext: wp.checkSignaturesArgs.abiEncodedCleartexts, proof: wp.checkSignaturesArgs.decryptionProof }]);
           last = { ...last, state: 'settled', msg: `auction #${id} settled — the borrower kept ${Number(bp.clearValues[0]) / 1e18} mUSD`, txs };
+          // the losing bot takes its locked deposit back
+          for (const bot of [bob, carol]) {
+            try {
+              if ((await read(C.auction, A.auction, 'deposits', [id, bot.address])) > 0n) txs[`withdraw_${bot.address.slice(2, 8)}`] = await send(bot, C.auction, A.auction, 'withdrawDeposit', [id]);
+            } catch (e) { console.log('withdrawDeposit', String(e.shortMessage || e.message).slice(0, 100)); }
+          }
           break;
         } catch (e) { await new Promise((r) => setTimeout(r, 20_000)); }
       }

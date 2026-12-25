@@ -20,7 +20,8 @@ The live run is on **BNB Smart Chain testnet** against Venus's testnet TSLAB and
 | Only the winner is revealed | [close](https://testnet.bscscan.com/tx/0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189) | `close` makes exactly two handles publicly decryptable (best bid and winner); ACL `isAllowedForDecryption` = true for those two only |
 | The losing bid stays secret | `getAuction(1)` on the [auction contract](https://testnet.bscscan.com/address/0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647) | the contract stores only the best bid and winner handles. The losing bid is not stored anywhere |
 | The borrower gets the surplus | _settle tx: pending_ | the winner repays the debt, Alice receives the give-back in TSLAB |
-| Tests | `npm test` | 25 passing, including [100 liquidators bidding on one auction](test/Surplus.ts) |
+| Tests | `npm test` | 33 passing, including [100 liquidators bidding on one auction](test/Surplus.ts) |
+| An auction always finishes | [8 tests](test/Surplus.ts) | an empty wallet cannot bid; a winner cannot refuse to pay; a price crash, a borrower who tops up, or no bids at all never leave a loan or a deposit stuck |
 | The auction rule over 300 simulated auctions | [docs/eval-auction.md](docs/eval-auction.md) | 767 losing bids, **0 revealed**; the borrower kept on average **76.42%** of the bonus |
 | The same rule with 10, 100 and 254 liquidators | [docs/eval-auction.md](docs/eval-auction.md#any-number-of-liquidators) | 6,000 auctions, 0 losing bids revealed; with 254 bidders the borrower kept on average **99.62%** of the bonus |
 
@@ -63,6 +64,20 @@ The auction takes any number of bidders, from 2 to the 254 bots of the Venus THE
 | A bot bids twice | Allowed. Its second bid can only raise the best. |
 | More bots join | The best give-back can only go up. Bots cannot see each other's bids, so the only way to win is to give back more. |
 
+### An auction always finishes
+
+A sealed-bid auction only works if the winner really pays and a loan never gets stuck in it.
+
+| What could go wrong | What Surplus does |
+|---|---|
+| A bot bids the whole bonus from an empty wallet, wins, and never pays | Every bidder **locks the repay amount** with its first bid. It is the same public amount for everyone, so it reveals nothing about the bid. A wallet that cannot pay cannot bid, and the winner's deposit pays the debt at settlement. |
+| Losing bidders' money | Each loser takes its deposit back with `withdrawDeposit` once the auction is settled. |
+| The price keeps falling during the 10 minutes | Settlement still goes through: the winner is paid first from the collateral that exists, and the borrower gets whatever is left. |
+| The borrower tops up or repays during the auction | The borrower can add collateral while the auction runs. If the loan is healthy again at settlement, nothing is liquidated and every deposit comes back. |
+| Nobody bids | After the window, anyone can call `fallbackLiquidate` and liquidate at the full bonus, first come first served, exactly as on Venus today. |
+
+Each row has a test in [test/Surplus.ts](test/Surplus.ts).
+
 Proof: the [100-bidder test](test/Surplus.ts) (the best of 100 sealed bids wins, bid #100 uses no more gas than bid #2) and the [scale eval](docs/eval-auction.md#any-number-of-liquidators) (99.62% of the bonus back to the borrower on average with 254 bidders).
 
 ### Why a borrower would use it
@@ -78,6 +93,10 @@ You get the same collateral asset (Venus's TSLAB), the same oracle price and the
 Today a liquidator wins by being the fastest: the bots watch the mempool for the oracle update and back-run it, pay priority fees and use private bundles. In the Venus THE incident, **254 liquidation bots competed across 8,048 transactions**.
 
 In Surplus a liquidator wins by **offering the best give-back**, and only as long as it still profits. If the bonus is $100 and a bot gives back $70, it keeps $30 it would have earned by winning a gas race for the full $100. Bids are sealed, so no bot can copy your bid and outbid it by a cent, and there is no gas war to lose. Fast incumbents may prefer today's race; every other liquidator, and every borrower, is better off in the auction.
+
+**Why liquidators keep coming when competition shrinks the margin.** Each bot picks its own bid, so it never gives back more than leaves it a profit after gas and price risk. If margins get thin and bots leave, fewer bids come in, the winning give-back drops and the winner keeps more, which brings bots back. Profit settles at about the cost of doing the job, as in any competitive market. A lone bidder can bid 0 and keep the whole bonus, which is exactly what it earns on Venus today, and if nobody bids at all, the no-bid fallback pays the full bonus. Today 254 bots race and all but one earn nothing on each liquidation; the competition already exists, and Surplus sends it to the borrower instead of to gas fees.
+
+In short: liquidators earn a fair margin instead of all or nothing in a gas race, borrowers get the rest, and if nobody bids it works exactly like Venus.
 
 ### What stays private
 
@@ -103,7 +122,7 @@ See [`PLAN.md`](PLAN.md) for the plan and threat model and [`RESEARCH.md`](RESEA
 | Contract | What it does |
 |---|---|
 | `contracts/LendingPool.sol` | supply, borrow, repay, simple interest, health factor, `openAuction` |
-| `contracts/LiquidationAuction.sol` | sealed bids, best bid + winner on ciphertext, reveal, settle, borrower surplus |
+| `contracts/LiquidationAuction.sol` | sealed bids, best bid + winner on ciphertext, bidder deposits, reveal, settle, borrower surplus, no-bid fallback |
 | `contracts/VenusPriceSource.sol` | reads Venus's oracle `getPrice(TSLAB)`, owner-only demo drill |
 | `contracts/IPriceSource.sol` | the price-source interface |
 | `contracts/mocks/MockToken.sol` | mock ERC-20 with a faucet. The debt token mUSD is a **testnet mock** |
@@ -136,7 +155,8 @@ node scripts/run-venus.mjs    # the full live run: faucet, borrow, drill, auctio
 - Health factors are public by design. Surplus does not hide who is liquidatable. It changes who gets the bonus.
 - The drill multiplier is a demo aid: Venus's testnet price does not move on its own.
 - The auction is a single sealed-bid round per liquidation, not a full order book.
-- A borrower cannot withdraw collateral while their auction is active.
+- A borrower can add collateral during their auction but cannot withdraw any.
+- Bidders lock the repay amount for the length of the auction; losers take it back after settlement.
 
 ## License
 

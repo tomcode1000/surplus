@@ -67,7 +67,7 @@ contract LendingPool {
         debtToken = debtToken_;
         oracle = oracle_;
         owner = msg.sender;
-        auction = new LiquidationAuction(address(this));
+        auction = new LiquidationAuction(address(this), debtToken_);
         lastAccrual = block.timestamp;
     }
 
@@ -121,7 +121,7 @@ contract LendingPool {
 
     function depositCollateral(uint256 amount) external {
         require(amount > 0, "Pool: zero amount");
-        require(activeAuction[msg.sender] == 0, "Pool: auction active");
+        // Allowed during an auction: a borrower who tops up (or repays) back to health is not liquidated.
         collateralOf[msg.sender] += amount;
         collateralToken.safeTransferFrom(msg.sender, address(this), amount);
         emit CollateralDeposited(msg.sender, amount);
@@ -191,9 +191,6 @@ contract LendingPool {
 
     /// @notice Settle a liquidation. Called by the auction after the winner is revealed.
     /// @param borrower The borrower being liquidated.
-    /// @param winner The winning liquidator (must have approved the pool for `repaid` debt tokens).
-    /// @param repayAmount The debt the winner repays.
-    /// @param giveBack The part of the bonus the winner returns to the borrower.
     struct Settlement {
         uint256 shares; // borrower debt shares burned
         uint256 repaid; // debt actually repaid (debt-token units)
@@ -220,24 +217,54 @@ contract LendingPool {
         uint256 price = oracle.price();
         s.collateralTotal = ((s.repaid + bonus) * WAD) / price;
         s.collateralToBorrower = (s.giveBackActual * WAD) / price;
-        s.collateralToWinner = s.collateralTotal - s.collateralToBorrower;
         s.protocolCut = (protocolCutValue * WAD) / price;
+        s.collateralToWinner = s.collateralTotal - s.collateralToBorrower - s.protocolCut;
+
+        // The price fell further during the auction and the collateral no longer covers repay + bonus:
+        // the liquidator is paid first (repay + the bonus it kept), the borrower gets what is left.
+        uint256 available = collateralOf[borrower];
+        if (s.collateralTotal > available) {
+            s.collateralTotal = available;
+            s.protocolCut = 0;
+            if (s.collateralToWinner > available) s.collateralToWinner = available;
+            s.collateralToBorrower = available - s.collateralToWinner;
+            s.giveBackActual = (s.collateralToBorrower * price) / WAD;
+        }
     }
 
-    function settleAuction(address borrower, address winner, uint256 repayAmount, uint256 giveBack) external {
+    /// @notice Settle a liquidation. Called by the auction after the winner is revealed.
+    /// @dev Never reverts on market state, so an auction can always finish:
+    ///      - the loan is healthy again (repaid or topped up during the auction) -> nothing is
+    ///        liquidated and 0 is returned;
+    ///      - the price fell so far that the collateral no longer covers repay + bonus -> the
+    ///        liquidator takes what exists and the borrower's rebate shrinks to what is left.
+    ///      The debt is paid by the auction (`msg.sender`) from the winner's locked deposit.
+    /// @param borrower The borrower being liquidated.
+    /// @param winner The winning liquidator, who receives the collateral.
+    /// @param repayAmount The debt the winner repays (at most).
+    /// @param giveBack The part of the bonus the winner returns to the borrower.
+    /// @return repaid The debt actually repaid (0 if the liquidation was called off).
+    function settleAuction(
+        address borrower,
+        address winner,
+        uint256 repayAmount,
+        uint256 giveBack
+    ) external returns (uint256 repaid) {
         require(msg.sender == address(auction), "Pool: only auction");
         require(activeAuction[borrower] != 0, "Pool: no auction");
+        activeAuction[borrower] = 0;
+        accrue();
+        if (borrowShares[borrower] == 0 || healthFactor(borrower) >= WAD) return 0;
 
         Settlement memory s = _computeSettlement(borrower, repayAmount, giveBack);
-        require(s.repaid > 0, "Pool: nothing repaid");
-        require(collateralOf[borrower] >= s.collateralTotal, "Pool: collateral");
+        if (s.repaid == 0) return 0;
 
         borrowShares[borrower] -= s.shares;
         totalBorrowShares -= s.shares;
         collateralOf[borrower] -= s.collateralTotal;
-        activeAuction[borrower] = 0;
+        repaid = s.repaid;
 
-        debtToken.safeTransferFrom(winner, address(this), s.repaid);
+        debtToken.safeTransferFrom(msg.sender, address(this), s.repaid);
         collateralToken.safeTransfer(winner, s.collateralToWinner);
         if (s.collateralToBorrower > 0) collateralToken.safeTransfer(borrower, s.collateralToBorrower);
         if (s.protocolCut > 0) collateralToken.safeTransfer(owner, s.protocolCut);
