@@ -1,4 +1,4 @@
-import { countBids, CONFIG, ABIS, publicClient, fmt, fmtUsd, short, initTheme, paintIcons, ICONS } from './shared.js?v=20261226e';
+import { countBids, CONFIG, ABIS, publicClient, fmt, fmtUsd, short, initTheme, paintIcons, ICONS } from './shared.js?v=20261226f';
 
 initTheme();
 paintIcons();
@@ -34,7 +34,7 @@ function paint(d) {
   if ($('hero-keep-2')) $('hero-keep-2').textContent = keepText;
   $('s-supplied').textContent = fmtUsd(d.supplied);
   $('s-borrowed').textContent = fmtUsd(d.borrowed);
-  $('s-price').textContent = '$' + fmt(d.price, 18, 0) + (Number(d.drill) < 10000 ? ` (${Number(d.drill) / 100}%)` : '');
+  $('s-price').textContent = '$' + fmt(d.price, 18, 0) + (Number(d.drill) < 10000 ? ` (−${100 - Number(d.drill) / 100}%)` : '');
   const h = Number(d.health) / 1e18;
   $('s-health').textContent = h > 1e6 ? '∞' : h.toFixed(2);
   $('s-health').style.color = h < 1 ? 'var(--bad)' : '';
