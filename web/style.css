@@ -198,6 +198,8 @@ button { font-family: inherit; cursor: pointer; }
 .hide { display: none !important; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 4px; padding: 4px; border-radius: 14px; background: var(--pill); border: 1px solid var(--line); margin-bottom: 12px; }
 .seg button { border: 0; background: transparent; color: var(--dim); font-weight: 650; font-size: 13px; padding: 8px 6px; border-radius: 10px; }
+.seg-sub { margin-top: -6px; }
+.seg-sub button { font-size: 12px; padding: 6px; }
 .seg button.on { background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
 [data-theme="light"] .seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(16,16,24,.10); }
 .v-sec { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--line); }

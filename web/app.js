@@ -1,4 +1,4 @@
-import { countBids, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261226g';
+import { countBids, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261226h';
 
 initTheme();
 paintIcons();
@@ -169,11 +169,16 @@ const ACTS = {
   borrow: { label: 'Borrow mUSD', unit: 'mUSD', token: 'musd' },
   repay: { label: 'Repay mUSD', unit: 'mUSD', token: 'musd' },
   depositSupply: { label: 'Supply mUSD', unit: 'mUSD', token: 'musd' },
+  withdrawCollateral: { label: 'Withdraw TSLAB', unit: 'TSLAB', token: 'tslab' },
+  withdrawSupply: { label: 'Withdraw supplied mUSD', unit: 'mUSD', token: 'musd' },
 };
+// Actions that send tokens to you: no approval needed.
+const NO_APPROVAL = new Set(['borrow', 'withdrawCollateral', 'withdrawSupply']);
+const readPool = (functionName) => publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName, args: [account] });
 let currentAct = 'depositCollateral';
-document.querySelectorAll('#seg-action [data-act]').forEach((b) => b.addEventListener('click', () => {
+document.querySelectorAll('#seg-action [data-act], #seg-action-2 [data-act]').forEach((b) => b.addEventListener('click', () => {
   currentAct = b.dataset.act;
-  document.querySelectorAll('#seg-action [data-act]').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('#seg-action [data-act], #seg-action-2 [data-act]').forEach((x) => x.classList.toggle('on', x === b));
   updateActionUI();
 }));
 function updateActionUI() {
@@ -185,6 +190,11 @@ function updateActionUI() {
   if (account) {
     const src = a.token === 'tslab' ? $('p-wallet-tslab') : $('p-wallet-musd');
     $('amt-bal').textContent = 'Wallet: ' + (src ? src.textContent : '·');
+    const showing = { withdrawCollateral: ['collateralOf', 'Deposited: ', ' TSLAB'], withdrawSupply: ['suppliedOf', 'Supplied: ', ' mUSD'] }[currentAct];
+    if (showing) {
+      $('amt-bal').textContent = showing[1] + '…';
+      readPool(showing[0]).then((v) => { if ({ collateralOf: 'withdrawCollateral', suppliedOf: 'withdrawSupply' }[showing[0]] === currentAct) $('amt-bal').textContent = showing[1] + fmt(v, 18, 4) + showing[2]; }).catch(() => {});
+    }
     if (currentAct === 'borrow') {
       $('amt-bal').textContent = 'You can borrow: …';
       publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'maxBorrow', args: [account] })
@@ -202,6 +212,15 @@ async function maxAmount(act) {
     const m = await publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'maxBorrow', args: [account] });
     return (m * 999n) / 1000n; // a hair under the limit: interest accrues between reading and sending
   }
+  if (act === 'withdrawSupply') return readPool('suppliedOf');
+  if (act === 'withdrawCollateral') {
+    // Keep the loan healthy: collateral value x 70% must still cover the debt.
+    const [coll, value, debt] = await Promise.all([readPool('collateralOf'), readPool('collateralValueOf'), readPool('debtOf')]);
+    if (debt === 0n) return coll;
+    if (value === 0n) return 0n;
+    const keep = (coll * debt * 10000n) / (value * 7000n);
+    return keep >= coll ? 0n : ((coll - keep) * 995n) / 1000n;
+  }
   if (act === 'repay') {
     const [d, b] = await Promise.all([
       publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'debtOf', args: [account] }),
@@ -210,6 +229,12 @@ async function maxAmount(act) {
     return d < b ? d : b;
   }
   return bal();
+}
+// withdrawSupply takes pool shares; turn the mUSD amount into shares (all of them if it covers the whole balance).
+async function sharesFor(amount) {
+  const [shares, supplied] = await Promise.all([readPool('supplyShares'), readPool('suppliedOf')]);
+  if (supplied === 0n) throw new Error('You have no mUSD supplied.');
+  return amount >= supplied ? shares : (amount * shares) / supplied;
 }
 $('max-btn').addEventListener('click', async () => {
   if (!account) { const a = ACTS[currentAct]; const src = a.token === 'tslab' ? $('p-wallet-tslab') : $('p-wallet-musd'); $('amt').value = (src?.textContent || '').replace(/[^0-9.]/g, ''); return; }
@@ -231,14 +256,14 @@ $('act-btn').addEventListener('click', async () => {
     const token = a.token === 'tslab' ? CONFIG.tslab : CONFIG.musd;
     const tAbi = a.token === 'tslab' ? ABIS.tslab : ABIS.erc20;
     // Borrowing sends tokens to you, so it needs no approval.
-    const allow = currentAct === 'borrow' ? amount : await publicClient.readContract({ address: token, abi: tAbi, functionName: 'allowance', args: [account, CONFIG.pool] });
+    const allow = NO_APPROVAL.has(currentAct) ? amount : await publicClient.readContract({ address: token, abi: tAbi, functionName: 'allowance', args: [account, CONFIG.pool] });
     if (allow < amount) {
       msg('act-msg', 'Approving ' + a.unit + '…');
       const h1 = await wallet.writeContract({ address: token, abi: tAbi, functionName: 'approve', args: [CONFIG.pool, amount] });
       await publicClient.waitForTransactionReceipt({ hash: h1 });
     }
     msg('act-msg', 'Sending ' + a.label + '…');
-    const h = await wallet.writeContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: currentAct, args: [amount] });
+    const h = await wallet.writeContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: currentAct, args: [currentAct === 'withdrawSupply' ? await sharesFor(amount) : amount] });
     const r = await publicClient.waitForTransactionReceipt({ hash: h });
     msg('act-msg', (r.status === 'success' ? 'Done: ' : 'Failed: ') + a.label + ' tx ' + h.slice(0, 12) + '…', r.status === 'success' ? 'ok' : 'err');
     $('amt').value = '';

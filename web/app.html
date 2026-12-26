@@ -7,7 +7,7 @@
   <meta name="description" content="Surplus app: borrow against Venus TSLAB, watch the sealed-bid liquidation auction, submit an encrypted bid." />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="design/logo/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css?v=20261226g" />
+  <link rel="stylesheet" href="style.css?v=20261226h" />
 </head>
 <body>
   <header class="nav">
@@ -58,7 +58,11 @@
             <button data-act="depositCollateral" class="on">Deposit</button>
             <button data-act="borrow">Borrow</button>
             <button data-act="repay">Repay</button>
-            <button data-act="depositSupply">Supply</button>
+            <button data-act="withdrawCollateral">Withdraw</button>
+          </div>
+          <div class="seg seg-sub" id="seg-action-2">
+            <button data-act="depositSupply">Supply mUSD</button>
+            <button data-act="withdrawSupply">Withdraw supply</button>
           </div>
           <div class="amt-card">
             <div class="top"><label id="amt-label">Deposit TSLAB</label><span class="chip" id="amt-unit"><span class="tok" data-icon="tslab" style="width:14px;height:14px"></span>TSLAB</span></div>
@@ -167,6 +171,6 @@
       <div><a href="index.html">Home</a></div>
     </div>
   </footer>
-  <script type="module" src="app.js?v=20261226g"></script>
+  <script type="module" src="app.js?v=20261226h"></script>
 </body>
 </html>
