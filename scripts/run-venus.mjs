@@ -1,5 +1,5 @@
 // The live Surplus run on BNB Smart Chain testnet, against Venus's testnet TSLAB token and Venus's oracle.
-// dave supplies mUSD -> alice deposits TSLAB, borrows -> Venus price is drilled 60% ($400 -> $240) ->
+// dave supplies mUSD -> alice deposits TSLAB, borrows -> Venus price is drilled to 60% ($400 -> $240, a 40% fall) ->
 // auction opens -> two encrypted bids -> close reveals only the winner -> settle -> alice keeps the surplus.
 // Usage: node scripts/run-venus.mjs   (reads the latest docs/runs/*-deploy-venus.json for addresses)
 import fs from 'node:fs';
@@ -122,7 +122,7 @@ log(`price ${Number(priceBefore) / 1e18} mUSD per TSLAB, health factor ${healthB
 
 // 3. Demo drill: the Venus price is scaled to 60% ($400 -> $240). Alice's loan is now liquidatable.
 if ((await read(ADDR.priceSource, ABIS.priceSource, 'drillBps')) !== 6000n) {
-  await send(dave, ADDR.priceSource, ABIS.priceSource, 'setDrillBps', [6000n], 'price drill 60% ($400 -> $240)');
+  await send(dave, ADDR.priceSource, ABIS.priceSource, 'setDrillBps', [6000n], 'price drill to 60% ($400 -> $240, a 40% fall)');
 }
 const priceAfter = await read(ADDR.priceSource, ABIS.priceSource, 'price');
 const healthAfter = await read(ADDR.pool, ABIS.pool, 'healthFactor', [alice.address]);

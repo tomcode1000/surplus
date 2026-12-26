@@ -110,7 +110,7 @@ async function runDemo() {
     txs.approveTslab = await send(borrower, C.tslab, A.tslab, 'approve', [C.pool, 10n * WAD]);
     txs.deposit = await send(borrower, C.pool, A.pool, 'depositCollateral', [10n * WAD]);
     txs.borrow = await send(borrower, C.pool, A.pool, 'borrow', [parseUnits('2000', 18)]);
-    // drill the price 60% ($400 -> $240) -> health 0.84 -> liquidatable
+    // drill the price to 60% of Venus's ($400 -> $240, a 40% fall) -> health 0.84 -> liquidatable
     txs.drill = await send(dave, C.price, A.price, 'setDrillBps', [6000n]);
     const health = await read(C.pool, A.pool, 'healthFactor', [borrower.address]);
     txs.open = await send(dave, C.pool, A.pool, 'openAuction', [borrower.address]);

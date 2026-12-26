@@ -7,7 +7,7 @@
   <meta name="description" content="Surplus app: borrow against Venus TSLAB, watch the sealed-bid liquidation auction, submit an encrypted bid." />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="design/logo/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css?v=20261226d" />
+  <link rel="stylesheet" href="style.css?v=20261226e" />
 </head>
 <body>
   <header class="nav">
@@ -105,7 +105,7 @@
             <div class="quote"><span data-icon="gavel"></span> Try the auction yourself</div>
             <p style="margin-bottom:12px">The demo runs the whole liquidation on BNB Chain testnet: the price drops, the auction opens, and two liquidator bots (Bob and Carol) submit encrypted bids on their own. The demo uses two bots; the auction takes any number, and anyone can join with their own sealed bid.</p>
             <div class="eg" style="border-top:0;padding-top:0;margin-top:0">
-              <span class="m">1 · Price drops 60% ($400 → $240), health factor 1.4 → 0.84</span><span>drill</span>
+              <span class="m">1 · Price falls 40% ($400 → $240), health factor 1.4 → 0.84</span><span>drill</span>
               <span class="m">2 · Auction opens: repay 1,000 mUSD, max give-back 100 mUSD</span><span>openAuction</span>
               <span class="m">3 · Bob and Carol each send a sealed bid</span><span>encrypted</span>
               <span class="m">4 · After the 10-minute window: close, reveal the winner, settle</span><span>close → settle</span>
@@ -125,7 +125,7 @@
             <input id="bid-amt" inputmode="decimal" placeholder="0.00" />
             <div class="bot"><span>You keep <b id="bid-keep">·</b> of the bonus</span><span class="r"><button class="max" id="bid-max-btn">MAX</button></span></div>
           </div>
-          <p style="font-size:13px;color:var(--dim);margin:8px 0 0;line-height:1.5">Bidding locks <span id="bid-lock">the repay amount</span> (the same for every bidder, so it reveals nothing). The winner's pays the debt; everyone else takes theirs back after settlement.</p>
+          <p style="font-size:13px;color:var(--dim);margin:8px 0 0;line-height:1.5">Bidding locks <span id="bid-lock">the repay amount</span> (the same for every bidder, so it reveals nothing). The winner's deposit pays the debt; everyone else takes theirs back after settlement.</p>
           <button class="btn btn-primary act-btn" id="bid-btn" disabled>Connect a wallet to bid</button>
           <div class="msg hide" id="bid-msg"></div>
           </div>
@@ -167,6 +167,6 @@
       <div><a href="index.html">Home</a></div>
     </div>
   </footer>
-  <script type="module" src="app.js?v=20261226d"></script>
+  <script type="module" src="app.js?v=20261226e"></script>
 </body>
 </html>

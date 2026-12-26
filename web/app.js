@@ -1,4 +1,4 @@
-import { countBids, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261226d';
+import { countBids, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261226e';
 
 initTheme();
 paintIcons();
@@ -306,7 +306,7 @@ const TXS = [
   ['Alice takes 10 TSLAB from Venus faucet', '0x43be06e64787fef5e3c043a992404d322d7dac18c1df79426f4e0dac4bfb06f1'],
   ['Alice deposits 10 TSLAB collateral', '0xf86ac4366f94ceab0752e8e2a21a799b419f3e6369eeeff61f96ae7965235e3c'],
   ['Alice borrows 2,000 mUSD', '0x0035ee0cf7f8a6a14e8081bb1360baabd3c7f9cd5c28f4730b3f1c8710ea6615'],
-  ['Price drill 60% ($400 → $240)', '0xe8b65fad42c231c25b2d7ab9af4ef9e9b57c1d4c136456ee9eb86e341862afac'],
+  ['Price falls 40% ($400 → $240, demo drill)', '0xe8b65fad42c231c25b2d7ab9af4ef9e9b57c1d4c136456ee9eb86e341862afac'],
   ['openAuction(Alice)', '0x36ef6206a7bf86315029c7a67d3ac246142279c0c586f3fc1adce2cfc8f36566'],
   ["Bob's sealed bid (encrypted)", '0xca0db950fd681ae83e4278969cff3d83a69a26e52b3db762ce10272ede0026e2'],
   ["Carol's sealed bid (encrypted)", '0x1a1f9ce94a6b25e3c48147ab75d4a4278770f05719947bb92ef1b601c7e8d5d0'],
