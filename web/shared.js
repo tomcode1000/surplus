@@ -13,6 +13,7 @@ export const CONFIG = {
   chainId: 97,
   pool: '0xcfa5b1c196410f15f8482be2acf2a54ddc955565',
   auction: '0x787cdc2260F31F90Ed050ff158c117Ed78703393',
+  deployBlock: 150555352n, // block the pool (and its auction) was deployed in
   priceSource: '0x9745C991B6A09Bc625551350B0e082391d15d5F8',
   tslab: '0x10d63B1203E5A0719AbbE927C8BFc87135b2F129',
   venusOracle: '0x3cD69251D04A28d887Ac14cbe2E14c52F3D57823',
@@ -104,18 +105,32 @@ export const txLink = (h) => `https://testnet.bscscan.com/tx/${h}`;
 export const addrLink = (a) => `https://testnet.bscscan.com/address/${a}`;
 
 // Count the sealed bids on an auction from its BidSubmitted events (amounts stay encrypted; only the count is public).
-// Looks back over recent blocks; returns null if the RPC refuses the range.
-export async function countBids(id) {
+// Bids can only arrive in the bidding window (BID_WINDOW = 10 min before the deadline), so we find the
+// blocks for that window from the deadline timestamp and search only those, in chunks the public RPCs accept.
+const BID_EVENT = { type: 'event', name: 'BidSubmitted', inputs: [{ name: 'id', type: 'uint256', indexed: true }, { name: 'bidder', type: 'address', indexed: true }] };
+async function blockAt(ts, latest) {
+  let guess = latest.number - BigInt(Math.round((Number(latest.timestamp) - ts) / 0.45));
+  for (let i = 0; i < 4; i++) {
+    const b = await publicClient.getBlock({ blockNumber: guess < 1n ? 1n : guess > latest.number ? latest.number : guess });
+    const off = Math.round((ts - Number(b.timestamp)) / 0.45);
+    if (Math.abs(off) < 20) return b.number;
+    guess = b.number + BigInt(off);
+  }
+  return guess;
+}
+export async function countBids(id, deadline) {
   try {
-    const latest = await publicClient.getBlockNumber();
-    const logs = await publicClient.getLogs({
-      address: CONFIG.auction,
-      event: { type: 'event', name: 'BidSubmitted', inputs: [{ name: 'id', type: 'uint256', indexed: true }, { name: 'bidder', type: 'address', indexed: true }] },
-      args: { id: BigInt(id) },
-      fromBlock: latest > 45000n ? latest - 45000n : 0n,
-      toBlock: latest,
-    });
-    return logs.length;
+    const latest = await publicClient.getBlock();
+    const dl = Number(deadline);
+    let from = (await blockAt(dl - 600, latest)) - 300n;
+    let to = (await blockAt(dl, latest)) + 300n;
+    if (from < CONFIG.deployBlock) from = CONFIG.deployBlock;
+    if (to > latest.number) to = latest.number;
+    const ranges = [];
+    for (let f = from; f <= to; f += 1000n) ranges.push([f, f + 999n < to ? f + 999n : to]);
+    const parts = await Promise.all(ranges.map(([fromBlock, toBlock]) =>
+      publicClient.getLogs({ address: CONFIG.auction, event: BID_EVENT, args: { id: BigInt(id) }, fromBlock, toBlock })));
+    return parts.reduce((n, logs) => n + logs.length, 0);
   } catch { return null; }
 }
 

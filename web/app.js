@@ -1,4 +1,4 @@
-import { countBids, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261226a';
+import { countBids, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261226d';
 
 initTheme();
 paintIcons();
@@ -77,6 +77,8 @@ setInterval(refresh, 12000);
 
 // ── auction panel ────────────────────────────────────────
 let lastAuction = null;
+const bidCounts = new Map();
+let bidCountPending = false;
 function auctionState(a) {
   const [, , , deadline, closed, settled, anyBid] = a;
   const now = Math.floor(Date.now() / 1000);
@@ -96,14 +98,20 @@ function paintAuction(a) {
   $('a-repay').textContent = fmt(repay, 18, 2) + ' mUSD · 50% close factor';
   $('a-max-big').textContent = fmt(maxGiveBack, 18, 0) + ' mUSD';
   $('a-max').textContent = fmt(maxGiveBack, 18, 2) + ' mUSD · 10% bonus';
-  $('a-bids').textContent = anyBid ? 'sealed' : '0';
-  if (anyBid) countBids(auctionId).then((n) => { if (n) $('a-bids').textContent = n + ' sealed'; });
+  const cached = bidCounts.get(String(auctionId));
+  $('a-bids').textContent = !anyBid ? '0' : cached ? cached + ' sealed' : 'sealed';
+  // once bidding has ended the count cannot change, so count once and keep it
+  const ended = Math.floor(Date.now() / 1000) >= Number(deadline);
+  if (anyBid && !(cached && ended) && !bidCountPending) {
+    bidCountPending = true;
+    countBids(auctionId, deadline).then((n) => { if (n) { bidCounts.set(String(auctionId), n); $('a-bids').textContent = n + ' sealed'; } }).finally(() => { bidCountPending = false; });
+  }
   $('a-deadline').textContent = new Date(Number(deadline) * 1000).toLocaleString();
   $('a-bidh').textContent = bidH ? bidH.slice(0, 14) + '…' : '·';
   $('a-win').textContent = winH ? winH.slice(0, 14) + '…' : '·';
   $('a-winner').textContent = settled ? short(winner) : (closed ? 'revealed, settle pending' : 'hidden');
   $('a-winning').textContent = settled ? fmt(winningBid, 18, 2) + ' mUSD' : '·';
-  const pct = maxGiveBack > 0n ? Number((winningBid * 100n) / maxGiveBack) : 0;
+  const pct = maxGiveBack > 0n ? Math.round(Number((winningBid * 10000n) / maxGiveBack) / 100) : 0;
   $('a-keep').textContent = settled ? fmt(winningBid, 18, 2) + ' mUSD (' + pct + '% of the bonus)' : '·';
   if ($('a-losing')) $('a-losing').textContent = closed || settled ? 'never revealed' : 'sealed';
   $('bid-max').textContent = fmt(maxGiveBack, 18, 2) + ' mUSD';

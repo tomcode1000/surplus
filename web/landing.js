@@ -1,4 +1,4 @@
-import { countBids, CONFIG, ABIS, publicClient, fmt, fmtUsd, short, initTheme, paintIcons, ICONS } from './shared.js?v=20261226a';
+import { countBids, CONFIG, ABIS, publicClient, fmt, fmtUsd, short, initTheme, paintIcons, ICONS } from './shared.js?v=20261226d';
 
 initTheme();
 paintIcons();
@@ -28,7 +28,7 @@ function stateOf(a) {
 function paint(d) {
   const [, repay, maxGiveBack, , closed, settled, anyBid, , , winner, winningBid] = d.auction;
   const st = stateOf(d.auction);
-  const pct = maxGiveBack > 0n ? Number((winningBid * 100n) / maxGiveBack) : 0;
+  const pct = maxGiveBack > 0n ? Math.round(Number((winningBid * 10000n) / maxGiveBack) / 100) : 0;
   const keepText = settled ? fmt(winningBid) + ' mUSD (' + pct + '% of the bonus)' : (closed ? 'revealed' : 'hidden');
   $('hero-keep').textContent = keepText;
   if ($('hero-keep-2')) $('hero-keep-2').textContent = keepText;
@@ -44,7 +44,7 @@ function paint(d) {
   $('side-repay-chip').textContent = fmt(repay, 18, 0);
   $('side-max').textContent = fmt(maxGiveBack, 18, 0) + ' mUSD';
   $('side-bids').textContent = anyBid ? 'sealed' : '0';
-  if (anyBid) countBids(1n).then((n) => { if (n) $('side-bids').textContent = n + ' sealed'; });
+  if (anyBid) countBids(1n, d.auction[3]).then((n) => { if (n) $('side-bids').textContent = n + ' sealed'; });
 
   paintIcons();
   const rows = [];
