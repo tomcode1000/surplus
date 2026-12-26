@@ -19,7 +19,7 @@ const artifact = (p) => JSON.parse(fs.readFileSync(`artifacts/contracts/${p}`, '
 
 async function deploy(name, path, args) {
   const { abi, bytecode } = artifact(path);
-  const hash = await wallet.deployContract({ abi, bytecode, args, gas: 3_600_000n, gasPrice: 50_000_000n });
+  const hash = await wallet.deployContract({ abi, bytecode, args, gas: 8_000_000n, gasPrice: 50_000_000n });
   const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
   if (receipt.status !== 'success') throw new Error(`${name} deploy failed: ${hash}`);
   console.log(`${name}: ${receipt.contractAddress}  tx ${hash}  gas ${receipt.gasUsed}`);

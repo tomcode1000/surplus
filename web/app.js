@@ -1,4 +1,4 @@
-import { CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js';
+import { countBids, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261226a';
 
 initTheme();
 paintIcons();
@@ -96,7 +96,8 @@ function paintAuction(a) {
   $('a-repay').textContent = fmt(repay, 18, 2) + ' mUSD · 50% close factor';
   $('a-max-big').textContent = fmt(maxGiveBack, 18, 0) + ' mUSD';
   $('a-max').textContent = fmt(maxGiveBack, 18, 2) + ' mUSD · 10% bonus';
-  $('a-bids').textContent = anyBid ? '2 sealed' : '0';
+  $('a-bids').textContent = anyBid ? 'sealed' : '0';
+  if (anyBid) countBids(auctionId).then((n) => { if (n) $('a-bids').textContent = n + ' sealed'; });
   $('a-deadline').textContent = new Date(Number(deadline) * 1000).toLocaleString();
   $('a-bidh').textContent = bidH ? bidH.slice(0, 14) + '…' : '·';
   $('a-win').textContent = winH ? winH.slice(0, 14) + '…' : '·';
@@ -294,14 +295,16 @@ if (demoBtn) {
 
 // ── verify list ──────────────────────────────────────────
 const TXS = [
-  ['Alice takes 10 TSLAB from Venus faucet', '0x61aba7efe2567b3cc0cd52ec18ffc75d621b8c6ac6072f1791a82b62a0da2db1'],
-  ['Alice deposits 10 TSLAB collateral', '0x0051f6eb885c3faeadc3b06b7f404ab43d2cbcbeb7e27a66db140cd3c22d1a3d'],
-  ['Alice borrows 2,000 mUSD', '0x4b667354ec14792175aef995418f11538c675fb63036256f1c48d10217aec31a'],
-  ['Price drill 60% ($400 → $240)', '0x402943bfb5cd6061277b23bd131f2e3b65e4cf3de560dba72bd2587186e1027f'],
-  ['openAuction(Alice)', '0x17471b8e70d8f41acbca4e1861db4b591301d7b165fa4d10982476df2706a63a'],
-  ["Bob's sealed bid (encrypted)", '0x5f181e03374fee6df3e34ea816dfab9b0d20f06045de61d8879d4b6d0d9807a6'],
-  ["Carol's sealed bid (encrypted)", '0xfef032cbf9a668afc80199164561cc566d2dfd28b3d0913041bd371d6a696745'],
-  ['close: only the winner becomes public', '0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189'],
+  ['Alice takes 10 TSLAB from Venus faucet', '0x43be06e64787fef5e3c043a992404d322d7dac18c1df79426f4e0dac4bfb06f1'],
+  ['Alice deposits 10 TSLAB collateral', '0xf86ac4366f94ceab0752e8e2a21a799b419f3e6369eeeff61f96ae7965235e3c'],
+  ['Alice borrows 2,000 mUSD', '0x0035ee0cf7f8a6a14e8081bb1360baabd3c7f9cd5c28f4730b3f1c8710ea6615'],
+  ['Price drill 60% ($400 → $240)', '0xe8b65fad42c231c25b2d7ab9af4ef9e9b57c1d4c136456ee9eb86e341862afac'],
+  ['openAuction(Alice)', '0x36ef6206a7bf86315029c7a67d3ac246142279c0c586f3fc1adce2cfc8f36566'],
+  ["Bob's sealed bid (encrypted)", '0xca0db950fd681ae83e4278969cff3d83a69a26e52b3db762ce10272ede0026e2'],
+  ["Carol's sealed bid (encrypted)", '0x1a1f9ce94a6b25e3c48147ab75d4a4278770f05719947bb92ef1b601c7e8d5d0'],
+  ['close: only the winner becomes public', '0x080b45c623baa2da4e8e83da2c4a7b166d27c0afb0aa089ac6392aec2f2bbca1'],
+  ['settle: Alice gets the 70 mUSD give-back', '0x0d1644daf2a92d0471a5cce5f96620f17af2838a947dd52ed2e0c4fe8d968573'],
+  ["Bob takes his deposit back (lost)", '0x15c85c1fe21131c0970cc744abd6f4d8919d4f798902358f74d8c928bd5034bd'],
 ];
 $('tx-body').innerHTML = TXS.map(([l, h]) => `<div class="tx-row"><span>${l}</span><a target="_blank" rel="noreferrer" href="${txLink(h)}">${h.slice(0, 22)}…</a></div>`).join('');
 

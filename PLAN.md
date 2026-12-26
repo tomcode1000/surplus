@@ -2,7 +2,7 @@
 
 **BNB Chain Privacy Hackathon (HackQuest) — track: Zama, "Confidential Onchain Finance"**
 Deadline: **2027-01-15 23:59 UTC**. Build started 2026-12-23.
-Folder: `coding projects/surplus` · Status: contracts written, 13/13 local FHEVM mock tests pass.
+Folder: `coding projects/surplus` · Status (2026-12-26): contracts done, 33/33 local FHEVM mock tests pass; **Dec 30 gate passed early**: full sealed-bid liquidation settled end to end on BSC testnet ([docs/runs/2026-12-26-run-venus.json](docs/runs/2026-12-26-run-venus.json)). Bid deposit (threat model) built. Next: hosted site + keeper (Dec 30–Jan 3).
 
 ---
 

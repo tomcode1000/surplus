@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26T17:41:50.289Z",
+  "deployment": "2026-12-25-deploy-venus.json",
+  "auction": "0x787cdc2260F31F90Ed050ff158c117Ed78703393",
+  "closeTx": "0x080b45c623baa2da4e8e83da2c4a7b166d27c0afb0aa089ac6392aec2f2bbca1",
+  "settleTx": "0x0d1644daf2a92d0471a5cce5f96620f17af2838a947dd52ed2e0c4fe8d968573",
+  "withdrawTxs": {
+    "bob": "0x15c85c1fe21131c0970cc744abd6f4d8919d4f798902358f74d8c928bd5034bd"
+  },
+  "result": {
+    "winner": "0x768383850212058Fa4eA2743c8cfcf6D453eefFA",
+    "winningBid": "70000000000000000000",
+    "aliceDebtAfter": "1000303643470501912000",
+    "aliceCollateralAfter": "291666666666666666",
+    "carolCollateralAfter": "4291666899205141214"
+  },
+  "bidHandle": "0x8748d66e8883f9da45e369531ef12f076bb8e978b7ff00000000000000610600",
+  "bidderHandle": "0xf52934942e63ddddcae8310ab092edb9d25624c664ff00000000000000610700"
+}

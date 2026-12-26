@@ -37,6 +37,7 @@ for (;;) {
 
 let hash = await wallet.writeContract({ address: AUCTION, abi: ABIS.auction, functionName: 'close', args: [id], gasPrice: GASSPRICE });
 await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
+const closeTx = hash;
 console.log('close:', hash);
 const closed = await read(AUCTION, ABIS.auction, 'getAuction', [id]);
 const bidHandle = closed[7];
@@ -62,6 +63,22 @@ hash = await wallet.writeContract({
 });
 const rc = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
 console.log('settle:', hash, 'status', rc.status);
+// The losing bidder takes its locked deposit back (the winner's deposit paid the debt).
+const { keccak256, toHex } = await import('viem');
+// same derivation as scripts/run-venus.mjs
+const derive = (name) => privateKeyToAccount(keccak256(toHex(`surplus-demo-${name}-${env.BSC_TESTNET_PRIVATE_KEY.slice(2, 18)}`)));
+const withdrawTxs = {};
+for (const [name, acct] of [['bob', derive('bob')], ['carol', derive('carol')]]) {
+  const d = await read(AUCTION, ABIS.auction, 'deposits', [id, acct.address]);
+  if (d > 0n) {
+    const w = createWalletClient({ account: acct, chain: bscTestnet, transport });
+    const h = await w.writeContract({ address: AUCTION, abi: ABIS.auction, functionName: 'withdrawDeposit', args: [id], gasPrice: GASSPRICE });
+    await publicClient.waitForTransactionReceipt({ hash: h, timeout: 180_000 });
+    withdrawTxs[name] = h;
+    console.log(`${name} takes its deposit back:`, h);
+  }
+}
+
 const settled = await read(AUCTION, ABIS.auction, 'getAuction', [id]);
 const result = {
   winner: settled[9], winningBid: settled[10].toString(),
@@ -70,4 +87,4 @@ const result = {
   carolCollateralAfter: (await read(TSLAB, ABIS.token, 'balanceOf', ['0x768383850212058Fa4eA2743c8cfcf6D453eefFA'])).toString(),
 };
 console.log(JSON.stringify(result, null, 1));
-fs.writeFileSync('docs/runs/2026-12-24-finish-venus.json', JSON.stringify({ date: new Date().toISOString(), closeTx: closed ? undefined : undefined, settleTx: hash, closeHash: undefined, result, closed, bidHandle, bidderHandle }, null, 2));
+fs.writeFileSync(`docs/runs/${new Date().toISOString().slice(0, 10)}-finish-venus.json`, JSON.stringify({ date: new Date().toISOString(), deployment: depFile, auction: AUCTION, closeTx, settleTx: hash, withdrawTxs, result, bidHandle, bidderHandle }, null, 2));

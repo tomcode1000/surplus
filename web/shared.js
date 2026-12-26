@@ -11,8 +11,8 @@ export const CHAIN = {
 
 export const CONFIG = {
   chainId: 97,
-  pool: '0x1e5fec3dcdcc11b23e09e08910e1b61b3bd99d59',
-  auction: '0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647',
+  pool: '0xcfa5b1c196410f15f8482be2acf2a54ddc955565',
+  auction: '0x787cdc2260F31F90Ed050ff158c117Ed78703393',
   priceSource: '0x9745C991B6A09Bc625551350B0e082391d15d5F8',
   tslab: '0x10d63B1203E5A0719AbbE927C8BFc87135b2F129',
   venusOracle: '0x3cD69251D04A28d887Ac14cbe2E14c52F3D57823',
@@ -102,6 +102,22 @@ export const fmtUsd = (v) => '$' + fmt(v, 18, 2);
 export const short = (a) => (a ? a.slice(0, 6) + '…' + a.slice(-4) : '');
 export const txLink = (h) => `https://testnet.bscscan.com/tx/${h}`;
 export const addrLink = (a) => `https://testnet.bscscan.com/address/${a}`;
+
+// Count the sealed bids on an auction from its BidSubmitted events (amounts stay encrypted; only the count is public).
+// Looks back over recent blocks; returns null if the RPC refuses the range.
+export async function countBids(id) {
+  try {
+    const latest = await publicClient.getBlockNumber();
+    const logs = await publicClient.getLogs({
+      address: CONFIG.auction,
+      event: { type: 'event', name: 'BidSubmitted', inputs: [{ name: 'id', type: 'uint256', indexed: true }, { name: 'bidder', type: 'address', indexed: true }] },
+      args: { id: BigInt(id) },
+      fromBlock: latest > 45000n ? latest - 45000n : 0n,
+      toBlock: latest,
+    });
+    return logs.length;
+  } catch { return null; }
+}
 
 export function paintIcons() {
   document.querySelectorAll('[data-icon]').forEach((el) => { const n = el.dataset.icon; if (ICONS[n]) el.innerHTML = ICONS[n]; });

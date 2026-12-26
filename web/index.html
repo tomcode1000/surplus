@@ -7,7 +7,7 @@
   <meta name="description" content="Surplus is a lending market on BNB Chain where liquidations are sealed-bid auctions. Liquidators bid blind. The borrower keeps the surplus." />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="design/logo/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261226a" />
 </head>
 <body>
   <header class="nav">
@@ -174,12 +174,14 @@
     <section class="sec" id="check">
       <div class="sec-h"><div><h2>Check it yourself</h2><p>Every step of the live run is a real BNB Chain testnet transaction.</p></div><a class="btn btn-outline btn-sm" href="app.html#verify">Open Verify</a></div>
       <div class="list-card" id="check-list">
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="coin" style="background:#2775ca"></span><div><b>Alice borrows 2,000 mUSD</b><small>against 10 TSLAB at the Venus oracle price of $400</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x4b667354ec14792175aef995418f11538c675fb63036256f1c48d10217aec31a">0x4b6673… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="price" style="background:#8b5cf6"></span><div><b>Price drill $400 → $240</b><small>health factor 1.4 → 0.84, liquidatable</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x402943bfb5cd6061277b23bd131f2e3b65e4cf3de560dba72bd2587186e1027f">0x402943… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="gavel" style="background:#2470ff"></span><div><b>Auction 1 opens</b><small>repay 1,000 mUSD · max give-back 100 mUSD</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x17471b8e70d8f41acbca4e1861db4b591301d7b165fa4d10982476df2706a63a">0x17471b… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Bob submits a sealed bid</b><small>encrypted input, nobody can read it</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x5f181e03374fee6df3e34ea816dfab9b0d20f06045de61d8879d4b6d0d9807a6">0x5f181e… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Carol submits a sealed bid</b><small>encrypted input, nobody can read it</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0xfef032cbf9a668afc80199164561cc566d2dfd28b3d0913041bd371d6a696745">0xfef032… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="shield" style="background:#0f9d6b"></span><div><b>Close: only the winner becomes public</b><small>two handles made publicly decryptable</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189">0x50ec12… ↗</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="coin" style="background:#2775ca"></span><div><b>Alice borrows 2,000 mUSD</b><small>against 10 TSLAB at the Venus oracle price of $400</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x0035ee0cf7f8a6a14e8081bb1360baabd3c7f9cd5c28f4730b3f1c8710ea6615">0x0035ee… ↗</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="price" style="background:#8b5cf6"></span><div><b>Price drill $400 → $240</b><small>health factor 1.4 → 0.84, liquidatable</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0xe8b65fad42c231c25b2d7ab9af4ef9e9b57c1d4c136456ee9eb86e341862afac">0xe8b65f… ↗</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="gavel" style="background:#2470ff"></span><div><b>Auction 1 opens</b><small>repay 1,000 mUSD · max give-back 100 mUSD</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x36ef6206a7bf86315029c7a67d3ac246142279c0c586f3fc1adce2cfc8f36566">0x36ef62… ↗</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Bob submits a sealed bid</b><small>encrypted input, nobody can read it</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0xca0db950fd681ae83e4278969cff3d83a69a26e52b3db762ce10272ede0026e2">0xca0db9… ↗</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Carol submits a sealed bid</b><small>encrypted input, nobody can read it</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x1a1f9ce94a6b25e3c48147ab75d4a4278770f05719947bb92ef1b601c7e8d5d0">0x1a1f9c… ↗</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="shield" style="background:#0f9d6b"></span><div><b>Close: only the winner becomes public</b><small>two handles made publicly decryptable</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x080b45c623baa2da4e8e83da2c4a7b166d27c0afb0aa089ac6392aec2f2bbca1">0x080b45… ↗</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="coin" style="background:#0f9d6b"></span><div><b>Settle: Alice gets $70 back</b><small>carol's deposit repays the debt; bob's bid is never revealed</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x0d1644daf2a92d0471a5cce5f96620f17af2838a947dd52ed2e0c4fe8d968573">0x0d1644… ↗</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Bob takes his deposit back</b><small>losers get their locked 1,000 mUSD back</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x15c85c1fe21131c0970cc744abd6f4d8919d4f798902358f74d8c928bd5034bd">0x15c85c… ↗</a></div>
       </div>
     </section>
 
@@ -223,7 +225,7 @@
         </div>
         <div class="hero-stats">
           <div class="hero-stat"><div class="k">Borrower keeps</div><div class="v" id="hero-keep-2">·</div></div>
-          <div class="hero-stat"><div class="k">Pool</div><div class="v" style="font-size:16px">0x1e5f…9d59</div></div>
+          <div class="hero-stat"><div class="k">Pool</div><div class="v" style="font-size:16px">0xcfa5…5565</div></div>
         </div>
       </div>
     </section>
@@ -237,8 +239,8 @@
       </div>
       <div class="foot-links">
         <div><b>Contracts</b>
-          <a href="https://testnet.bscscan.com/address/0x1e5fec3dcdcc11b23e09e08910e1b61b3bd99d59" target="_blank" rel="noreferrer">Pool</a>
-          <a href="https://testnet.bscscan.com/address/0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647" target="_blank" rel="noreferrer">Auction</a>
+          <a href="https://testnet.bscscan.com/address/0xcfa5b1c196410f15f8482be2acf2a54ddc955565" target="_blank" rel="noreferrer">Pool</a>
+          <a href="https://testnet.bscscan.com/address/0x787cdc2260F31F90Ed050ff158c117Ed78703393" target="_blank" rel="noreferrer">Auction</a>
           <a href="https://testnet.bscscan.com/address/0x9745C991B6A09Bc625551350B0e082391d15d5F8" target="_blank" rel="noreferrer">VenusPriceSource</a>
           <a href="https://testnet.bscscan.com/address/0x10d63B1203E5A0719AbbE927C8BFc87135b2F129" target="_blank" rel="noreferrer">Venus TSLAB</a>
         </div>
@@ -256,6 +258,6 @@
       </div>
     </div>
   </footer>
-  <script type="module" src="landing.js"></script>
+  <script type="module" src="landing.js?v=20261226a"></script>
 </body>
 </html>

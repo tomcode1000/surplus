@@ -79,10 +79,10 @@ log(`fhevm client ready after ${((Date.now() - tWarm) / 1000).toFixed(1)}s`);
 // 0. Fund the demo actors (gas only).
 for (const [name, acct] of [['alice', alice], ['bob', bob], ['carol', carol]]) {
   const b = await balOf(acct);
-  if (b < 2n * 10n ** 13n) {
-    const hash = await walletOf(dave).sendTransaction({ to: acct.address, value: 2n * 10n ** 13n, gasPrice: GASSPRICE });
+  if (b < 6n * 10n ** 13n) {
+    const hash = await walletOf(dave).sendTransaction({ to: acct.address, value: 6n * 10n ** 13n - b, gasPrice: GASSPRICE });
     await publicClient.waitForTransactionReceipt({ hash, timeout: 120_000 });
-    run.txs.push({ label: `fund ${name} 0.00002 tBNB`, hash });
+    run.txs.push({ label: `fund ${name} up to 0.00006 tBNB`, hash });
     log(`fund ${name}: ${hash}`);
   }
 }
@@ -147,11 +147,13 @@ log(`auction ${id}: repay ${opened[1]}, maxGiveBack ${opened[2]}, deadline ${ope
 
 // 5. Two liquidators submit encrypted bids. Nobody can read them.
 for (const [name, acct] of [['bob', bob], ['carol', carol]]) {
-  if ((await read(ADDR.mUSD, ABIS.erc20, 'balanceOf', [acct.address])) < parseUnits('1000', 18)) {
-    await send(acct, ADDR.mUSD, ABIS.erc20, 'mint', [acct.address, parseUnits('1000', 18)], `${name} mints 1,000 mUSD`);
+  // each bid locks the auction's repay amount (50% of the debt, plus accrued interest: a little over 1,000 mUSD)
+  const need = opened[1];
+  if ((await read(ADDR.mUSD, ABIS.erc20, 'balanceOf', [acct.address])) < need) {
+    await send(acct, ADDR.mUSD, ABIS.erc20, 'mint', [acct.address, parseUnits('2000', 18)], `${name} mints 2,000 mUSD`);
   }
-  if ((await read(ADDR.mUSD, ABIS.erc20, 'allowance', [acct.address, ADDR.pool])) < parseUnits('1000', 18)) {
-    await send(acct, ADDR.mUSD, ABIS.erc20, 'approve', [ADDR.auction, parseUnits('1000', 18)], `${name} approves the auction (each bid locks the repay amount)`);
+  if ((await read(ADDR.mUSD, ABIS.erc20, 'allowance', [acct.address, ADDR.auction])) < need) {
+    await send(acct, ADDR.mUSD, ABIS.erc20, 'approve', [ADDR.auction, need * 2n], `${name} approves the auction (each bid locks the repay amount)`);
   }
 }
 async function bid(account, giveBack, label) {
@@ -183,6 +185,13 @@ await send(dave, ADDR.auction, ABIS.auction, 'settle', [
   { handles: bidProof.checkSignaturesArgs.handlesList, cleartext: bidProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidProof.checkSignaturesArgs.decryptionProof },
   { handles: bidderProof.checkSignaturesArgs.handlesList, cleartext: bidderProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidderProof.checkSignaturesArgs.decryptionProof },
 ], 'settle(auction)');
+
+// 8. The losing bidder takes its locked deposit back (the winner's paid the debt).
+for (const [name, acct] of [['bob', bob], ['carol', carol]]) {
+  if ((await read(ADDR.auction, ABIS.auction, 'deposits', [id, acct.address])) > 0n) {
+    await send(acct, ADDR.auction, ABIS.auction, 'withdrawDeposit', [id], `${name} takes its deposit back (lost the auction)`);
+  }
+}
 
 const settled = await read(ADDR.auction, ABIS.auction, 'getAuction', [id]);
 run.result = {

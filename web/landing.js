@@ -1,4 +1,4 @@
-import { CONFIG, ABIS, publicClient, fmt, fmtUsd, short, initTheme, paintIcons, ICONS } from './shared.js';
+import { countBids, CONFIG, ABIS, publicClient, fmt, fmtUsd, short, initTheme, paintIcons, ICONS } from './shared.js?v=20261226a';
 
 initTheme();
 paintIcons();
@@ -43,7 +43,8 @@ function paint(d) {
   $('side-repay').textContent = fmt(repay, 18, 0) + ' mUSD';
   $('side-repay-chip').textContent = fmt(repay, 18, 0);
   $('side-max').textContent = fmt(maxGiveBack, 18, 0) + ' mUSD';
-  $('side-bids').textContent = anyBid ? '2 sealed' : '0';
+  $('side-bids').textContent = anyBid ? 'sealed' : '0';
+  if (anyBid) countBids(1n).then((n) => { if (n) $('side-bids').textContent = n + ' sealed'; });
 
   paintIcons();
   const rows = [];

@@ -11,21 +11,22 @@ Surplus is a small lending market on BNB Chain where liquidations are **sealed-b
 
 ## For judges: start here
 
-The live run is on **BNB Smart Chain testnet** against Venus's testnet TSLAB and Venus's oracle. Every link is a real transaction ([full record](docs/runs/2026-12-24-run-venus.json)).
+The live run is on **BNB Smart Chain testnet** against Venus's testnet TSLAB and Venus's oracle. Every link is a real transaction ([full record](docs/runs/2026-12-26-run-venus.json); an earlier run on the first deployment is in [docs/runs/2026-12-24-run-venus.json](docs/runs/2026-12-24-run-venus.json)).
 
 | Claim | Check it here | What you should see |
 |---|---|---|
-| Alice's loan and the price drop | [borrow 2,000 mUSD](https://testnet.bscscan.com/tx/0x4b667354ec14792175aef995418f11538c675fb63036256f1c48d10217aec31a) → [drill $400 → $240](https://testnet.bscscan.com/tx/0x402943bfb5cd6061277b23bd131f2e3b65e4cf3de560dba72bd2587186e1027f) → [openAuction](https://testnet.bscscan.com/tx/0x17471b8e70d8f41acbca4e1861db4b591301d7b165fa4d10982476df2706a63a) | health factor 1.4 → 0.84; auction 1: repay 1,000 mUSD, max give-back 100 mUSD |
-| Bids are encrypted | [bob's bid](https://testnet.bscscan.com/tx/0x5f181e03374fee6df3e34ea816dfab9b0d20f06045de61d8879d4b6d0d9807a6) · [carol's bid](https://testnet.bscscan.com/tx/0xfef032cbf9a668afc80199164561cc566d2dfd28b3d0913041bd371d6a696745) | two `submitBid` txs with encrypted inputs (FHEVM input proof); no plaintext bid anywhere on-chain |
-| Only the winner is revealed | [close](https://testnet.bscscan.com/tx/0x50ec12f90857fd07a3465832e4daf9f788f3948c2f5d71201dc3c7e1ad5e9189) | `close` makes exactly two handles publicly decryptable (best bid and winner); ACL `isAllowedForDecryption` = true for those two only |
-| The losing bid stays secret | `getAuction(1)` on the [auction contract](https://testnet.bscscan.com/address/0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647) | the contract stores only the best bid and winner handles. The losing bid is not stored anywhere |
-| The borrower gets the surplus | _settle tx: pending_ | the winner repays the debt, Alice receives the give-back in TSLAB |
+| Alice's loan and the price drop | [borrow 2,000 mUSD](https://testnet.bscscan.com/tx/0x0035ee0cf7f8a6a14e8081bb1360baabd3c7f9cd5c28f4730b3f1c8710ea6615) → [drill $400 → $240](https://testnet.bscscan.com/tx/0xe8b65fad42c231c25b2d7ab9af4ef9e9b57c1d4c136456ee9eb86e341862afac) → [openAuction](https://testnet.bscscan.com/tx/0x36ef6206a7bf86315029c7a67d3ac246142279c0c586f3fc1adce2cfc8f36566) | health factor 1.4 → 0.84; auction 1: repay 1,000 mUSD, max give-back 100 mUSD |
+| Bids are encrypted | [bob's bid](https://testnet.bscscan.com/tx/0xca0db950fd681ae83e4278969cff3d83a69a26e52b3db762ce10272ede0026e2) · [carol's bid](https://testnet.bscscan.com/tx/0x1a1f9ce94a6b25e3c48147ab75d4a4278770f05719947bb92ef1b601c7e8d5d0) | two `submitBid` txs with encrypted inputs (FHEVM input proof) and each bidder's 1,000 mUSD deposit; no plaintext bid anywhere on-chain |
+| Only the winner is revealed | [close](https://testnet.bscscan.com/tx/0x080b45c623baa2da4e8e83da2c4a7b166d27c0afb0aa089ac6392aec2f2bbca1) | `close` makes exactly two handles publicly decryptable (best bid and winner); ACL `isAllowedForDecryption` = true for those two only |
+| The losing bid stays secret | `getAuction(1)` on the [auction contract](https://testnet.bscscan.com/address/0x787cdc2260F31F90Ed050ff158c117Ed78703393) | the contract stores only the best bid and winner handles. The losing bid is not stored anywhere |
+| The borrower gets the surplus | [settle](https://testnet.bscscan.com/tx/0x0d1644daf2a92d0471a5cce5f96620f17af2838a947dd52ed2e0c4fe8d968573) | carol's bid (70 mUSD back) won; her locked deposit repaid 1,000 mUSD of Alice's debt; **Alice received 0.2917 TSLAB = $70** at $240; bob's 40 mUSD bid was never revealed |
+| The loser gets its deposit back | [withdrawDeposit](https://testnet.bscscan.com/tx/0x15c85c1fe21131c0970cc744abd6f4d8919d4f798902358f74d8c928bd5034bd) | bob's 1,000 mUSD deposit returned; the auction contract holds 0 mUSD afterwards |
 | Tests | `npm test` | 33 passing, including [100 liquidators bidding on one auction](test/Surplus.ts) |
 | An auction always finishes | [8 tests](test/Surplus.ts) | an empty wallet cannot bid; a winner cannot refuse to pay; a price crash, a borrower who tops up, or no bids at all never leave a loan or a deposit stuck |
 | The auction rule over 300 simulated auctions | [docs/eval-auction.md](docs/eval-auction.md) | 767 losing bids, **0 revealed**; the borrower kept on average **76.42%** of the bonus |
 | The same rule with 10, 100 and 254 liquidators | [docs/eval-auction.md](docs/eval-auction.md#any-number-of-liquidators) | 6,000 auctions, 0 losing bids revealed; with 254 bidders the borrower kept on average **99.62%** of the bonus |
 
-**Live deployment:** pool [`0x1e5f…9d59`](https://testnet.bscscan.com/address/0x1e5fec3dcdcc11b23e09e08910e1b61b3bd99d59) · auction [`0x749F…F647`](https://testnet.bscscan.com/address/0x749FA44eBF32df3eF2c85836Cb825DD46EE3F647) · price source [`0x9745…d5F8`](https://testnet.bscscan.com/address/0x9745C991B6A09Bc625551350B0e082391d15d5F8) · collateral [Venus TSLAB](https://testnet.bscscan.com/address/0x10d63B1203E5A0719AbbE927C8BFc87135b2F129) · Venus oracle [`0x3cD6…7823`](https://testnet.bscscan.com/address/0x3cD69251D04A28d887Ac14cbe2E14c52F3D57823)
+**Live deployment:** pool [`0xcfa5…5565`](https://testnet.bscscan.com/address/0xcfa5b1c196410f15f8482be2acf2a54ddc955565) · auction [`0x787c…3393`](https://testnet.bscscan.com/address/0x787cdc2260F31F90Ed050ff158c117Ed78703393) · price source [`0x9745…d5F8`](https://testnet.bscscan.com/address/0x9745C991B6A09Bc625551350B0e082391d15d5F8) · collateral [Venus TSLAB](https://testnet.bscscan.com/address/0x10d63B1203E5A0719AbbE927C8BFc87135b2F129) · Venus oracle [`0x3cD6…7823`](https://testnet.bscscan.com/address/0x3cD69251D04A28d887Ac14cbe2E14c52F3D57823)
 
 ## The idea
 
@@ -132,7 +133,14 @@ Risk parameters (Venus's own TSLAB figures, VIP-633): 60% max LTV, 70% liquidati
 
 ### Testnet addresses
 
-_Filled by `scripts/deploy-venus.mjs`, see [`docs/runs/`](docs/runs/)._
+| Contract | Address |
+|---|---|
+| LendingPool | [`0xcfa5b1c196410f15f8482be2acf2a54ddc955565`](https://testnet.bscscan.com/address/0xcfa5b1c196410f15f8482be2acf2a54ddc955565) |
+| LiquidationAuction | [`0x787cdc2260F31F90Ed050ff158c117Ed78703393`](https://testnet.bscscan.com/address/0x787cdc2260F31F90Ed050ff158c117Ed78703393) |
+| VenusPriceSource | [`0x9745C991B6A09Bc625551350B0e082391d15d5F8`](https://testnet.bscscan.com/address/0x9745C991B6A09Bc625551350B0e082391d15d5F8) |
+| mUSD (mock debt token) | [`0x10e52AE1548EC0603391f1154747dEC036c8C1F1`](https://testnet.bscscan.com/address/0x10e52AE1548EC0603391f1154747dEC036c8C1F1) |
+
+Deployed by `scripts/deploy-venus.mjs` ([record](docs/runs/2026-12-25-deploy-venus.json)).
 
 ## Run it
 

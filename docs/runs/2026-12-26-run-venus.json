@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-26",
+  "network": "bsc-testnet",
+  "chainId": 97,
+  "note": "Full liquidation on the fixed contracts (bidder deposits, no-bid fallback). Steps ran across two script runs on 2026-12-25 (the first stopped at a bid: the bots had approved exactly 1,000 mUSD and the repay amount is 1,000.00005 with interest; fixed) and finished on 2026-12-26 with scripts/finish-venus.mjs.",
+  "contracts": {
+    "pool": "0xcfa5b1c196410f15f8482be2acf2a54ddc955565",
+    "auction": "0x787cdc2260F31F90Ed050ff158c117Ed78703393",
+    "priceSource": "0x9745C991B6A09Bc625551350B0e082391d15d5F8",
+    "collateral TSLAB (Venus)": "0x10d63B1203E5A0719AbbE927C8BFc87135b2F129",
+    "debt mUSD (mock)": "0x10e52AE1548EC0603391f1154747dEC036c8C1F1"
+  },
+  "actors": {
+    "alice (borrower)": "0x26DaC2eC5D4AA21dC01Cd5C56dA40705565058FB",
+    "bob (liquidator)": "0x31f917123B12152843079dBA9D1EE525cD2737A5",
+    "carol (liquidator)": "0x768383850212058Fa4eA2743c8cfcf6D453eefFA",
+    "dave (supplier, deployer)": "0x8AD7C99fC8c6ccE6de5BF28ABd2d76C4B6A76709"
+  },
+  "bids": {
+    "bob": "40 mUSD give-back (encrypted, never revealed on-chain)",
+    "carol": "70 mUSD give-back (encrypted until close; revealed as the winner)"
+  },
+  "steps": [
+    {
+      "label": "fund alice",
+      "tx": "0x9615ae5970cc4963d0454ed5578f9fa38010271a200f2de8d0013d9407bb81f8"
+    },
+    {
+      "label": "fund bob",
+      "tx": "0x27d09b5fed24a24d22a1467960a6dcf0f9bd05a168b0052ded95d48327c8603a"
+    },
+    {
+      "label": "fund carol",
+      "tx": "0x91fbab54974ee9e8f1cdab9a181aa9f0bead13df3f54c41780cbcd09582d70f5"
+    },
+    {
+      "label": "reset drill to 100% (Venus price $400)",
+      "tx": "0x78fbe9b766661c85fc16ca247980369c768de7d73bedf15fa92c118f1714de7f"
+    },
+    {
+      "label": "dave mints 10,000 mUSD",
+      "tx": "0x172cf5dd0b65bf1a94bc782d0170a79a9e91d7f696b36f7e10dea53ab9912ce9"
+    },
+    {
+      "label": "dave approves pool",
+      "tx": "0x4870536100166b903aa9b5c72c0e709ae9cdc904970b886bca4db93f4c17c17b"
+    },
+    {
+      "label": "dave supplies 10,000 mUSD",
+      "tx": "0x59853b07a21c8aa69c81dc4cc36690ff8e6bd2c0060adc58a6387a82a0c99e65"
+    },
+    {
+      "label": "alice takes 10 TSLAB from Venus faucet",
+      "tx": "0x43be06e64787fef5e3c043a992404d322d7dac18c1df79426f4e0dac4bfb06f1"
+    },
+    {
+      "label": "alice approves pool",
+      "tx": "0x1530279a262ae03fccb157a3a9033670987dbe530c2fe5f9a8be605abbf06e48"
+    },
+    {
+      "label": "alice deposits 10 TSLAB collateral",
+      "tx": "0xf86ac4366f94ceab0752e8e2a21a799b419f3e6369eeeff61f96ae7965235e3c"
+    },
+    {
+      "label": "alice borrows 2,000 mUSD",
+      "tx": "0x0035ee0cf7f8a6a14e8081bb1360baabd3c7f9cd5c28f4730b3f1c8710ea6615"
+    },
+    {
+      "label": "price drill 60% ($400 -> $240)",
+      "tx": "0xe8b65fad42c231c25b2d7ab9af4ef9e9b57c1d4c136456ee9eb86e341862afac"
+    },
+    {
+      "label": "openAuction(alice)",
+      "tx": "0x36ef6206a7bf86315029c7a67d3ac246142279c0c586f3fc1adce2cfc8f36566"
+    },
+    {
+      "label": "bob approves the auction (each bid locks the repay amount)",
+      "tx": "0x83323ddac1188921644ec41bf121e44b41db84fcb749e692389c4044f1a796da"
+    },
+    {
+      "label": "carol approves the auction (each bid locks the repay amount)",
+      "tx": "0x5ff254dc20a933c3663817fb53422b9f0824996778c8ae4f9f7c2c3c9cb0118d"
+    },
+    {
+      "label": "fund alice",
+      "tx": "0xa4756dc08cf1ba5f07e9ef735f2e216fc0b31c216523e68ad64127ce16eb225e"
+    },
+    {
+      "label": "fund bob",
+      "tx": "0x8284f6a141aeda7aa73ec2504adc33fbcabe76a1870b74566d1c084a4f637a49"
+    },
+    {
+      "label": "fund carol",
+      "tx": "0xca6a291ba00998014ea3ef2e33679477a37b123089b88120a3813030ba06e4fc"
+    },
+    {
+      "label": "reset drill to 100% (Venus price $400)",
+      "tx": "0xedd9b3fd29527b1e71dd51beaf02830cdea5a773221da50c61e63f3110326eac"
+    },
+    {
+      "label": "price drill 60% ($400 -> $240)",
+      "tx": "0x29cef3d805890ddf0b1815c13435f1739c680a5454aa4a4a8ddd4e9eb8e21915"
+    },
+    {
+      "label": "bob mints 2,000 mUSD",
+      "tx": "0x2eda87b74ff250bbb6abcdb502a70fc1fda460b7d61442ab089b174e0427ae9a"
+    },
+    {
+      "label": "bob approves the auction (each bid locks the repay amount)",
+      "tx": "0x15213cb5b1592bc3007509b25cd0ee935bd7d5ade648e3321fb7de561d388dd9"
+    },
+    {
+      "label": "carol mints 2,000 mUSD",
+      "tx": "0xcfee2c25359794a9dec6fc8288f748ed68e43eed7ae43a8c75fc63bf418b314e"
+    },
+    {
+      "label": "carol approves the auction (each bid locks the repay amount)",
+      "tx": "0xefe789e2ecc27d236c20b75dbd83c7ec4ffe7c7a7737fdd99aff3251f82c711f"
+    },
+    {
+      "label": "bob submits sealed bid (encrypted)",
+      "tx": "0xca0db950fd681ae83e4278969cff3d83a69a26e52b3db762ce10272ede0026e2"
+    },
+    {
+      "label": "carol submits sealed bid (encrypted)",
+      "tx": "0x1a1f9ce94a6b25e3c48147ab75d4a4278770f05719947bb92ef1b601c7e8d5d0"
+    },
+    {
+      "label": "close(auction) - only the winning bid and the winner become publicly decryptable",
+      "tx": "0x080b45c623baa2da4e8e83da2c4a7b166d27c0afb0aa089ac6392aec2f2bbca1"
+    },
+    {
+      "label": "settle(auction) - KMS proofs checked on-chain; carol's deposit repays the debt; alice receives the give-back",
+      "tx": "0x0d1644daf2a92d0471a5cce5f96620f17af2838a947dd52ed2e0c4fe8d968573"
+    },
+    {
+      "label": "bob takes his deposit back (lost the auction)",
+      "tx": "0x15c85c1fe21131c0970cc744abd6f4d8919d4f798902358f74d8c928bd5034bd"
+    }
+  ],
+  "result": {
+    "winner": "0x768383850212058Fa4eA2743c8cfcf6D453eefFA",
+    "winningBid": "70000000000000000000",
+    "aliceDebtAfter": "1000303643470501912000",
+    "aliceCollateralAfter": "291666666666666666",
+    "carolCollateralAfter": "4291666899205141214",
+    "aliceRebateTSLAB": "0.291666666666666666 (= 70 mUSD at 240)",
+    "bobDepositAfter": "0",
+    "auctionMusdBalanceAfter": "0",
+    "bidHandle": "0x8748d66e8883f9da45e369531ef12f076bb8e978b7ff00000000000000610600",
+    "bidderHandle": "0xf52934942e63ddddcae8310ab092edb9d25624c664ff00000000000000610700"
+  }
+}

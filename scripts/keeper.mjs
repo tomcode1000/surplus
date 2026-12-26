@@ -16,7 +16,8 @@ const transport = fallback([vhttp('https://97.rpc.thirdweb.com', { timeout: 30_0
 const publicClient = createPublicClient({ chain: bscTestnet, transport });
 const GAS = 50_000_000n;
 const WAD = 10n ** 18n;
-const dep = JSON.parse(fs.readFileSync('docs/runs/2026-12-24-deploy-venus.json', 'utf8'));
+const depFile = fs.readdirSync('docs/runs').filter((f) => f.endsWith('-deploy-venus.json')).sort().pop();
+const dep = JSON.parse(fs.readFileSync(`docs/runs/${depFile}`, 'utf8'));
 const C = { pool: dep.pool, auction: dep.auction, price: dep.priceSource, tslab: dep.collateral.address, musd: dep.debt.address };
 const abi = (p) => JSON.parse(fs.readFileSync(`artifacts/contracts/${p}`, 'utf8')).abi;
 const A = {
@@ -127,9 +128,11 @@ async function runDemo() {
       }
     }
     for (const [bot, giveBack] of [[bob, 40n], [carol, 70n]]) {
-      if ((await read(C.musd, A.erc20, 'balanceOf', [bot.address])) < parseUnits('1000', 18)) await send(bot, C.musd, A.erc20, 'mint', [bot.address, parseUnits('1000', 18)]);
+      // each bid locks the auction's repay amount (a little over 1,000 mUSD once interest accrues)
+      const need = a[1];
+      if ((await read(C.musd, A.erc20, 'balanceOf', [bot.address])) < need) await send(bot, C.musd, A.erc20, 'mint', [bot.address, parseUnits('2000', 18)]);
       // each bid locks the repay amount in the auction; the winner's deposit pays the debt
-      if ((await read(C.musd, A.erc20, 'allowance', [bot.address, C.auction])) < parseUnits('1000', 18)) await send(bot, C.musd, A.erc20, 'approve', [C.auction, parseUnits('1000', 18)]);
+      if ((await read(C.musd, A.erc20, 'allowance', [bot.address, C.auction])) < need) await send(bot, C.musd, A.erc20, 'approve', [C.auction, need * 2n]);
       if (!fhevmReady) { last = { ...last, msg: 'waiting for the FHEVM client (first run downloads the key)…' }; await fhevm.ready; fhevmReady = true; }
       let bh = null, lastErr = null;
       for (let attempt = 1; attempt <= 3 && !bh; attempt++) {
