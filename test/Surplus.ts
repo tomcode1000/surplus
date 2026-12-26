@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { network } from 'hardhat';
-import { parseUnits, zeroAddress, zeroHash } from 'viem';
+import { parseUnits, zeroHash, type Account } from 'viem';
 
 const WAD = 10n ** 18n;
 
 // Interest accrues every second, so amounts that pass through the index can differ by a few wei.
 function near(actual: bigint, expected: bigint, tol = 10n ** 12n) {
   const diff = actual > expected ? actual - expected : expected - actual;
-  assert.ok(diff <= tol, `expected ~${expected}, got ${actual} (diff ${diff})`);
+  assert.ok(diff <= tol, `expected ~${String(expected)}, got ${String(actual)} (diff ${String(diff)})`);
 }
 
 void describe('Surplus', async function () {
@@ -58,13 +58,20 @@ void describe('Surplus', async function () {
     return f;
   }
 
-  async function bid(f: Awaited<ReturnType<typeof deployFixture>>, id: bigint, bidder: any, giveBack: bigint) {
+  async function bid(
+    f: Awaited<ReturnType<typeof deployFixture>>,
+    id: bigint,
+    bidder: { account: Account },
+    giveBack: bigint,
+  ) {
     const encrypted = await fhevm.helpers.encryptUint128({
       value: giveBack,
       contractAddress: f.auction.address,
       userAddress: bidder.account.address,
     });
-    await f.auction.write.submitBid([id, encrypted.externalEuint128, encrypted.inputProof], { account: bidder.account });
+    await f.auction.write.submitBid([id, encrypted.externalEuint128, encrypted.inputProof], {
+      account: bidder.account,
+    });
   }
 
   async function revealAndSettle(f: Awaited<ReturnType<typeof deployFixture>>, id: bigint) {
@@ -79,7 +86,11 @@ void describe('Surplus', async function () {
   }
 
   type PublicProof = {
-    checkSignaturesArgs: { handlesList: `0x${string}`[]; abiEncodedCleartexts: `0x${string}`; decryptionProof: `0x${string}` };
+    checkSignaturesArgs: {
+      handlesList: `0x${string}`[];
+      abiEncodedCleartexts: `0x${string}`;
+      decryptionProof: `0x${string}`;
+    };
   };
   function proofArgs(p: PublicProof) {
     return {
@@ -241,8 +252,16 @@ void describe('Surplus', async function () {
     await assert.rejects(
       f.auction.write.settle([
         1n,
-        { handles: [bidHandle], cleartext: bidProof.checkSignaturesArgs.abiEncodedCleartexts, proof: forged.decryptionProof },
-        { handles: [bidderHandle], cleartext: bidderProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidderProof.checkSignaturesArgs.decryptionProof },
+        {
+          handles: [bidHandle],
+          cleartext: bidProof.checkSignaturesArgs.abiEncodedCleartexts,
+          proof: forged.decryptionProof,
+        },
+        {
+          handles: [bidderHandle],
+          cleartext: bidderProof.checkSignaturesArgs.abiEncodedCleartexts,
+          proof: bidderProof.checkSignaturesArgs.decryptionProof,
+        },
       ]),
     );
   });
@@ -251,12 +270,20 @@ void describe('Surplus', async function () {
     const f = await liquidatableFixture();
     await f.pool.write.openAuction([f.alice.account.address]);
     await bid(f, 1n, f.bob, parseUnits('10', 18));
-    const { bidHandle, bidderHandle, bidProof, bidderProof } = await revealAndSettle(f, 1n);
+    const { bidderHandle, bidProof, bidderProof } = await revealAndSettle(f, 1n);
     await assert.rejects(
       f.auction.write.settle([
         1n,
-        { handles: [zeroHash], cleartext: bidProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidProof.checkSignaturesArgs.decryptionProof },
-        { handles: [bidderHandle], cleartext: bidderProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidderProof.checkSignaturesArgs.decryptionProof },
+        {
+          handles: [zeroHash],
+          cleartext: bidProof.checkSignaturesArgs.abiEncodedCleartexts,
+          proof: bidProof.checkSignaturesArgs.decryptionProof,
+        },
+        {
+          handles: [bidderHandle],
+          cleartext: bidderProof.checkSignaturesArgs.abiEncodedCleartexts,
+          proof: bidderProof.checkSignaturesArgs.decryptionProof,
+        },
       ]),
       /wrong bid handle/,
     );
@@ -320,11 +347,19 @@ void describe('Surplus', async function () {
     const { bidProof, bidderProof } = await revealAndSettle(f, 1n);
     const args = [
       1n,
-      { handles: bidProof.checkSignaturesArgs.handlesList, cleartext: bidProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidProof.checkSignaturesArgs.decryptionProof },
-      { handles: bidderProof.checkSignaturesArgs.handlesList, cleartext: bidderProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidderProof.checkSignaturesArgs.decryptionProof },
+      {
+        handles: bidProof.checkSignaturesArgs.handlesList,
+        cleartext: bidProof.checkSignaturesArgs.abiEncodedCleartexts,
+        proof: bidProof.checkSignaturesArgs.decryptionProof,
+      },
+      {
+        handles: bidderProof.checkSignaturesArgs.handlesList,
+        cleartext: bidderProof.checkSignaturesArgs.abiEncodedCleartexts,
+        proof: bidderProof.checkSignaturesArgs.decryptionProof,
+      },
     ] as const;
-    await f.auction.write.settle(args as any);
-    await assert.rejects(f.auction.write.settle(args as any), /not closed/);
+    await f.auction.write.settle(args);
+    await assert.rejects(f.auction.write.settle(args), /not closed/);
   });
 
   void it('the borrower receives exactly the give-back share of the bonus', async function () {
@@ -332,8 +367,8 @@ void describe('Surplus', async function () {
     const { alice, bob, collateral, pool, auction } = f;
     await pool.write.openAuction([alice.account.address]);
     const opened = await auction.read.getAuction([1n]);
-    const repay = opened[1];                    // ~250 mUSD
-    const maxGiveBack = opened[2];              // ~25 mUSD (10% of repay)
+    const repay = opened[1]; // ~250 mUSD
+    const maxGiveBack = opened[2]; // ~25 mUSD (10% of repay)
     const giveBack = (maxGiveBack * 70n) / 100n; // the winning bid returns 70% of the bonus
     await bid(f, 1n, bob, giveBack);
     const { bidProof, bidderProof } = await revealAndSettle(f, 1n);
@@ -342,8 +377,16 @@ void describe('Surplus', async function () {
     const bobBefore = await collateral.read.balanceOf([bob.account.address]);
     await auction.write.settle([
       1n,
-      { handles: bidProof.checkSignaturesArgs.handlesList, cleartext: bidProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidProof.checkSignaturesArgs.decryptionProof },
-      { handles: bidderProof.checkSignaturesArgs.handlesList, cleartext: bidderProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidderProof.checkSignaturesArgs.decryptionProof },
+      {
+        handles: bidProof.checkSignaturesArgs.handlesList,
+        cleartext: bidProof.checkSignaturesArgs.abiEncodedCleartexts,
+        proof: bidProof.checkSignaturesArgs.decryptionProof,
+      },
+      {
+        handles: bidderProof.checkSignaturesArgs.handlesList,
+        cleartext: bidderProof.checkSignaturesArgs.abiEncodedCleartexts,
+        proof: bidderProof.checkSignaturesArgs.decryptionProof,
+      },
     ]);
     const price = 50n * WAD;
     const bonus = (repay * 1000n) / 10000n;
@@ -370,7 +413,10 @@ void describe('Surplus', async function () {
 
   void it('withdrawing more collateral than deposited reverts', async function () {
     const { alice, pool } = await borrowFixture();
-    await assert.rejects(pool.write.withdrawCollateral([parseUnits('20', 18)], { account: alice.account }), /too much collateral/);
+    await assert.rejects(
+      pool.write.withdrawCollateral([parseUnits('20', 18)], { account: alice.account }),
+      /too much collateral/,
+    );
   });
 
   void it('a healthy loan cannot be auctioned and a second auction on the same loan reverts', async function () {
@@ -438,7 +484,9 @@ void describe('Surplus', async function () {
     assert.equal(await auction.read.deposits([1n, bob.account.address]), repay);
     // bob revokes the approval and sends every mUSD away
     await debt.write.approve([auction.address, 0n], { account: bob.account });
-    await debt.write.transfer([carol.account.address, await debt.read.balanceOf([bob.account.address])], { account: bob.account });
+    await debt.write.transfer([carol.account.address, await debt.read.balanceOf([bob.account.address])], {
+      account: bob.account,
+    });
     const before = await collateral.read.balanceOf([alice.account.address]);
     await settleAll(f, 1n);
     assert.equal((await auction.read.getAuction([1n]))[5], true);

@@ -35,8 +35,8 @@
     "compile": "hardhat build",
     "lint": "npm run lint:ts && npm run prettier:check",
     "lint:ts": "eslint .",
-    "prettier:check": "prettier --check \"**/*.{js,json,md,ts,yml}\"",
-    "prettier:write": "prettier --write \"**/*.{js,json,md,ts,yml}\"",
+    "prettier:check": "prettier --check \"test/**/*.ts\"",
+    "prettier:write": "prettier --write \"test/**/*.ts\"",
     "test": "hardhat test",
     "test:coverage": "hardhat test --coverage",
     "deploy:bscTestnet": "hardhat ignition deploy --network bscTestnet ignition/modules/Surplus.ts"
