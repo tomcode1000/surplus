@@ -1,4 +1,4 @@
-import { countBids, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261226f';
+import { countBids, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261226g';
 
 initTheme();
 paintIcons();
@@ -185,12 +185,40 @@ function updateActionUI() {
   if (account) {
     const src = a.token === 'tslab' ? $('p-wallet-tslab') : $('p-wallet-musd');
     $('amt-bal').textContent = 'Wallet: ' + (src ? src.textContent : '·');
+    if (currentAct === 'borrow') {
+      $('amt-bal').textContent = 'You can borrow: …';
+      publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'maxBorrow', args: [account] })
+        .then((m) => { if (currentAct === 'borrow') $('amt-bal').textContent = 'You can borrow: ' + fmt(m, 18, 2) + ' mUSD'; })
+        .catch(() => {});
+    }
   }
 }
-$('max-btn').addEventListener('click', () => {
-  const a = ACTS[currentAct];
-  const src = a.token === 'tslab' ? $('p-wallet-tslab') : $('p-wallet-musd');
-  $('amt').value = (src?.textContent || '').replace(/[^0-9.]/g, '');
+// MAX: deposit/supply = wallet balance; borrow = what the pool still lets you borrow;
+// repay = the smaller of your debt and your mUSD balance.
+async function maxAmount(act) {
+  const token = ACTS[act].token === 'tslab' ? CONFIG.tslab : CONFIG.musd;
+  const bal = () => publicClient.readContract({ address: token, abi: ABIS.erc20, functionName: 'balanceOf', args: [account] });
+  if (act === 'borrow') {
+    const m = await publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'maxBorrow', args: [account] });
+    return (m * 999n) / 1000n; // a hair under the limit: interest accrues between reading and sending
+  }
+  if (act === 'repay') {
+    const [d, b] = await Promise.all([
+      publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'debtOf', args: [account] }),
+      bal(),
+    ]);
+    return d < b ? d : b;
+  }
+  return bal();
+}
+$('max-btn').addEventListener('click', async () => {
+  if (!account) { const a = ACTS[currentAct]; const src = a.token === 'tslab' ? $('p-wallet-tslab') : $('p-wallet-musd'); $('amt').value = (src?.textContent || '').replace(/[^0-9.]/g, ''); return; }
+  try {
+    const v = await maxAmount(currentAct);
+    const s = formatUnits(v, 18);
+    $('amt').value = s.includes('.') ? s.slice(0, s.indexOf('.') + 5).replace(/\.?0+$/, '') : s;
+    if (currentAct === 'borrow' && v === 0n) msg('act-msg', 'Nothing to borrow yet: deposit TSLAB first (you can borrow up to 60% of its value).', 'err');
+  } catch (e) { msg('act-msg', 'Could not read the max: ' + (e.shortMessage || e.message), 'err'); }
 });
 $('act-btn').addEventListener('click', async () => {
   if (needWallet()) return;
@@ -202,7 +230,8 @@ $('act-btn').addEventListener('click', async () => {
   try {
     const token = a.token === 'tslab' ? CONFIG.tslab : CONFIG.musd;
     const tAbi = a.token === 'tslab' ? ABIS.tslab : ABIS.erc20;
-    const allow = await publicClient.readContract({ address: token, abi: tAbi, functionName: 'allowance', args: [account, CONFIG.pool] });
+    // Borrowing sends tokens to you, so it needs no approval.
+    const allow = currentAct === 'borrow' ? amount : await publicClient.readContract({ address: token, abi: tAbi, functionName: 'allowance', args: [account, CONFIG.pool] });
     if (allow < amount) {
       msg('act-msg', 'Approving ' + a.unit + '…');
       const h1 = await wallet.writeContract({ address: token, abi: tAbi, functionName: 'approve', args: [CONFIG.pool, amount] });
