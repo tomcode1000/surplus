@@ -16,6 +16,9 @@ bash "$HERE/deploy/update.sh" "$BUNDLE"
 if [ ! -f "$APP/.env" ]; then
   printf 'BSC_TESTNET_PRIVATE_KEY=\nKEEPER_MAX_RUNS_PER_DAY=20\n' > "$APP/.env"
 fi
+# The keeper gets its own port (8787 can be taken by another app on a shared server).
+grep -q '^KEEPER_PORT=' "$APP/.env" || printf 'KEEPER_PORT=8797\n' >> "$APP/.env"
+PORT="$(grep '^KEEPER_PORT=' "$APP/.env" | cut -d= -f2)"
 chmod 600 "$APP/.env"
 
 sudo tee /etc/systemd/system/surplus-keeper.service >/dev/null <<UNIT
@@ -47,7 +50,7 @@ if ! grep -q "^$DOMAIN " /etc/caddy/Caddyfile; then
 $DOMAIN {
   encode gzip
   handle_path /keeper/* {
-    reverse_proxy 127.0.0.1:8787
+    reverse_proxy 127.0.0.1:$PORT
   }
   handle {
     root * $APP/web

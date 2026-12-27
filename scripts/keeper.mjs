@@ -4,7 +4,7 @@
 //                   escrowing the bonus in Zama's confidential cUSDC.
 //   After the 10-minute window the keeper closes the auction (only the winner's address is revealed), settles,
 //   and decrypts the borrower's encrypted cUSDC give-back with the borrower's own (demo) key.
-// Usage: node scripts/keeper.mjs   (listens on http://127.0.0.1:8787)
+// Usage: node scripts/keeper.mjs   (listens on http://127.0.0.1:8787, or KEEPER_PORT from .env)
 import http from 'node:http';
 import fs from 'node:fs';
 import { createWalletClient, createPublicClient, http as vhttp, fallback, keccak256, toHex, parseUnits, parseAbi } from 'viem';
@@ -16,6 +16,7 @@ import { bscTestnet as fhevmBscTestnet, sepolia as fhevmSepolia } from '@fhevm/s
 const env = Object.fromEntries(fs.readFileSync('.env', 'utf8').split(/\r?\n/).filter(Boolean).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
 const transport = fallback([vhttp('https://97.rpc.thirdweb.com', { timeout: 30_000 }), vhttp('https://bsc-testnet-rpc.publicnode.com', { timeout: 30_000 })], { retryCount: 6, retryDelay: 1500 });
 const publicClient = createPublicClient({ chain: bscTestnet, transport });
+const PORT = Number(env.KEEPER_PORT || 8787);
 const GAS = 50_000_000n;
 const WAD = 10n ** 18n;
 const depFile = fs.readdirSync('docs/runs').filter((f) => f.endsWith('-deploy-venus.json')).sort().pop();
@@ -226,4 +227,4 @@ http.createServer((req, res) => {
   }
   if (req.url === '/status') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ fhevmReady, ...last })); return; }
   res.writeHead(404); res.end('not found');
-}).listen(8787, '127.0.0.1', () => console.log('keeper on http://127.0.0.1:8787'));
+}).listen(PORT, '127.0.0.1', () => console.log(`keeper on http://127.0.0.1:${PORT}`));
