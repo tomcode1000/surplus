@@ -2,6 +2,10 @@
 
 **Get liquidated. Keep the surplus.**
 
+[![Live demo](https://img.shields.io/badge/live_demo-surplus.quorumhq.xyz-F0B90B)](https://surplus.quorumhq.xyz) [![BSC testnet](https://img.shields.io/badge/network-BSC_testnet_(97)-F0B90B)](https://testnet.bscscan.com/address/0x9745C991B6A09Bc625551350B0e082391d15d5F8) [![Zama FHE](https://img.shields.io/badge/encryption-Zama_FHE-FFD208)](https://docs.zama.ai/protocol)
+
+**Live app: https://surplus.quorumhq.xyz**. Open the app and press "Run the demo" to watch a full liquidation on BSC testnet: real transactions, encrypted bids, no wallet needed.
+
 Surplus is a lending market on BNB Chain where a liquidation is a **sealed-bid auction**. When your loan goes underwater, liquidators don't race each other for your collateral and the bonus on top. Each one sends an **encrypted bid**: how much of the bonus they will give back to you. The contract compares the bids with Zama's FHE while they stay encrypted, reveals only the winner's address, and **the give-back lands in your wallet in Zama's confidential cUSDC**, as an amount only you and the winner can read. No bid amount is ever made public, the winning one included.
 
 **What that looks like:** on 27 December, Alice borrowed 2,000 mUSD against 10 of Venus's testnet TSLAB tokens. The price fell from $400 to $240 and her loan became liquidatable. Two liquidators sent sealed bids: Bob offered to give back 40 and Carol 70, and nobody could read either bid. At close the contract revealed only Carol's address. At settlement Carol's locked deposit repaid $1,000 of Alice's debt, and **Alice was paid 70 cUSDC** from Carol's escrow ([settle transaction](https://testnet.bscscan.com/tx/0x682c3bac163cadf119fc67325b2038250c1381e3abf33b38a11fd515ed2995ea)). On chain that payment is an encrypted handle: Alice decrypts it to 70 with her own key, while Bob and a public decryption are refused. On Venus today Alice would have got nothing back: the $100 bonus is split between the fastest bot and the protocol.
@@ -196,7 +200,7 @@ The app is static files in `web/`:
 
 ```bash
 python -m http.server 8766 --directory web   # then open http://127.0.0.1:8766
-node scripts/keeper.mjs                      # optional: powers the "Run the demo" button (port 8787)
+node scripts/keeper.mjs                      # optional: powers the "Run the demo" button (port 8787, or KEEPER_PORT in .env)
 ```
 
 To host it on an Ubuntu server that runs Caddy: `bash deploy/make-bundle.sh` builds `dist/surplus-deploy.tgz` (no keys inside); on the server, `bash server-setup.sh <domain>` serves the site, runs the keeper as a service behind `/keeper`, and caps public demo runs per day (`KEEPER_MAX_RUNS_PER_DAY`). Later updates: `bash /opt/surplus/deploy/update.sh`.
