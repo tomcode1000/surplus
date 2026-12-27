@@ -35,8 +35,19 @@ const derive = (name) => privateKeyToAccount(keccak256(toHex(`surplus-${name}-${
 const bob = derive('demo-bob'), carol = derive('demo-carol');
 const walletOf = (a) => createWalletClient({ account: a, chain: bscTestnet, transport });
 
+// Public RPCs sometimes fail to create a transaction (a lagging node returns a stale nonce, or times out).
+// Those are retried; a contract revert is not.
 async function send(account, address, abi_, functionName, args) {
-  const h = await walletOf(account).writeContract({ address, abi: abi_, functionName, args, gasPrice: GAS });
+  let h;
+  for (let attempt = 1; ; attempt++) {
+    try { h = await walletOf(account).writeContract({ address, abi: abi_, functionName, args, gasPrice: GAS }); break; }
+    catch (e) {
+      const reverted = e.walk?.((x) => x?.name === 'ContractFunctionRevertedError');
+      console.error(`${functionName} attempt ${attempt}:`, e.shortMessage || e.message, e.details || '');
+      if (reverted || attempt >= 4) throw e;
+      await new Promise((r) => setTimeout(r, 4000 * attempt));
+    }
+  }
   const r = await publicClient.waitForTransactionReceipt({ hash: h, timeout: 180_000 });
   if (r.status !== 'success') throw new Error(`${functionName} reverted: ${h}`);
   return h;
