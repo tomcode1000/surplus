@@ -50,27 +50,27 @@ const fhevm = createFhevmClient({ publicClient, chain: fhevmBscTestnet, options:
 const t = Date.now();
 await fhevm.ready;
 console.log('fhevm ready after', (Date.now() - t) / 1000, 's');
-const bidProof = await fhevm.decryptPublicValuesWithSignatures({ encryptedValues: [bidHandle] });
+// Only the winner's address is publicly decryptable; the winning give-back stays encrypted.
 const bidderProof = await fhevm.decryptPublicValuesWithSignatures({ encryptedValues: [bidderHandle] });
-console.log('revealed winning bid', bidProof.clearValues[0].toString(), 'winner', bidderProof.clearValues[0]);
+console.log('revealed winner', bidderProof.clearValues[0]);
 
 hash = await wallet.writeContract({
   address: AUCTION, abi: ABIS.auction, functionName: 'settle', args: [
     id,
-    { handles: bidProof.checkSignaturesArgs.handlesList, cleartext: bidProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidProof.checkSignaturesArgs.decryptionProof },
     { handles: bidderProof.checkSignaturesArgs.handlesList, cleartext: bidderProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidderProof.checkSignaturesArgs.decryptionProof },
   ], gasPrice: GASSPRICE,
 });
 const rc = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
 console.log('settle:', hash, 'status', rc.status);
-// The losing bidder takes its locked deposit back (the winner's deposit paid the debt).
+// Everyone takes back what is still locked: the loser its deposit and cUSDC escrow, the winner its unpaid escrow.
 const { keccak256, toHex } = await import('viem');
 // same derivation as scripts/run-venus.mjs
 const derive = (name) => privateKeyToAccount(keccak256(toHex(`surplus-demo-${name}-${env.BSC_TESTNET_PRIVATE_KEY.slice(2, 18)}`)));
 const withdrawTxs = {};
 for (const [name, acct] of [['bob', derive('bob')], ['carol', derive('carol')]]) {
   const d = await read(AUCTION, ABIS.auction, 'deposits', [id, acct.address]);
-  if (d > 0n) {
+  const e = await read(AUCTION, ABIS.auction, 'hasEscrow', [id, acct.address]);
+  if (d > 0n || e) {
     const w = createWalletClient({ account: acct, chain: bscTestnet, transport });
     const h = await w.writeContract({ address: AUCTION, abi: ABIS.auction, functionName: 'withdrawDeposit', args: [id], gasPrice: GASSPRICE });
     await publicClient.waitForTransactionReceipt({ hash: h, timeout: 180_000 });
@@ -81,7 +81,7 @@ for (const [name, acct] of [['bob', derive('bob')], ['carol', derive('carol')]])
 
 const settled = await read(AUCTION, ABIS.auction, 'getAuction', [id]);
 const result = {
-  winner: settled[9], winningBid: settled[10].toString(),
+  winner: settled[9], giveBackHandle: settled[10],
   aliceDebtAfter: (await read(POOL, ABIS.pool, 'debtOf', ['0x26DaC2eC5D4AA21dC01Cd5C56dA40705565058FB'])).toString(),
   aliceCollateralAfter: (await read(TSLAB, ABIS.token, 'balanceOf', ['0x26DaC2eC5D4AA21dC01Cd5C56dA40705565058FB'])).toString(),
   carolCollateralAfter: (await read(TSLAB, ABIS.token, 'balanceOf', ['0x768383850212058Fa4eA2743c8cfcf6D453eefFA'])).toString(),

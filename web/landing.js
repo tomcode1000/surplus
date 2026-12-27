@@ -1,4 +1,4 @@
-import { countBids, CONFIG, ABIS, publicClient, fmt, fmtUsd, short, initTheme, paintIcons, ICONS } from './shared.js?v=20261226h';
+import { countBids, CONFIG, ABIS, publicClient, fmt, fmtUsd, short, initTheme, paintIcons, ICONS } from './shared.js?v=20261227c';
 
 initTheme();
 paintIcons();
@@ -26,10 +26,13 @@ function stateOf(a) {
 }
 
 function paint(d) {
-  const [, repay, maxGiveBack, , closed, settled, anyBid, , , winner, winningBid] = d.auction;
+  const [, repay, maxGiveBack, , closed, settled, anyBid, , , winner] = d.auction;
   const st = stateOf(d.auction);
-  const pct = maxGiveBack > 0n ? Math.round(Number((winningBid * 10000n) / maxGiveBack) / 100) : 0;
-  const keepText = settled ? fmt(winningBid) + ' mUSD (' + pct + '% of the bonus)' : (closed ? 'revealed' : 'hidden');
+  // The give-back is encrypted on chain. The run record holds what Alice decrypted with her own key.
+  const demo = CONFIG.demoRun || null;
+  const got = demo ? Number(demo.aliceDecrypted) : 0;
+  const pct = demo && maxGiveBack > 0n ? Math.round((got * 1e18 / Number(maxGiveBack)) * 100) : 0;
+  const keepText = settled ? (demo ? got + ' cUSDC (' + pct + '% of the bonus)' : 'paid, encrypted') : (closed ? 'winner revealed' : 'hidden');
   $('hero-keep').textContent = keepText;
   if ($('hero-keep-2')) $('hero-keep-2').textContent = keepText;
   $('s-supplied').textContent = fmtUsd(d.supplied);
@@ -42,7 +45,7 @@ function paint(d) {
   $('side-state').innerHTML = '<i></i>' + st;
   $('side-repay').textContent = fmt(repay, 18, 0) + ' mUSD';
   $('side-repay-chip').textContent = fmt(repay, 18, 0);
-  $('side-max').textContent = fmt(maxGiveBack, 18, 0) + ' mUSD';
+  $('side-max').textContent = fmt(maxGiveBack, 18, 0) + ' cUSDC';
   $('side-bids').textContent = anyBid ? 'sealed' : '0';
   if (anyBid) countBids(1n, d.auction[3]).then((n) => { if (n) $('side-bids').textContent = n + ' sealed'; });
 
@@ -57,10 +60,10 @@ function paint(d) {
       <span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></span>
     </div>`;
   if (settled) {
-    rows.push(row('C', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Carol', winner, `<b>${fmt(winningBid, 18, 2)} mUSD</b> (${pct}% of bonus)`, 'yes, winner after close', '<span class="chip"><i style="background:var(--good)"></i>Won</span>'));
+    rows.push(row('C', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Carol', winner, 'encrypted', `only Alice and Carol: <b>${got} cUSDC</b> to Alice`, '<span class="chip"><i style="background:var(--good)"></i>Won</span>'));
     rows.push(row('B', '#2a2a2e', 'Bob', CONFIG.bob, 'encrypted', '<b>never</b>: not stored, not decryptable', '<span class="chip">Lost</span>'));
   } else if (closed) {
-    rows.push(row('?', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Winner (revealed)', CONFIG.carol, 'revealed at close', 'yes, winner only', '<span class="chip"><i style="background:var(--warn)"></i>Settle pending</span>'));
+    rows.push(row('?', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Winner (address revealed)', CONFIG.carol, 'encrypted', 'address only, amount stays sealed', '<span class="chip"><i style="background:var(--warn)"></i>Settle pending</span>'));
     rows.push(row('B', '#2a2a2e', 'Bob', CONFIG.bob, 'encrypted', '<b>never</b>: not stored, not decryptable', '<span class="chip">Sealed</span>'));
   } else {
     rows.push(row('B', 'linear-gradient(135deg,#2470ff,#8b5cf6)', 'Bob', CONFIG.bob, 'encrypted', 'no, sealed', `<span class="chip"><i style="background:var(--warn)"></i>${anyBid ? 'Bid in' : 'Waiting'}</span>`));

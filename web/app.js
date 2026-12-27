@@ -1,4 +1,4 @@
-import { countBids, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261226h';
+import { countBids, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261227c';
 
 initTheme();
 paintIcons();
@@ -92,12 +92,14 @@ function paintAuction(a) {
   lastAuction = a;
   if ($('a-title')) $('a-title').textContent = 'Auction #' + auctionId;
   if ($('a-borrower')) $('a-borrower').textContent = 'Borrower ' + short(a[0]);
-  const [, repay, maxGiveBack, deadline, closed, settled, anyBid, bidH, winH, winner, winningBid] = a;
+  const [, repay, maxGiveBack, deadline, closed, settled, anyBid, bidH, winH, winner, giveBackH] = a;
+  const ZERO = '0x' + '0'.repeat(64);
+  const paid = settled && giveBackH && giveBackH !== ZERO;
   $('a-state').textContent = auctionState(a);
   $('a-repay-big').textContent = fmt(repay, 18, 0) + ' mUSD';
   $('a-repay').textContent = fmt(repay, 18, 2) + ' mUSD · 50% close factor';
-  $('a-max-big').textContent = fmt(maxGiveBack, 18, 0) + ' mUSD';
-  $('a-max').textContent = fmt(maxGiveBack, 18, 2) + ' mUSD · 10% bonus';
+  $('a-max-big').textContent = fmt(maxGiveBack, 18, 0) + ' cUSDC';
+  $('a-max').textContent = fmt(maxGiveBack, 18, 2) + ' cUSDC · 10% bonus, paid in cUSDC';
   const cached = bidCounts.get(String(auctionId));
   $('a-bids').textContent = !anyBid ? '0' : cached ? cached + ' sealed' : 'sealed';
   // once bidding has ended the count cannot change, so count once and keep it
@@ -110,11 +112,12 @@ function paintAuction(a) {
   $('a-bidh').textContent = bidH ? bidH.slice(0, 14) + '…' : '·';
   $('a-win').textContent = winH ? winH.slice(0, 14) + '…' : '·';
   $('a-winner').textContent = settled ? short(winner) : (closed ? 'revealed, settle pending' : 'hidden');
-  $('a-winning').textContent = settled ? fmt(winningBid, 18, 2) + ' mUSD' : '·';
-  const pct = maxGiveBack > 0n ? Math.round(Number((winningBid * 10000n) / maxGiveBack) / 100) : 0;
-  $('a-keep').textContent = settled ? fmt(winningBid, 18, 2) + ' mUSD (' + pct + '% of the bonus)' : '·';
+  $('a-winning').textContent = paid ? 'encrypted (handle ' + giveBackH.slice(0, 10) + '…)' : (settled ? 'none paid' : 'sealed');
+  const demo = CONFIG.demoRun && String(CONFIG.demoRun.auctionId) === String(auctionId) ? CONFIG.demoRun : null;
+  $('a-keep').textContent = paid ? (demo ? demo.aliceDecrypted + ' cUSDC, decrypted by ' + demo.borrowerName + ' (' + Math.round((Number(demo.aliceDecrypted) * 1e18 / Number(maxGiveBack)) * 100) + '% of the bonus)' : 'paid in cUSDC, readable only by the borrower and the winner') : '·';
+  if ($('decrypt-btn')) $('decrypt-btn').disabled = !paid;
   if ($('a-losing')) $('a-losing').textContent = closed || settled ? 'never revealed' : 'sealed';
-  $('bid-max').textContent = fmt(maxGiveBack, 18, 2) + ' mUSD';
+  $('bid-max').textContent = fmt(maxGiveBack / 10n ** 12n, 6, 2) + ' cUSDC';
   $('close-btn').disabled = !(anyBid && !closed && !settled && Math.floor(Date.now() / 1000) >= Number(deadline));
   $('cancel-btn').disabled = !(!anyBid && !closed && !settled && Math.floor(Date.now() / 1000) >= Number(deadline));
   $('close-btn').onclick = () => doTx('close', [auctionId], 'close');
@@ -131,9 +134,12 @@ async function paintDeposit(settled) {
   if (!$('a-deposit')) return;
   if (!account) { $('a-deposit').textContent = 'connect a wallet'; $('withdraw-btn').disabled = true; return; }
   try {
-    const d = await publicClient.readContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'deposits', args: [auctionId, account] });
-    $('a-deposit').textContent = fmt(d, 18, 2) + ' mUSD';
-    $('withdraw-btn').disabled = !(settled && d > 0n);
+    const [d, escrow] = await Promise.all([
+      publicClient.readContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'deposits', args: [auctionId, account] }),
+      publicClient.readContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'hasEscrow', args: [auctionId, account] }),
+    ]);
+    $('a-deposit').textContent = fmt(d, 18, 2) + ' mUSD' + (escrow ? ' + cUSDC escrow (encrypted)' : '');
+    $('withdraw-btn').disabled = !(settled && (d > 0n || escrow));
     $('withdraw-btn').onclick = () => doTx('withdrawDeposit', [auctionId], 'withdrawDeposit');
   } catch { $('a-deposit').textContent = '·'; $('withdraw-btn').disabled = true; }
 }
@@ -147,6 +153,14 @@ async function ensureAuctionAllowance(amount, msgId) {
   const h = await walletFor(account).writeContract({ address: CONFIG.musd, abi: ABIS.erc20, functionName: 'approve', args: [CONFIG.auction, amount] });
   await publicClient.waitForTransactionReceipt({ hash: h });
 }
+// The give-back is escrowed in Zama's cUSDC: the auction must be an operator of the bidder's cUSDC.
+async function ensureCusdcOperator(msgId) {
+  const ok = await publicClient.readContract({ address: CONFIG.cusdc, abi: ABIS.cusdc, functionName: 'isOperator', args: [account, CONFIG.auction] });
+  if (ok) return;
+  msg(msgId, 'Letting the auction escrow your cUSDC (one time)…');
+  const h = await walletFor(account).writeContract({ address: CONFIG.cusdc, abi: ABIS.cusdc, functionName: 'setOperator', args: [CONFIG.auction, 2 ** 47] });
+  await publicClient.waitForTransactionReceipt({ hash: h });
+}
 async function approveThen(amount, fn, label) {
   if (needWallet()) return;
   try { await ensureAuctionAllowance(amount, 'a-msg'); } catch (e) { msg('a-msg', (e.shortMessage || e.message || String(e)).slice(0, 200), 'err'); return; }
@@ -158,10 +172,10 @@ function updateBidUI(a) {
   $('bid-btn').disabled = !account || !open;
   $('bid-btn').textContent = !account ? 'Connect a wallet to bid' : (open ? 'Encrypt and submit sealed bid' : 'Bidding closed');
   const amt = Number($('bid-amt').value || 0);
-  $('bid-keep').textContent = amt > 0 ? (Number(formatUnits(maxGiveBack, 18)) - amt).toFixed(2) + ' mUSD' : '·';
+  $('bid-keep').textContent = amt > 0 ? Math.max(0, Number(formatUnits(maxGiveBack, 18)) - amt).toFixed(2) + ' cUSDC' : '·';
 }
 $('bid-amt').addEventListener('input', () => lastAuction && updateBidUI(lastAuction));
-if ($('bid-max-btn')) $('bid-max-btn').addEventListener('click', () => { if (lastAuction) { $('bid-amt').value = formatUnits(lastAuction[2], 18); updateBidUI(lastAuction); } });
+if ($('bid-max-btn')) $('bid-max-btn').addEventListener('click', () => { if (lastAuction) { $('bid-amt').value = formatUnits(lastAuction[2] / 10n ** 12n, 6); updateBidUI(lastAuction); } });
 
 // ── market actions ───────────────────────────────────────
 const ACTS = {
@@ -280,6 +294,23 @@ $('faucet-btn').addEventListener('click', async () => {
     await refresh();
   } catch (e) { msg('act-msg', (e.shortMessage || e.message || String(e)).slice(0, 200), 'err'); }
 });
+if ($('cusdc-btn')) $('cusdc-btn').addEventListener('click', async () => {
+  if (needWallet()) return;
+  try {
+    const wallet = walletFor(account);
+    const amount = parseUnits('200', 6);
+    msg('bid-msg', 'Minting 200 test USDC (Zama USDCMock)…');
+    let h = await wallet.writeContract({ address: CONFIG.usdc, abi: ABIS.erc20, functionName: 'mint', args: [account, amount] });
+    await publicClient.waitForTransactionReceipt({ hash: h });
+    msg('bid-msg', 'Approving the cUSDC wrapper…');
+    h = await wallet.writeContract({ address: CONFIG.usdc, abi: ABIS.erc20, functionName: 'approve', args: [CONFIG.cusdc, amount] });
+    await publicClient.waitForTransactionReceipt({ hash: h });
+    msg('bid-msg', 'Wrapping into confidential cUSDC…');
+    h = await wallet.writeContract({ address: CONFIG.cusdc, abi: ABIS.cusdc, functionName: 'wrap', args: [account, amount] });
+    await publicClient.waitForTransactionReceipt({ hash: h });
+    msg('bid-msg', 'You hold 200 more cUSDC. Its balance is encrypted: only you can read it.', 'ok');
+  } catch (e) { msg('bid-msg', (e.shortMessage || e.message || String(e)).slice(0, 200), 'err'); }
+});
 $('mint-btn').addEventListener('click', async () => {
   if (needWallet()) return;
   try {
@@ -296,19 +327,14 @@ $('bid-btn').addEventListener('click', async () => {
   if (needWallet()) return;
   const val = $('bid-amt').value.trim();
   if (!val || Number(val) <= 0) { msg('bid-msg', 'Enter a give-back amount.', 'err'); return; }
-  const giveBack = parseUnits(val, 18);
+  const giveBack = parseUnits(val, 6); // cUSDC units
   try {
     if (lastAuction) await ensureAuctionAllowance(lastAuction[1], 'bid-msg');
+    await ensureCusdcOperator('bid-msg');
     msg('bid-msg', 'Loading Zama FHEVM SDK in your browser (first time can take a minute)…');
-    const { createFhevmClient, setFhevmRuntimeConfig, hasFhevmRuntimeConfig } = await import('https://esm.sh/@fhevm/sdk@0.14.9/viem');
-    const { bscTestnet: fhevmBscTestnet, sepolia: fhevmSepolia } = await import('https://esm.sh/@fhevm/sdk@0.14.9/chains');
-    const { createPublicClient, http } = await import('https://esm.sh/viem@2.45.3');
-    if (!hasFhevmRuntimeConfig()) setFhevmRuntimeConfig({});
-    const sep = createPublicClient({ transport: http('https://ethereum-sepolia-rpc.publicnode.com') });
-    const fhevm = createFhevmClient({ publicClient, chain: fhevmBscTestnet, options: { keyVerification: { chain: fhevmSepolia, client: sep } } });
-    await fhevm.ready;
+    const fhevm = await loadFhevm();
     msg('bid-msg', 'Encrypting your bid…');
-    const { encryptedValues, inputProof } = await fhevm.encryptValues({ values: [{ type: 'euint128', value: giveBack }], contractAddress: CONFIG.auction, userAddress: account });
+    const { encryptedValues, inputProof } = await fhevm.encryptValues({ values: [{ type: 'euint64', value: giveBack }], contractAddress: CONFIG.auction, userAddress: account });
     const wallet = walletFor(account);
     msg('bid-msg', 'Submitting encrypted bid…');
     const h = await wallet.writeContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'submitBid', args: [auctionId, encryptedValues[0], inputProof] });
@@ -316,6 +342,46 @@ $('bid-btn').addEventListener('click', async () => {
     msg('bid-msg', r.status === 'success' ? 'Sealed bid submitted. Nobody can read it. tx ' + h.slice(0, 12) + '…' : 'Bid failed', r.status === 'success' ? 'ok' : 'err');
     await refresh();
   } catch (e) { msg('bid-msg', (e.shortMessage || e.message || String(e)).slice(0, 240), 'err'); }
+});
+
+// Zama's FHEVM SDK, loaded once in the browser.
+let fhevmClient = null;
+async function loadFhevm() {
+  if (fhevmClient) return fhevmClient;
+  const { createFhevmClient, setFhevmRuntimeConfig, hasFhevmRuntimeConfig } = await import('https://esm.sh/@fhevm/sdk@0.14.9/viem');
+  const { bscTestnet: fhevmBscTestnet, sepolia: fhevmSepolia } = await import('https://esm.sh/@fhevm/sdk@0.14.9/chains');
+  const { createPublicClient, http } = await import('https://esm.sh/viem@2.45.3');
+  if (!hasFhevmRuntimeConfig()) setFhevmRuntimeConfig({});
+  const sep = createPublicClient({ transport: http('https://ethereum-sepolia-rpc.publicnode.com') });
+  const c = createFhevmClient({ publicClient, chain: fhevmBscTestnet, options: { keyVerification: { chain: fhevmSepolia, client: sep } } });
+  await c.ready;
+  fhevmClient = c;
+  return c;
+}
+
+// Decrypt the give-back with your own wallet: works only for the borrower and the winner.
+if ($('decrypt-btn')) $('decrypt-btn').addEventListener('click', async () => {
+  if (needWallet() || !lastAuction) return;
+  try {
+    msg('a-msg', 'Loading Zama FHEVM SDK…');
+    const fhevm = await loadFhevm();
+    const transportKeyPair = await fhevm.generateTransportKeyPair();
+    msg('a-msg', 'Sign the decryption permit in your wallet (no transaction, no gas)…');
+    const signedPermit = await fhevm.signDecryptionPermit({
+      contractAddresses: [CONFIG.auction],
+      // dated by the chain, not this computer's clock: Zama's relayer refuses a permit that starts in the future
+      startTimestamp: Number((await publicClient.getBlock()).timestamp) - 120,
+      durationSeconds: 86400,
+      signerAddress: account,
+      signer: walletFor(account),
+      transportKeyPair,
+    });
+    msg('a-msg', 'Asking Zama\'s KMS to re-encrypt it for your key…');
+    const [v] = await fhevm.decryptValues({ encryptedValues: [lastAuction[10]], contractAddress: CONFIG.auction, transportKeyPair, signedPermit });
+    msg('a-msg', 'Decrypted with your key: ' + fmt(BigInt(v.value), 6, 2) + ' cUSDC. Nobody else can see this number.', 'ok');
+  } catch (e) {
+    msg('a-msg', 'Not readable with this wallet. Only the borrower and the winner can decrypt it. (' + (e.shortMessage || e.message || String(e)).slice(0, 120) + ')', 'err');
+  }
 });
 
 async function doTx(fn, args, label) {
@@ -357,16 +423,18 @@ if (demoBtn) {
 
 // ── verify list ──────────────────────────────────────────
 const TXS = [
-  ['Alice takes 10 TSLAB from Venus faucet', '0x43be06e64787fef5e3c043a992404d322d7dac18c1df79426f4e0dac4bfb06f1'],
-  ['Alice deposits 10 TSLAB collateral', '0xf86ac4366f94ceab0752e8e2a21a799b419f3e6369eeeff61f96ae7965235e3c'],
-  ['Alice borrows 2,000 mUSD', '0x0035ee0cf7f8a6a14e8081bb1360baabd3c7f9cd5c28f4730b3f1c8710ea6615'],
-  ['Price falls 40% ($400 → $240, demo drill)', '0xe8b65fad42c231c25b2d7ab9af4ef9e9b57c1d4c136456ee9eb86e341862afac'],
-  ['openAuction(Alice)', '0x36ef6206a7bf86315029c7a67d3ac246142279c0c586f3fc1adce2cfc8f36566'],
-  ["Bob's sealed bid (encrypted)", '0xca0db950fd681ae83e4278969cff3d83a69a26e52b3db762ce10272ede0026e2'],
-  ["Carol's sealed bid (encrypted)", '0x1a1f9ce94a6b25e3c48147ab75d4a4278770f05719947bb92ef1b601c7e8d5d0'],
-  ['close: only the winner becomes public', '0x080b45c623baa2da4e8e83da2c4a7b166d27c0afb0aa089ac6392aec2f2bbca1'],
-  ['settle: Alice gets the 70 mUSD give-back', '0x0d1644daf2a92d0471a5cce5f96620f17af2838a947dd52ed2e0c4fe8d968573'],
-  ["Bob takes his deposit back (lost)", '0x15c85c1fe21131c0970cc744abd6f4d8919d4f798902358f74d8c928bd5034bd'],
+  ["Alice takes 10 TSLAB from Venus faucet", '0x98690cfd0dc8332895300b671fa8c7cb880b127520031cd9d4b6c63cf7d2936c'],
+  ["Alice deposits 10 TSLAB collateral", '0xbff994909d54c72a6ed64565ae057c7291f86271d1f87faa3c9f2c6565ea65e3'],
+  ["Alice borrows 2,000 mUSD", '0x0b7e408902d03268203cd23161ab66fa1b50aebc9293631004cbe79a1c77c99d'],
+  ["Price falls 40% ($400 \u2192 $240, demo drill)", '0xd5dd6593cbeaf46630e4478cefd48f59f9a5c1689c73453855cfad1cd99c012d'],
+  ["openAuction(Alice)", '0x70a5b290f2a32155b7adc179eeb6c809d38157010d24afa4573e31e2ed56ddaa'],
+  ["Bob wraps USDC into Zama's confidential cUSDC", '0xb493cfeac8e80b4d821fe28e1fcc32e598f8df9bbb6f7db85243bd58e344c928'],
+  ["Bob's sealed bid (encrypted; escrows the bonus in cUSDC)", '0xbf54c9711cb831e8fe621ac8dce249b8489e8544a928369144970cfccf4606d7'],
+  ["Carol's sealed bid (encrypted; escrows the bonus in cUSDC)", '0xe0be85f439f034bdb0dab09d0bafc1d16de0d4aa938547b4823e650734b327d9'],
+  ["close: only the winner's address becomes public", '0xf79b50b1d79e3164f993a1979ee51bf00d5b59cd5f9ab711ae5638ba710b67ae'],
+  ["settle: Alice is paid the give-back in cUSDC, amount encrypted", '0x682c3bac163cadf119fc67325b2038250c1381e3abf33b38a11fd515ed2995ea'],
+  ["Bob takes back his deposit and cUSDC escrow (lost)", '0xc2e45879b199fa36c06755afc931c6b0726ccae95d620f0aed81457b015900c2'],
+  ["Carol takes back the escrow she did not pay to Alice", '0xd14b4c8187a4c26c0a7ff85006ad4e96589148e92572be60ccf76e263d8d8ee0'],
 ];
 $('tx-body').innerHTML = TXS.map(([l, h]) => `<div class="tx-row"><span>${l}</span><a target="_blank" rel="noreferrer" href="${txLink(h)}">${h.slice(0, 22)}…</a></div>`).join('');
 

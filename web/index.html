@@ -7,7 +7,7 @@
   <meta name="description" content="Surplus is a lending market on BNB Chain where liquidations are sealed-bid auctions. Liquidators bid blind. The borrower keeps the surplus." />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="design/logo/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css?v=20261226h" />
+  <link rel="stylesheet" href="style.css?v=20261227c" />
 </head>
 <body>
   <header class="nav">
@@ -68,9 +68,9 @@
           <span class="flow-arrow">→</span>
           <div class="flow-step"><span class="tok" data-icon="zama" style="width:30px;height:30px"></span><div><b>FHE compares</b><small>FHE.gt + FHE.select on ciphertext</small></div></div>
           <span class="flow-arrow">→</span>
-          <div class="flow-step"><span class="tok" data-icon="shield" style="background:#0f9d6b;width:30px;height:30px"></span><div><b>Winner revealed</b><small>only the winning bid + address</small></div></div>
+          <div class="flow-step"><span class="tok" data-icon="shield" style="background:#0f9d6b;width:30px;height:30px"></span><div><b>Winner revealed</b><small>only the address, never an amount</small></div></div>
           <span class="flow-arrow">→</span>
-          <div class="flow-step"><span class="tok" data-icon="coin" style="background:#2470ff;width:30px;height:30px"></span><div><b>You keep the surplus</b><small>the give-back lands in your wallet</small></div></div>
+          <div class="flow-step"><span class="tok" data-icon="coin" style="background:#2470ff;width:30px;height:30px"></span><div><b>You keep the surplus</b><small>paid in cUSDC only you can read</small></div></div>
         </div>
         <p class="flow-note"><span data-icon="zama"></span><span>Powered by <b>Zama FHE</b>: the contract compares the bids while they stay encrypted, so no one, not even the contract, ever sees a losing bid.</span></p>
       </div>
@@ -90,7 +90,7 @@
       <div class="sec-h">
         <div>
           <h2>The live auction</h2>
-          <p>Auction 1 on BNB Chain testnet. Alice's loan was liquidated after the price drill; two encrypted bids were submitted; only the winner is revealed.</p>
+          <p>Auction 1 on BNB Chain testnet. Alice's loan was liquidated after the price drill; two encrypted bids were submitted; only the winner's address is revealed, and the give-back is paid in encrypted cUSDC.</p>
         </div>
         <a class="btn btn-outline btn-sm" href="app.html#auction">Open in the app</a>
       </div>
@@ -106,7 +106,7 @@
       <div class="grid3">
         <div class="panel"><div class="num">1</div><h3>Borrow like normal</h3><p>Deposit tokenized stock and borrow mUSD. Same limits Venus sets for TSLAB: <b>60% max LTV</b>, liquidated past <b>70%</b>, <b>10% bonus</b>.</p></div>
         <div class="panel"><div class="num">2</div><h3>Liquidators bid blind</h3><p>If the price drops, the liquidation is an auction. Each liquidator sends an <b>encrypted</b> bid: how much of the bonus they'll give back. Nobody sees a bid. Not the borrower, not the other bots, not us.</p></div>
-        <div class="panel"><div class="num">3</div><h3>You keep the surplus</h3><p>The best bid wins and only the winner is revealed. They repay the debt and take the collateral minus the give-back. The give-back lands in your wallet.</p></div>
+        <div class="panel"><div class="num">3</div><h3>You keep the surplus</h3><p>The best bid wins and only the winner's address is revealed. They repay the debt and take the collateral, and their escrow pays your give-back in Zama's confidential cUSDC. Only you and the winner can read the amount.</p></div>
       </div>
     </section>
 
@@ -117,7 +117,7 @@
         <div class="panel">
           <div class="quote">Why a borrower would use it</div>
           <p>On a public lending market, the moment your health factor drops below 1 you are going to be liquidated. The only question is who gets the bonus. Today the fastest bot takes all of it.</p>
-          <p style="margin-top:10px">In Surplus the bonus is bid back to you. On a $2,000 debt (50% close factor = $1,000 repaid, 10% bonus = $100), every liquidator sends a sealed bid of how much to give back. If the best of them is $70, it wins and <b>$70 of your collateral comes back to you</b> instead of going to a bot. The more liquidators bid, the closer you get to the full $100.</p>
+          <p style="margin-top:10px">In Surplus the bonus is bid back to you. On a $2,000 debt (50% close factor = $1,000 repaid, 10% bonus = $100), every liquidator sends a sealed bid of how much to give back. If the best of them is $70, it wins and <b>$70 comes back to you</b> instead of going to a bot, paid in Zama's confidential cUSDC so nobody but you and the winner can read the amount. The more liquidators bid, the closer you get to the full $100.</p>
           <div class="eg"><span class="m">Today: the bot and the protocol split the bonus</span><span>you get $0</span><span class="m">Surplus: best sealed bid gives back $70</span><span class="good">you get $70</span></div>
         </div>
         <div class="panel">
@@ -153,6 +153,7 @@
             <span class="m">The current best bid</span><span>FHE.gt + FHE.select on ciphertext</span>
             <span class="m">The winner's address</span><span>hidden until close (eaddress select)</span>
             <span class="m">Losing bids</span><span>forever: never stored, no decrypt path</span>
+            <span class="m">The winning bid, too</span><span>paid to you in cUSDC; only you and the winner can decrypt it</span>
           </div>
         </div>
         <div class="panel">
@@ -160,14 +161,14 @@
           <div class="eg" style="border-top:0;padding-top:0;margin-top:0">
             <span class="m">That an auction exists</span><span>the loan is liquidatable either way</span>
             <span class="m">Collateral and debt</span><span>the pool is public</span>
-            <span class="m">The winning bid + winner</span><span>after close, via Zama's KMS</span>
-            <span class="m">The borrower's surplus</span><span>the point of the product</span>
+            <span class="m">The winner's address</span><span>after close, via Zama's KMS</span>
+            <span class="m">That the borrower was paid</span><span>an encrypted cUSDC transfer, amount hidden</span>
           </div>
         </div>
       </div>
       <div class="panel" style="margin-top:14px">
         <div class="quote">Why the bids must be sealed</div>
-        <p>If bids were public, liquidators would see each other and outbid by a cent, and the borrower would get back almost nothing, and it would be the same gas race as today. Surplus compares bids on ciphertext with Zama's FHE and reveals only the winner, so every liquidator bids their true best give-back. Without FHE you would need a trusted auctioneer holding sealed bids off-chain; the contract replaces that party.</p>
+        <p>If bids were public, liquidators would see each other and outbid by a cent, and the borrower would get back almost nothing, and it would be the same gas race as today. Surplus compares bids on ciphertext with Zama's FHE and reveals only the winner's address, so every liquidator bids their true best give-back. Even the winning amount stays encrypted, so no bot can learn what the others pay and undercut them next time. Without FHE you would need a trusted auctioneer holding sealed bids off-chain; the contract replaces that party.</p>
       </div>
     </section>
 
@@ -175,14 +176,14 @@
     <section class="sec" id="check">
       <div class="sec-h"><div><h2>Check it yourself</h2><p>Every step of the live run is a real BNB Chain testnet transaction.</p></div><a class="btn btn-outline btn-sm" href="app.html#verify">Open Verify</a></div>
       <div class="list-card" id="check-list">
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="coin" style="background:#2775ca"></span><div><b>Alice borrows 2,000 mUSD</b><small>against 10 TSLAB at the Venus oracle price of $400</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x0035ee0cf7f8a6a14e8081bb1360baabd3c7f9cd5c28f4730b3f1c8710ea6615">0x0035ee… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="price" style="background:#8b5cf6"></span><div><b>Price drill $400 → $240</b><small>health factor 1.4 → 0.84, liquidatable</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0xe8b65fad42c231c25b2d7ab9af4ef9e9b57c1d4c136456ee9eb86e341862afac">0xe8b65f… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="gavel" style="background:#2470ff"></span><div><b>Auction 1 opens</b><small>repay 1,000 mUSD · max give-back 100 mUSD</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x36ef6206a7bf86315029c7a67d3ac246142279c0c586f3fc1adce2cfc8f36566">0x36ef62… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Bob submits a sealed bid</b><small>encrypted input, nobody can read it</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0xca0db950fd681ae83e4278969cff3d83a69a26e52b3db762ce10272ede0026e2">0xca0db9… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Carol submits a sealed bid</b><small>encrypted input, nobody can read it</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x1a1f9ce94a6b25e3c48147ab75d4a4278770f05719947bb92ef1b601c7e8d5d0">0x1a1f9c… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="shield" style="background:#0f9d6b"></span><div><b>Close: only the winner becomes public</b><small>two handles made publicly decryptable</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x080b45c623baa2da4e8e83da2c4a7b166d27c0afb0aa089ac6392aec2f2bbca1">0x080b45… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="coin" style="background:#0f9d6b"></span><div><b>Settle: Alice gets $70 back</b><small>carol's deposit repays the debt; bob's bid is never revealed</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x0d1644daf2a92d0471a5cce5f96620f17af2838a947dd52ed2e0c4fe8d968573">0x0d1644… ↗</a></div>
-        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Bob takes his deposit back</b><small>losers get their locked 1,000 mUSD back</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x15c85c1fe21131c0970cc744abd6f4d8919d4f798902358f74d8c928bd5034bd">0x15c85c… ↗</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="coin" style="background:#2775ca"></span><div><b>Alice borrows 2,000 mUSD</b><small>against 10 TSLAB at the Venus oracle price of $400</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x0b7e408902d03268203cd23161ab66fa1b50aebc9293631004cbe79a1c77c99d">0x0b7e4089…c99d</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="price" style="background:#8b5cf6"></span><div><b>Price drill $400 → $240</b><small>health factor 1.4 → 0.84, liquidatable</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0xd5dd6593cbeaf46630e4478cefd48f59f9a5c1689c73453855cfad1cd99c012d">0xd5dd6593…012d</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="gavel" style="background:#2470ff"></span><div><b>Auction 1 opens</b><small>repay 1,000 mUSD · max give-back 100</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x70a5b290f2a32155b7adc179eeb6c809d38157010d24afa4573e31e2ed56ddaa">0x70a5b290…ddaa</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Bob submits a sealed bid</b><small>encrypted input; escrows the bonus in cUSDC</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0xbf54c9711cb831e8fe621ac8dce249b8489e8544a928369144970cfccf4606d7">0xbf54c971…06d7</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Carol submits a sealed bid</b><small>encrypted input; escrows the bonus in cUSDC</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0xe0be85f439f034bdb0dab09d0bafc1d16de0d4aa938547b4823e650734b327d9">0xe0be85f4…27d9</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="shield" style="background:#0f9d6b"></span><div><b>Close: only the winner's address becomes public</b><small>one handle made publicly decryptable, no amount</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0xf79b50b1d79e3164f993a1979ee51bf00d5b59cd5f9ab711ae5638ba710b67ae">0xf79b50b1…67ae</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="coin" style="background:#0f9d6b"></span><div><b>Settle: Alice is paid in encrypted cUSDC</b><small>she decrypts 70; Bob and the public are refused</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0x682c3bac163cadf119fc67325b2038250c1381e3abf33b38a11fd515ed2995ea">0x682c3bac…95ea</a></div>
+        <div class="list-row"><div class="asset"><span class="tok" data-icon="lock" style="background:#2a2a2e"></span><div><b>Bob takes everything back</b><small>his 1,000 mUSD deposit and his cUSDC escrow</small></div></div><a class="mono" style="color:var(--accent)" target="_blank" rel="noreferrer" href="https://testnet.bscscan.com/tx/0xc2e45879b199fa36c06755afc931c6b0726ccae95d620f0aed81457b015900c2">0xc2e45879…00c2</a></div>
       </div>
     </section>
 
@@ -192,11 +193,11 @@
       <div class="faq">
         <details open><summary>What is Surplus, in one sentence?</summary><p>A lending market on BNB Chain where, when a loan is liquidated, liquidators bid blind on how much of their bonus they give back, and the borrower keeps it.</p></details>
         <details><summary>Is this a real market or a demo?</summary><p>It is a live market on BNB Chain testnet. The collateral is Venus's own testnet TSLAB token and the price is Venus's own oracle. The mUSD debt token is a testnet mock, and the price drill is a labelled demo aid (Venus's testnet price is fixed at $400).</p></details>
-        <details><summary>What exactly is a sealed bid?</summary><p>A liquidator sends an encrypted number: how much of the liquidation bonus they will give back to the borrower. The contract compares the encrypted bids with FHE, keeps the best bid and the winner's address encrypted, and at close makes only those two public. Losing bids are never stored and never decryptable.</p></details>
+        <details><summary>What exactly is a sealed bid?</summary><p>A liquidator sends an encrypted number: how much of the liquidation bonus they will give back to the borrower. The contract compares the encrypted bids with FHE, keeps the best bid and the winner's address encrypted, and at close makes only the winner's address public. The winning amount is paid to the borrower in Zama's confidential cUSDC, so only the borrower and the winner can read it. Losing bids are never stored and never decryptable.</p></details>
         <details><summary>Why would a liquidator give anything back?</summary><p>Because in Surplus they win by price, not by speed. Today a liquidator wins a gas race for its share of the bonus (254 bots, 8,048 txs in the Venus THE incident). Here the best sealed bid wins, and only as long as it still profits. Giving back $70 of a $100 bonus keeps $30 that would otherwise go to whoever paid the most gas.</p></details>
-        <details><summary>What if 100 or more bots bid?</summary><p>The auction takes any number of bidders. Each liquidator sends one transaction with one encrypted bid during the 10-minute window. The contract does not keep a list of bids: it keeps one running best, comparing each new bid with it on ciphertext and replacing it only if the new bid is higher. So the 100th bid costs the same as the 2nd, and at close only the best bid and the winner are revealed. Ties go to the earlier bid, and spam bids cannot lower the best. More bots only push the give-back up: in our eval, with 254 bidders the borrower got back <b>99.62%</b> of the bonus on average, and a contract test runs 100 bidders on one auction.</p></details>
+        <details><summary>What if 100 or more bots bid?</summary><p>The auction takes any number of bidders. Each liquidator sends one transaction with one encrypted bid during the 10-minute window. The contract does not keep a list of bids: it keeps one running best, comparing each new bid with it on ciphertext and replacing it only if the new bid is higher. So the 100th bid costs the same as the 2nd, and at close only the winner's address is revealed. Ties go to the earlier bid, and spam bids cannot lower the best. More bots only push the give-back up: in our eval, with 254 bidders the borrower got back <b>99.62%</b> of the bonus on average, and a contract test runs 100 bidders on one auction.</p></details>
         <details><summary>What if nobody bids?</summary><p>After the 10-minute window anyone can liquidate the loan at the full bonus with <span class="mono">fallbackLiquidate</span>, first come first served, exactly as on Venus today. So an auction is never worse for lenders than today's liquidations. A bidless auction never locks the borrower.</p></details>
-        <details><summary>What if the winner never pays?</summary><p>It cannot happen. Every bidder locks the repay amount with its first bid (the same public amount for everyone, so it reveals nothing about the bid), and the winner's deposit pays the debt. Losers take their deposit back after settlement. Settlement also goes through if the price keeps falling, and if the borrower tops up back to health during the auction, nothing is liquidated.</p></details>
+        <details><summary>What if the winner never pays?</summary><p>It cannot happen. Every bidder locks the repay amount with its first bid and escrows the whole bonus in cUSDC (the same public amounts for everyone, so they reveal nothing about the bid). A bid counts for at most what its bidder escrowed, so nobody can win by bluffing. The winner's deposit pays the debt and its escrow pays the borrower. Losers take everything back after settlement. Settlement also goes through if the price keeps falling, and if the borrower tops up back to health during the auction, nothing is liquidated.</p></details>
         <details><summary>Why would liquidators keep coming if the margin shrinks?</summary><p>Each bot picks its own bid, so it never gives back more than leaves it a profit. If bots leave, fewer bids come in, the winner keeps more, and that brings bots back. A lone bidder can bid 0 and keep the whole bonus, which is what it earns on Venus today. Liquidators earn a fair margin instead of all or nothing in a gas race, borrowers get the rest, and if nobody bids it works exactly like Venus.</p></details>
         <details><summary>Does it work on mainnet?</summary><p>The contracts are written for Zama's FHEVM and run unchanged on Zama's BNB Chain mainnet when it goes live (Zama mainnet on BNB Chain is slated for 2027). On mainnet a lending market adopts the auction as its liquidation path, or Surplus runs its own market on the same assets.</p></details>
         <details><summary>What are the limits?</summary><p>Health factors are public by design. Surplus does not hide who is liquidatable, it changes who gets the bonus. The auction is one sealed-bid round per liquidation. Bidders lock the repay amount while the auction runs. A borrower can add collateral during their auction but cannot withdraw any.</p></details>
@@ -259,6 +260,6 @@
       </div>
     </div>
   </footer>
-  <script type="module" src="landing.js?v=20261226h"></script>
+  <script type="module" src="landing.js?v=20261227c"></script>
 </body>
 </html>

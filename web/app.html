@@ -7,7 +7,7 @@
   <meta name="description" content="Surplus app: borrow against Venus TSLAB, watch the sealed-bid liquidation auction, submit an encrypted bid." />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="design/logo/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css?v=20261226h" />
+  <link rel="stylesheet" href="style.css?v=20261227c" />
 </head>
 <body>
   <header class="nav">
@@ -92,7 +92,7 @@
     <div id="view-auction" class="hide">
       <div class="vault">
         <div>
-          <p class="v-lead">Liquidators bid blind on the bonus. Only the winner is revealed.</p>
+          <p class="v-lead">Liquidators bid blind on the bonus. Only the winner's address is revealed; the give-back is paid in encrypted cUSDC.</p>
           <h1 class="v-title">Surplus <span id="a-title">Auction</span></h1>
           <div class="v-chips">
             <a class="v-chip mono" id="auction-chip" target="_blank" rel="noreferrer">0x787c…3393 <span data-icon="arrowUpRight"></span></a>
@@ -110,7 +110,7 @@
             <p style="margin-bottom:12px">The demo runs the whole liquidation on BNB Chain testnet: the price drops, the auction opens, and two liquidator bots (Bob and Carol) submit encrypted bids on their own. The demo uses two bots; the auction takes any number, and anyone can join with their own sealed bid.</p>
             <div class="eg" style="border-top:0;padding-top:0;margin-top:0">
               <span class="m">1 · Price falls 40% ($400 → $240), health factor 1.4 → 0.84</span><span>drill</span>
-              <span class="m">2 · Auction opens: repay 1,000 mUSD, max give-back 100 mUSD</span><span>openAuction</span>
+              <span class="m">2 · Auction opens: repay 1,000 mUSD, max give-back 100 cUSDC</span><span>openAuction</span>
               <span class="m">3 · Bob and Carol each send a sealed bid</span><span>encrypted</span>
               <span class="m">4 · After the 10-minute window: close, reveal the winner, settle</span><span>close → settle</span>
             </div>
@@ -125,11 +125,11 @@
         <div class="v-side">
           <div class="side-action">
           <div class="amt-card">
-            <div class="top"><label>Give-back in mUSD (max <span id="bid-max">·</span>)</label><span class="chip"><span class="tok" data-icon="musd" style="width:14px;height:14px"></span>mUSD</span></div>
+            <div class="top"><label>Give-back in cUSDC (max <span id="bid-max">·</span>)</label><span class="chip"><span class="tok" data-icon="zama" style="width:14px;height:14px"></span>cUSDC</span></div>
             <input id="bid-amt" inputmode="decimal" placeholder="0.00" />
             <div class="bot"><span>You keep <b id="bid-keep">·</b> of the bonus</span><span class="r"><button class="max" id="bid-max-btn">MAX</button></span></div>
           </div>
-          <p style="font-size:13px;color:var(--dim);margin:8px 0 0;line-height:1.5">Bidding locks <span id="bid-lock">the repay amount</span> (the same for every bidder, so it reveals nothing). The winner's deposit pays the debt; everyone else takes theirs back after settlement.</p>
+          <p style="font-size:13px;color:var(--dim);margin:8px 0 0;line-height:1.5">Bidding locks <span id="bid-lock">the repay amount</span> and escrows the whole bonus in Zama's confidential cUSDC (both the same for every bidder, so they reveal nothing). A bid counts for at most what you escrowed. The winner's deposit pays the debt and its escrow pays the borrower, as an encrypted amount; everyone takes the rest back after settlement.</p>
           <button class="btn btn-primary act-btn" id="bid-btn" disabled>Connect a wallet to bid</button>
           <div class="msg hide" id="bid-msg"></div>
           </div>
@@ -137,15 +137,17 @@
           <div class="det-card">
             <div class="det-row"><span class="k"><span data-icon="activity"></span>State</span><span class="v" id="a-state">·</span></div>
             <div class="det-row"><span class="k"><span data-icon="clock"></span>Bidding deadline</span><span class="v" id="a-deadline">·</span></div>
-            <div class="det-row"><span class="k"><span data-icon="lock"></span>Best bid handle</span><span class="v mono" id="a-bidh">·</span></div>
+            <div class="det-row"><span class="k"><span data-icon="lock"></span>Best bid handle (never revealed)</span><span class="v mono" id="a-bidh">·</span></div>
             <div class="det-row"><span class="k"><span data-icon="lock"></span>Winner handle</span><span class="v mono" id="a-win">·</span></div>
             <div class="det-row"><span class="k"><span data-icon="shield"></span>Winner</span><span class="v" id="a-winner">·</span></div>
             <div class="det-row"><span class="k"><span data-icon="coin"></span>Winning give-back</span><span class="v" id="a-winning">·</span></div>
             <div class="det-row"><span class="k"><span data-icon="coin"></span>Borrower keeps</span><span class="v" id="a-keep" style="color:var(--good)">·</span></div>
+            <div class="det-row"><span class="k"><span data-icon="eyeOff"></span>Read the give-back</span><span class="v"><button class="btn btn-outline btn-sm" id="decrypt-btn" disabled>Decrypt (borrower or winner only)</button></span></div>
             <div class="det-row"><span class="k"><span data-icon="eyeOff"></span>Losing bid</span><span class="v" id="a-losing">sealed</span></div>
             <div class="det-row"><span class="k">Auction controls</span><span class="v"><button class="btn btn-outline btn-sm" id="close-btn" disabled>Close bidding</button> <button class="btn btn-outline btn-sm" id="cancel-btn" disabled>Cancel expired</button> <button class="btn btn-outline btn-sm" id="fallback-btn" disabled>No bids: liquidate now</button></span></div>
             <div class="det-row"><span class="k">Your locked deposit</span><span class="v"><span id="a-deposit">·</span> <button class="btn btn-outline btn-sm" id="withdraw-btn" disabled>Take it back</button></span></div>
             <div class="det-row"><span class="k">Need mUSD to repay?</span><span class="v"><button class="btn btn-outline btn-sm" id="mint-btn">Mint 1,000 mUSD</button></span></div>
+            <div class="det-row"><span class="k">Need cUSDC to escrow?</span><span class="v"><button class="btn btn-outline btn-sm" id="cusdc-btn">Get 200 test cUSDC</button></span></div>
           </div>
           <div class="msg hide" id="a-msg"></div>
           </div>
@@ -159,7 +161,7 @@
       <h1 class="v-title">Surplus <span>Verify</span></h1>
       <div class="v-chips">
         <span class="v-chip"><span class="tok" data-icon="bnb" style="width:16px;height:16px;background:#f0b90b;color:#111"></span>BNB Chain Testnet</span>
-        <span class="v-chip mono"><span data-icon="shield"></span>docs/runs/2026-12-26-run-venus.json</span>
+        <span class="v-chip mono"><span data-icon="shield"></span>docs/runs/2026-12-27-run-venus.json</span>
       </div>
       <div class="panel" style="margin-top:20px"><div id="tx-body"></div></div>
     </div>
@@ -171,6 +173,6 @@
       <div><a href="index.html">Home</a></div>
     </div>
   </footer>
-  <script type="module" src="app.js?v=20261226h"></script>
+  <script type="module" src="app.js?v=20261227c"></script>
 </body>
 </html>

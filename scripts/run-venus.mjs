@@ -1,6 +1,7 @@
 // The live Surplus run on BNB Smart Chain testnet, against Venus's testnet TSLAB token and Venus's oracle.
 // dave supplies mUSD -> alice deposits TSLAB, borrows -> Venus price is drilled to 60% ($400 -> $240, a 40% fall) ->
-// auction opens -> two encrypted bids -> close reveals only the winner -> settle -> alice keeps the surplus.
+// auction opens -> two encrypted bids (each escrows the bonus in Zama's cUSDC) -> close reveals only the winner's
+// address -> settle -> alice receives the winning give-back in cUSDC, encrypted -> alice decrypts it, nobody else can.
 // Usage: node scripts/run-venus.mjs   (reads the latest docs/runs/*-deploy-venus.json for addresses)
 import fs from 'node:fs';
 import { createWalletClient, createPublicClient, http, fallback, keccak256, toHex, parseUnits, parseAbi } from 'viem';
@@ -27,7 +28,7 @@ const TSLAB = '0x10d63B1203E5A0719AbbE927C8BFc87135b2F129';
 
 const deployFile = fs.readdirSync('docs/runs').filter((f) => f.endsWith('-deploy-venus.json')).sort().pop();
 const dep = JSON.parse(fs.readFileSync(`docs/runs/${deployFile}`, 'utf8'));
-const ADDR = { tslab: TSLAB, mUSD: dep.debt.address, priceSource: dep.priceSource, pool: dep.pool, auction: dep.auction };
+const ADDR = { tslab: TSLAB, mUSD: dep.debt.address, priceSource: dep.priceSource, pool: dep.pool, auction: dep.auction, cusdc: dep.giveBackToken.address, usdc: dep.giveBackToken.underlying };
 console.log('deployment:', deployFile, ADDR);
 
 const abi = (p) => JSON.parse(fs.readFileSync(`artifacts/contracts/${p}`, 'utf8')).abi;
@@ -37,6 +38,8 @@ const ABIS = {
   priceSource: abi('VenusPriceSource.sol/VenusPriceSource.json'),
   pool: abi('LendingPool.sol/LendingPool.json'),
   auction: abi('LiquidationAuction.sol/LiquidationAuction.json'),
+  usdc: parseAbi(['function mint(address to, uint256 amount)', 'function balanceOf(address) view returns (uint256)', 'function approve(address,uint256) returns (bool)', 'function allowance(address,address) view returns (uint256)']),
+  cusdc: parseAbi(['function wrap(address to, uint256 amount)', 'function setOperator(address operator, uint48 until)', 'function isOperator(address holder, address spender) view returns (bool)', 'function confidentialBalanceOf(address) view returns (bytes32)']),
 };
 
 const dave = privateKeyToAccount(env.BSC_TESTNET_PRIVATE_KEY);
@@ -79,10 +82,10 @@ log(`fhevm client ready after ${((Date.now() - tWarm) / 1000).toFixed(1)}s`);
 // 0. Fund the demo actors (gas only).
 for (const [name, acct] of [['alice', alice], ['bob', bob], ['carol', carol]]) {
   const b = await balOf(acct);
-  if (b < 6n * 10n ** 13n) {
-    const hash = await walletOf(dave).sendTransaction({ to: acct.address, value: 6n * 10n ** 13n - b, gasPrice: GASSPRICE });
+  if (b < 3n * 10n ** 14n) {
+    const hash = await walletOf(dave).sendTransaction({ to: acct.address, value: 3n * 10n ** 14n - b, gasPrice: GASSPRICE });
     await publicClient.waitForTransactionReceipt({ hash, timeout: 120_000 });
-    run.txs.push({ label: `fund ${name} up to 0.00006 tBNB`, hash });
+    run.txs.push({ label: `fund ${name} up to 0.0003 tBNB`, hash });
     log(`fund ${name}: ${hash}`);
   }
 }
@@ -155,43 +158,86 @@ for (const [name, acct] of [['bob', bob], ['carol', carol]]) {
   if ((await read(ADDR.mUSD, ABIS.erc20, 'allowance', [acct.address, ADDR.auction])) < need) {
     await send(acct, ADDR.mUSD, ABIS.erc20, 'approve', [ADDR.auction, need * 2n], `${name} approves the auction (each bid locks the repay amount)`);
   }
+  // ...and escrows the bonus in Zama's confidential USDC: mint test USDC, wrap it into cUSDC,
+  // and let the auction move it (ERC-7984 operator).
+  const usdcNeed = parseUnits('500', 6);
+  if (!(await read(ADDR.cusdc, ABIS.cusdc, 'isOperator', [acct.address, ADDR.auction]))) {
+    if ((await read(ADDR.usdc, ABIS.usdc, 'balanceOf', [acct.address])) < usdcNeed) {
+      await send(acct, ADDR.usdc, ABIS.usdc, 'mint', [acct.address, usdcNeed], `${name} mints 500 test USDC (Zama USDCMock)`);
+    }
+    if ((await read(ADDR.usdc, ABIS.usdc, 'allowance', [acct.address, ADDR.cusdc])) < usdcNeed) {
+      await send(acct, ADDR.usdc, ABIS.usdc, 'approve', [ADDR.cusdc, usdcNeed], `${name} approves cUSDC to wrap its USDC`);
+    }
+    await send(acct, ADDR.cusdc, ABIS.cusdc, 'wrap', [acct.address, usdcNeed], `${name} wraps 500 USDC into confidential cUSDC`);
+    await send(acct, ADDR.cusdc, ABIS.cusdc, 'setOperator', [ADDR.auction, 2 ** 47], `${name} lets the auction escrow its cUSDC`);
+  }
 }
 async function bid(account, giveBack, label) {
   const { encryptedValues, inputProof } = await fhevm.encryptValues({
-    values: [{ type: 'euint128', value: giveBack }],
+    values: [{ type: 'euint64', value: giveBack }],
     contractAddress: ADDR.auction,
     userAddress: account.address,
   });
   await send(account, ADDR.auction, ABIS.auction, 'submitBid', [id, encryptedValues[0], inputProof], label);
 }
-await bid(bob, parseUnits('40', 18), 'bob submits sealed bid (encrypted)');
-await bid(carol, parseUnits('70', 18), 'carol submits sealed bid (encrypted)');
+// Bids are in cUSDC units (6 decimals): 40 and 70 of the ~100 bonus.
+await bid(bob, parseUnits('40', 6), 'bob submits sealed bid (encrypted)');
+await bid(carol, parseUnits('70', 6), 'carol submits sealed bid (encrypted)');
 
 // 6. Wait for the bidding window, close, and reveal ONLY the winner.
-const wait = Number(opened[3]) - Math.floor(Date.now() / 1000) + 5;
-if (wait > 0) { log(`waiting ${wait}s for the bidding window to close`); await new Promise((r) => setTimeout(r, wait * 1000)); }
-await send(dave, ADDR.auction, ABIS.auction, 'close', [id], 'close(auction) - only the winner becomes public');
+// The chain clock, not this machine's, decides when bidding is over.
+for (;;) {
+  const now = (await publicClient.getBlock()).timestamp;
+  if (now >= opened[3]) break;
+  const wait = Number(opened[3] - now) + 3;
+  log(`waiting ${wait}s for the bidding window to close (chain time)`);
+  await new Promise((r) => setTimeout(r, wait * 1000));
+}
+await send(dave, ADDR.auction, ABIS.auction, 'close', [id], "close(auction) - only the winner's address becomes public");
 const closed = await read(ADDR.auction, ABIS.auction, 'getAuction', [id]);
 const bidHandle = closed[7];
 const bidderHandle = closed[8];
-log(`publicly decryptable handles: bestBid ${bidHandle}, bestBidder ${bidderHandle}`);
-const bidProof = await fhevm.decryptPublicValuesWithSignatures({ encryptedValues: [bidHandle] });
+log(`publicly decryptable: bestBidder ${bidderHandle} (the best bid ${bidHandle} stays encrypted)`);
 const bidderProof = await fhevm.decryptPublicValuesWithSignatures({ encryptedValues: [bidderHandle] });
-log(`revealed: winning bid ${bidProof.clearValues[0]}, winner ${bidderProof.clearValues[0]}`);
+log(`revealed: winner ${String(bidderProof.clearValues[0]?.value ?? bidderProof.clearValues[0])}`);
 
-// 7. Settle: the winner repays the debt, the borrower gets the surplus.
+// 7. Settle: the winner repays the debt and takes the collateral; the borrower is paid in cUSDC, encrypted.
 await send(dave, ADDR.auction, ABIS.auction, 'settle', [
   id,
-  { handles: bidProof.checkSignaturesArgs.handlesList, cleartext: bidProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidProof.checkSignaturesArgs.decryptionProof },
   { handles: bidderProof.checkSignaturesArgs.handlesList, cleartext: bidderProof.checkSignaturesArgs.abiEncodedCleartexts, proof: bidderProof.checkSignaturesArgs.decryptionProof },
-], 'settle(auction)');
+], 'settle(auction) - alice is paid the winning give-back in cUSDC, encrypted');
 
-// 8. The losing bidder takes its locked deposit back (the winner's paid the debt).
+// 8. Everyone takes back what is still locked: bob his mUSD deposit and cUSDC escrow, carol the part of
+//    her escrow she did not pay to alice.
 for (const [name, acct] of [['bob', bob], ['carol', carol]]) {
-  if ((await read(ADDR.auction, ABIS.auction, 'deposits', [id, acct.address])) > 0n) {
-    await send(acct, ADDR.auction, ABIS.auction, 'withdrawDeposit', [id], `${name} takes its deposit back (lost the auction)`);
+  if ((await read(ADDR.auction, ABIS.auction, 'deposits', [id, acct.address])) > 0n || (await read(ADDR.auction, ABIS.auction, 'hasEscrow', [id, acct.address]))) {
+    await send(acct, ADDR.auction, ABIS.auction, 'withdrawDeposit', [id], `${name} takes back what is still locked`);
   }
 }
+
+// 9. Who can read the give-back? Anyone can try a public decryption: it is refused. Alice decrypts it
+//    with her own key, exactly as a borrower would in the app.
+const settledNow = await read(ADDR.auction, ABIS.auction, 'getAuction', [id]);
+const giveBackHandle = settledNow[10];
+let publicDecrypt = 'refused';
+try { await fhevm.decryptPublicValuesWithSignatures({ encryptedValues: [giveBackHandle] }); publicDecrypt = 'ALLOWED (unexpected)'; } catch (e) { publicDecrypt = `refused: ${(e.shortMessage || e.message || '').slice(0, 120)}`; }
+log(`public decryption of the give-back: ${publicDecrypt}`);
+async function userDecrypt(account, handle, contractAddress) {
+  const transportKeyPair = await fhevm.generateTransportKeyPair();
+  const signedPermit = await fhevm.signDecryptionPermit({
+    contractAddresses: [contractAddress],
+    // dated by the chain: Zama's relayer refuses a permit that starts in the future by its clock
+    startTimestamp: Number((await publicClient.getBlock()).timestamp) - 120,
+    durationSeconds: 86_400,
+    signerAddress: account.address,
+    signer: account, // the local account signs the permit itself (a public RPC cannot sign)
+    transportKeyPair,
+  });
+  const [v] = await fhevm.decryptValues({ encryptedValues: [handle], contractAddress, transportKeyPair, signedPermit });
+  return BigInt(v.value);
+}
+const aliceSees = await userDecrypt(alice, giveBackHandle, ADDR.auction);
+log(`alice decrypts her give-back: ${Number(aliceSees) / 1e6} cUSDC`);
 
 const settled = await read(ADDR.auction, ABIS.auction, 'getAuction', [id]);
 run.result = {
@@ -203,11 +249,14 @@ run.result = {
   repayAmount: opened[1].toString(),
   maxGiveBack: opened[2].toString(),
   winner: settled[9],
-  winningBid: settled[10].toString(),
+  bestBidHandle: settled[7],
+  giveBackHandle: settled[10],
+  giveBackPublicDecryption: publicDecrypt,
+  giveBackDecryptedByAlice: aliceSees.toString(),
   aliceDebtAfter: (await read(ADDR.pool, ABIS.pool, 'debtOf', [alice.address])).toString(),
   aliceCollateralAfter: (await read(TSLAB, ABIS.tslab, 'balanceOf', [alice.address])).toString(),
   carolCollateralAfter: (await read(TSLAB, ABIS.tslab, 'balanceOf', [carol.address])).toString(),
 };
-log(`result: winner ${run.result.winner}, winning bid ${run.result.winningBid}, alice TSLAB after ${run.result.aliceCollateralAfter}`);
+log(`result: winner ${run.result.winner}, alice received ${Number(aliceSees) / 1e6} cUSDC (encrypted on chain; only alice and the winner can read it)`);
 fs.writeFileSync(`docs/runs/${new Date().toISOString().slice(0, 10)}-run-venus.json`, JSON.stringify(run, null, 2));
 console.log('saved run');

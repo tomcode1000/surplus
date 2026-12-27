@@ -2,7 +2,7 @@
 
 **BNB Chain Privacy Hackathon (HackQuest) — track: Zama, "Confidential Onchain Finance"**
 Deadline: **2027-01-15 23:59 UTC**. Build started 2026-12-23.
-Folder: `coding projects/surplus` · Status (2026-12-26): contracts done, 33/33 local FHEVM mock tests pass; **Dec 30 gate passed early**: full sealed-bid liquidation settled end to end on BSC testnet ([docs/runs/2026-12-26-run-venus.json](docs/runs/2026-12-26-run-venus.json)). Bid deposit (threat model) built. Next: hosted site + keeper (Dec 30–Jan 3).
+Folder: `coding projects/surplus` · Status (2026-12-27): **give-back now paid in Zama's confidential cUSDC (ERC-7984)**: only the winner's address is revealed, the winning amount stays encrypted and only the borrower and winner can decrypt it. 37/37 local FHEVM mock tests pass; redeployed (pool `0x4952…9906`, auction `0x199F…5512`) and settled end to end on BSC testnet ([docs/runs/2026-12-27-run-venus.json](docs/runs/2026-12-27-run-venus.json)): Alice decrypted 70 cUSDC, Bob and public decryption refused. Next: public hosting of site + keeper, video, X post.
 
 ---
 

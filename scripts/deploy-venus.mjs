@@ -7,6 +7,9 @@ import { bscTestnet } from 'viem/chains';
 
 const TSLAB = '0x10d63B1203E5A0719AbbE927C8BFc87135b2F129';
 const VENUS_ORACLE = '0x3cD69251D04A28d887Ac14cbe2E14c52F3D57823';
+// Zama's confidential USDC (ERC-7984) on BSC testnet: the give-back is paid in it. Wraps USDCMock 0xF468...24DC.
+const CUSDC = '0xbD875FBC6048461f703691793049Da082CeF9e78';
+const USDC = '0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC';
 
 const env = Object.fromEntries(
   fs.readFileSync('.env', 'utf8').split(/\r?\n/).filter(Boolean).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]),
@@ -33,7 +36,7 @@ run.deployments.push({ name: 'MockToken mUSD (debt, already deployed)', address:
 // VenusPriceSource was already deployed (nonce 11) in the first attempt; reuse it.
 const oracle = '0x9745C991B6A09Bc625551350B0e082391d15d5F8';
 run.deployments.push({ name: 'VenusPriceSource (already deployed)', address: oracle });
-run.deployments.push(await deploy('LendingPool', 'LendingPool.sol/LendingPool.json', [TSLAB, debt, oracle]));
+run.deployments.push(await deploy('LendingPool', 'LendingPool.sol/LendingPool.json', [TSLAB, debt, oracle, CUSDC]));
 
 const poolAbi = artifact('LendingPool.sol/LendingPool.json').abi;
 const auction = await publicClient.readContract({ address: run.deployments[2].address, abi: poolAbi, functionName: 'auction' });
@@ -46,6 +49,7 @@ Object.assign(run, {
   priceSource: oracle,
   priceNow: price.toString(),
   debt: { name: 'mUSD', address: debt, decimals: 18 },
+  giveBackToken: { name: 'cUSDCMock (Zama, ERC-7984)', address: CUSDC, underlying: USDC, decimals: 6 },
   pool: run.deployments[2].address,
   auction,
   deployerBalanceAfter: bal.toString(),

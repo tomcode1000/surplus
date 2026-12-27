@@ -1,7 +1,9 @@
 // Surplus demo keeper — lets any visitor run the whole liquidation on BNB Chain testnet:
 //   POST /demo  ->  a fresh borrower deposits TSLAB and borrows mUSD, the price is drilled 60%,
-//                   the auction opens, and two liquidator bots (Bob and Carol) submit encrypted bids.
-//   After the 10-minute window the keeper closes the auction and tries to settle.
+//                   the auction opens, and two liquidator bots (Bob and Carol) submit encrypted bids, each
+//                   escrowing the bonus in Zama's confidential cUSDC.
+//   After the 10-minute window the keeper closes the auction (only the winner's address is revealed), settles,
+//   and decrypts the borrower's encrypted cUSDC give-back with the borrower's own (demo) key.
 // Usage: node scripts/keeper.mjs   (listens on http://127.0.0.1:8787)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -18,10 +20,12 @@ const GAS = 50_000_000n;
 const WAD = 10n ** 18n;
 const depFile = fs.readdirSync('docs/runs').filter((f) => f.endsWith('-deploy-venus.json')).sort().pop();
 const dep = JSON.parse(fs.readFileSync(`docs/runs/${depFile}`, 'utf8'));
-const C = { pool: dep.pool, auction: dep.auction, price: dep.priceSource, tslab: dep.collateral.address, musd: dep.debt.address };
+const C = { pool: dep.pool, auction: dep.auction, price: dep.priceSource, tslab: dep.collateral.address, musd: dep.debt.address, cusdc: dep.giveBackToken.address, usdc: dep.giveBackToken.underlying };
 const abi = (p) => JSON.parse(fs.readFileSync(`artifacts/contracts/${p}`, 'utf8')).abi;
 const A = {
   pool: abi('LendingPool.sol/LendingPool.json'), auction: abi('LiquidationAuction.sol/LiquidationAuction.json'),
+  usdc: parseAbi(['function mint(address to, uint256 amount)', 'function balanceOf(address) view returns (uint256)', 'function approve(address,uint256) returns (bool)']),
+  cusdc: parseAbi(['function wrap(address to, uint256 amount)', 'function setOperator(address operator, uint48 until)', 'function isOperator(address holder, address spender) view returns (bool)']),
   erc20: abi('mocks/MockToken.sol/MockToken.json'), price: abi('VenusPriceSource.sol/VenusPriceSource.json'),
   tslab: parseAbi(['function faucet(uint256 amount)', 'function balanceOf(address) view returns (uint256)', 'function approve(address,uint256) returns (bool)', 'function allowance(address,address) view returns (uint256)']),
 };
@@ -73,13 +77,12 @@ async function trySettle(id) {
     const closed = await read(C.auction, A.auction, 'getAuction', [id]);
     for (let k = 0; k < 5; k++) {
       try {
-        const bp = await fhevm.decryptPublicValuesWithSignatures({ encryptedValues: [closed[7]] });
+        // only the winner's address is publicly decryptable; the winning amount stays encrypted
         const wp = await fhevm.decryptPublicValuesWithSignatures({ encryptedValues: [closed[8]] });
         const h = await send(dave, C.auction, A.auction, 'settle', [id,
-          { handles: bp.checkSignaturesArgs.handlesList, cleartext: bp.checkSignaturesArgs.abiEncodedCleartexts, proof: bp.checkSignaturesArgs.decryptionProof },
           { handles: wp.checkSignaturesArgs.handlesList, cleartext: wp.checkSignaturesArgs.abiEncodedCleartexts, proof: wp.checkSignaturesArgs.decryptionProof }]);
-        console.log('settled auction', id.toString(), 'tx', h, 'borrower kept', Number(bp.clearValues[0]) / 1e18, 'mUSD');
-        return true;
+        console.log('settled auction', id.toString(), 'tx', h, '(give-back paid in encrypted cUSDC)');
+        return h;
       } catch (e) { console.log('settle', id.toString(), 'attempt', k + 1, String(e.shortMessage || e.message).slice(0, 100)); await new Promise((r) => setTimeout(r, 20000)); }
     }
   } catch (e) { console.log('trySettle', String(e.message).slice(0, 120)); }
@@ -121,10 +124,19 @@ async function runDemo() {
     // bots: gas top-up (a submitBid costs ~415k gas), mUSD + approve, then encrypted bids
     for (const bot of [bob, carol]) {
       const b = await publicClient.getBalance({ address: bot.address });
-      if (b < 60_000_000_000_000n) {
-        const h = await walletOf(dave).sendTransaction({ to: bot.address, value: 60_000_000_000_000n - b, gasPrice: GAS });
+      if (b < 300_000_000_000_000n) {
+        const h = await walletOf(dave).sendTransaction({ to: bot.address, value: 300_000_000_000_000n - b, gasPrice: GAS });
         await publicClient.waitForTransactionReceipt({ hash: h });
-        console.log('topped up bot', bot.address.slice(0, 10), 'to 0.00006 tBNB');
+        console.log('topped up bot', bot.address.slice(0, 10), 'to 0.0003 tBNB');
+      }
+      // the give-back escrow: wrap test USDC into Zama's cUSDC and let the auction move it
+      if (!(await read(C.cusdc, A.cusdc, 'isOperator', [bot.address, C.auction]))) {
+        const amt = parseUnits('2000', 6);
+        await send(bot, C.usdc, A.usdc, 'mint', [bot.address, amt]);
+        await send(bot, C.usdc, A.usdc, 'approve', [C.cusdc, amt]);
+        await send(bot, C.cusdc, A.cusdc, 'wrap', [bot.address, amt]);
+        await send(bot, C.cusdc, A.cusdc, 'setOperator', [C.auction, 2 ** 47]);
+        console.log('bot', bot.address.slice(0, 10), 'holds cUSDC and approved the auction');
       }
     }
     for (const [bot, giveBack] of [[bob, 40n], [carol, 70n]]) {
@@ -139,13 +151,13 @@ async function runDemo() {
         try {
           const client = attempt === 1 ? fhevm : newFhevm(); // a fresh client reuses the cached key
           await client.ready;
-          const { encryptedValues, inputProof } = await client.encryptValues({ values: [{ type: 'euint128', value: giveBack * WAD }], contractAddress: C.auction, userAddress: bot.address });
+          const { encryptedValues, inputProof } = await client.encryptValues({ values: [{ type: 'euint64', value: giveBack * 1_000_000n }], contractAddress: C.auction, userAddress: bot.address });
           bh = await send(bot, C.auction, A.auction, 'submitBid', [id, encryptedValues[0], inputProof]);
         } catch (e) { lastErr = e; console.log('bid attempt', attempt, 'failed:', String(e.shortMessage || e.message).slice(0, 160)); await new Promise((r) => setTimeout(r, 3000)); }
       }
       if (!bh) throw lastErr;
       txs[`bid_${giveBack}`] = bh;
-      last = { ...last, msg: `sealed bid from a bot (${giveBack} mUSD give-back) — encrypted`, txs };
+      last = { ...last, msg: `sealed bid from a bot (${giveBack} cUSDC give-back) — encrypted`, txs };
       console.log(last.msg);
     }
     // wait until the chain's latest block timestamp is past the deadline, then close
@@ -155,27 +167,30 @@ async function runDemo() {
       await new Promise((r) => setTimeout(r, 5000));
     }
     txs.close = await send(dave, C.auction, A.auction, 'close', [id]);
-    last = { ...last, state: 'closed', msg: `auction #${id} closed — only the winner is revealed`, txs };
+    last = { ...last, state: 'closed', msg: `auction #${id} closed — only the winner's address is revealed`, txs };
     console.log(last.msg);
     // settle: public decrypt the winner handles (retry a few times)
     try {
-      const closed = await read(C.auction, A.auction, 'getAuction', [id]);
-      for (let i = 0; i < 5; i++) {
+      const settleTx = await trySettle(id);
+      if (settleTx) {
+        txs.settle = settleTx;
+        last = { ...last, state: 'settled', msg: `auction #${id} settled — the borrower was paid in encrypted cUSDC; decrypting with the borrower's key…`, txs };
+        // everyone takes back what is still locked (bob: deposit + escrow; carol: unpaid escrow)
+        for (const bot of [bob, carol]) {
+          try {
+            if ((await read(C.auction, A.auction, 'deposits', [id, bot.address])) > 0n || (await read(C.auction, A.auction, 'hasEscrow', [id, bot.address]))) {
+              txs[`withdraw_${bot.address.slice(2, 8)}`] = await send(bot, C.auction, A.auction, 'withdrawDeposit', [id]);
+            }
+          } catch (e) { console.log('withdrawDeposit', String(e.shortMessage || e.message).slice(0, 100)); }
+        }
+        // the borrower decrypts the give-back with its own key (the keeper holds this demo borrower's key)
         try {
-          const bp = await fhevm.decryptPublicValuesWithSignatures({ encryptedValues: [closed[7]] });
-          const wp = await fhevm.decryptPublicValuesWithSignatures({ encryptedValues: [closed[8]] });
-          txs.settle = await send(dave, C.auction, A.auction, 'settle', [id,
-            { handles: bp.checkSignaturesArgs.handlesList, cleartext: bp.checkSignaturesArgs.abiEncodedCleartexts, proof: bp.checkSignaturesArgs.decryptionProof },
-            { handles: wp.checkSignaturesArgs.handlesList, cleartext: wp.checkSignaturesArgs.abiEncodedCleartexts, proof: wp.checkSignaturesArgs.decryptionProof }]);
-          last = { ...last, state: 'settled', msg: `auction #${id} settled — the borrower kept ${Number(bp.clearValues[0]) / 1e18} mUSD`, txs };
-          // the losing bot takes its locked deposit back
-          for (const bot of [bob, carol]) {
-            try {
-              if ((await read(C.auction, A.auction, 'deposits', [id, bot.address])) > 0n) txs[`withdraw_${bot.address.slice(2, 8)}`] = await send(bot, C.auction, A.auction, 'withdrawDeposit', [id]);
-            } catch (e) { console.log('withdrawDeposit', String(e.shortMessage || e.message).slice(0, 100)); }
-          }
-          break;
-        } catch (e) { await new Promise((r) => setTimeout(r, 20_000)); }
+          const handle = (await read(C.auction, A.auction, 'getAuction', [id]))[10];
+          const transportKeyPair = await fhevm.generateTransportKeyPair();
+          const signedPermit = await fhevm.signDecryptionPermit({ contractAddresses: [C.auction], startTimestamp: Number((await publicClient.getBlock()).timestamp) - 120, durationSeconds: 86_400, signerAddress: borrower.address, signer: borrower, transportKeyPair });
+          const [v] = await fhevm.decryptValues({ encryptedValues: [handle], contractAddress: C.auction, transportKeyPair, signedPermit });
+          last = { ...last, msg: `auction #${id} settled — the borrower decrypted its give-back: ${Number(v.value) / 1e6} cUSDC (encrypted on chain; only the borrower and the winner can read it)`, giveBack: Number(v.value) / 1e6, txs };
+        } catch (e) { console.log('borrower decrypt', String(e.shortMessage || e.message).slice(0, 120)); }
       }
     } catch (e) { console.error('settle', e.message); }
   } catch (e) {

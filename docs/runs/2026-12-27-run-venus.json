@@ -1,0 +1,290 @@
+{
+  "date": "2026-12-27",
+  "network": "bsc-testnet",
+  "chainId": 97,
+  "design": "Give-back paid in Zama's confidential cUSDC (ERC-7984): only the winner's address is revealed; the winning amount stays encrypted",
+  "deployment": "2026-12-27-deploy-venus.json",
+  "pool": "0x49525129c8ed85743c99cfcfdf8cc074ad659906",
+  "auction": "0x199Fce7E1c7f8c39eE722498518178cEB0335512",
+  "giveBackToken": {
+    "name": "cUSDCMock (Zama, ERC-7984)",
+    "address": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "underlying": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+    "decimals": 6
+  },
+  "actors": {
+    "dave": "0x8AD7C99fC8c6ccE6de5BF28ABd2d76C4B6A76709",
+    "alice": "0x26DaC2eC5D4AA21dC01Cd5C56dA40705565058FB",
+    "bob": "0x31f917123B12152843079dBA9D1EE525cD2737A5",
+    "carol": "0x768383850212058Fa4eA2743c8cfcf6D453eefFA"
+  },
+  "bids": {
+    "bob": "40 cUSDC (encrypted)",
+    "carol": "70 cUSDC (encrypted)"
+  },
+  "txs": [
+    {
+      "label": "fund alice",
+      "hash": "0x79b360d095a3c414b4a4f2fed8197ac2f6839227ce3211a4e3b3641c85cad0f7",
+      "block": 150940186,
+      "time": "2026-12-27T15:11:51.000Z",
+      "gasUsed": "21000",
+      "status": "success"
+    },
+    {
+      "label": "fund bob",
+      "hash": "0xc14230ac904342769979f53806fafc405c4e418e5dcf157fea649f3a99427976",
+      "block": 150940200,
+      "time": "2026-12-27T15:11:57.000Z",
+      "gasUsed": "21000",
+      "status": "success"
+    },
+    {
+      "label": "fund carol",
+      "hash": "0x1ac3ccaf8da923402d68f684e1a69827c6365cbb6651e30e87c8289e0a2ccda2",
+      "block": 150940216,
+      "time": "2026-12-27T15:12:04.000Z",
+      "gasUsed": "21000",
+      "status": "success"
+    },
+    {
+      "label": "reset drill to 100% (Venus price $400)",
+      "hash": "0xe7dfb18300bb2d1381219100efaa30d1a1b0eb28731b298cb81ee8606fabebdf",
+      "block": 150940256,
+      "time": "2026-12-27T15:12:22.000Z",
+      "gasUsed": "27952",
+      "status": "success"
+    },
+    {
+      "label": "dave mints 10,000 mUSD",
+      "hash": "0x98a1c9507be6a953304bbac33530519792375f297c2ede5800131ca04203f76b",
+      "block": 150940272,
+      "time": "2026-12-27T15:12:30.000Z",
+      "gasUsed": "51847",
+      "status": "success"
+    },
+    {
+      "label": "dave approves pool",
+      "hash": "0x12a3342f3433f1c6a814407856b597adad3f43693d51478cd3042977c049842e",
+      "block": 150940279,
+      "time": "2026-12-27T15:12:33.000Z",
+      "gasUsed": "46952",
+      "status": "success"
+    },
+    {
+      "label": "dave supplies 10,000 mUSD",
+      "hash": "0x896fa4e37cbffd42b81fec687e97b8227f1de6d1183803e1dc0fd6f2d5f7cfb8",
+      "block": 150940288,
+      "time": "2026-12-27T15:12:37.000Z",
+      "gasUsed": "107217",
+      "status": "success"
+    },
+    {
+      "label": "alice takes 10 TSLAB from Venus faucet",
+      "hash": "0x98690cfd0dc8332895300b671fa8c7cb880b127520031cd9d4b6c63cf7d2936c",
+      "block": 150940293,
+      "time": "2026-12-27T15:12:39.000Z",
+      "gasUsed": "33560",
+      "status": "success"
+    },
+    {
+      "label": "alice approves pool",
+      "hash": "0x1f95697f92bb9e329e330f0a50c3190b8a758b34e25402e1bd5a3deec904a40e",
+      "block": 150940328,
+      "time": "2026-12-27T15:12:55.000Z",
+      "gasUsed": "46256",
+      "status": "success"
+    },
+    {
+      "label": "alice deposits 10 TSLAB collateral",
+      "hash": "0xbff994909d54c72a6ed64565ae057c7291f86271d1f87faa3c9f2c6565ea65e3",
+      "block": 150940335,
+      "time": "2026-12-27T15:12:58.000Z",
+      "gasUsed": "80901",
+      "status": "success"
+    },
+    {
+      "label": "alice borrows 2,000 mUSD",
+      "hash": "0x0b7e408902d03268203cd23161ab66fa1b50aebc9293631004cbe79a1c77c99d",
+      "block": 150940344,
+      "time": "2026-12-27T15:13:02.000Z",
+      "gasUsed": "139513",
+      "status": "success"
+    },
+    {
+      "label": "price drill to 60% ($400 -> $240, a 40% fall)",
+      "hash": "0xd5dd6593cbeaf46630e4478cefd48f59f9a5c1689c73453855cfad1cd99c012d",
+      "block": 150940360,
+      "time": "2026-12-27T15:13:09.000Z",
+      "gasUsed": "27952",
+      "status": "success"
+    },
+    {
+      "label": "openAuction(alice)",
+      "hash": "0x70a5b290f2a32155b7adc179eeb6c809d38157010d24afa4573e31e2ed56ddaa",
+      "block": 150940400,
+      "time": "2026-12-27T15:13:27.000Z",
+      "gasUsed": "245538",
+      "status": "success"
+    },
+    {
+      "label": "bob approves the auction (each bid locks the repay amount)",
+      "hash": "0x9d90bf73ab1cd22a1510fc985f030cefc40a2c74aed53d12a4602b46b90ded19",
+      "block": 150940418,
+      "time": "2026-12-27T15:13:36.000Z",
+      "gasUsed": "46964",
+      "status": "success"
+    },
+    {
+      "label": "bob mints 500 test USDC (Zama USDCMock)",
+      "hash": "0x941edd3aa8e4f5b95f1ced49c75265357a5c1e7c42fb8086be6ecc98670533dd",
+      "block": 150940432,
+      "time": "2026-12-27T15:13:42.000Z",
+      "gasUsed": "52575",
+      "status": "success"
+    },
+    {
+      "label": "bob approves cUSDC to wrap its USDC",
+      "hash": "0x5663ccc3ae0daac72a149c6261d2489f7b0b7cc334a291d44944d93ff086e5a7",
+      "block": 150940472,
+      "time": "2026-12-27T15:14:00.000Z",
+      "gasUsed": "46892",
+      "status": "success"
+    },
+    {
+      "label": "bob wraps 500 USDC into confidential cUSDC",
+      "hash": "0xb493cfeac8e80b4d821fe28e1fcc32e598f8df9bbb6f7db85243bd58e344c928",
+      "block": 150940478,
+      "time": "2026-12-27T15:14:03.000Z",
+      "gasUsed": "374961",
+      "status": "success"
+    },
+    {
+      "label": "bob lets the auction escrow its cUSDC",
+      "hash": "0xd85725c5ba9d96f43cf38a3e0a0e96f350cca18d03b08667c0f5c10e627fe5d6",
+      "block": 150940488,
+      "time": "2026-12-27T15:14:07.000Z",
+      "gasUsed": "51174",
+      "status": "success"
+    },
+    {
+      "label": "carol approves the auction (each bid locks the repay amount)",
+      "hash": "0x7b5ef33f56ff18209adfcf8a70c0d7d3c0adb9870889f22a9bafb86b5fbce518",
+      "block": 150940504,
+      "time": "2026-12-27T15:14:14.000Z",
+      "gasUsed": "46964",
+      "status": "success"
+    },
+    {
+      "label": "carol mints 500 test USDC (Zama USDCMock)",
+      "hash": "0xd113e60c4608c3f5b64f4147c4ed0edc4766cb8e50507f84c3a52c6a7b5527ee",
+      "block": 150940510,
+      "time": "2026-12-27T15:14:17.000Z",
+      "gasUsed": "52575",
+      "status": "success"
+    },
+    {
+      "label": "carol approves cUSDC to wrap its USDC",
+      "hash": "0x6881494fe100c3741f63ed4b8f0dd7fe4a3c3a825b092bd3e93decd870958a42",
+      "block": 150940544,
+      "time": "2026-12-27T15:14:32.000Z",
+      "gasUsed": "46892",
+      "status": "success"
+    },
+    {
+      "label": "carol wraps 500 USDC into confidential cUSDC",
+      "hash": "0x227f70ccf193da240f03d7f28114868b9b022b115cfe07f0d2bc7e7b01a9e6e6",
+      "block": 150940560,
+      "time": "2026-12-27T15:14:39.000Z",
+      "gasUsed": "374961",
+      "status": "success"
+    },
+    {
+      "label": "carol lets the auction escrow its cUSDC",
+      "hash": "0xa82de58aadaa9c03d2c4dce1c3c1caf611e1c6848e5f4a4f13e388a280f8542f",
+      "block": 150940576,
+      "time": "2026-12-27T15:14:47.000Z",
+      "gasUsed": "51174",
+      "status": "success"
+    },
+    {
+      "label": "bob submits sealed bid (encrypted)",
+      "hash": "0xbf54c9711cb831e8fe621ac8dce249b8489e8544a928369144970cfccf4606d7",
+      "block": 150940616,
+      "time": "2026-12-27T15:15:05.000Z",
+      "gasUsed": "897752",
+      "status": "success"
+    },
+    {
+      "label": "carol submits sealed bid (encrypted)",
+      "hash": "0xe0be85f439f034bdb0dab09d0bafc1d16de0d4aa938547b4823e650734b327d9",
+      "block": 150940648,
+      "time": "2026-12-27T15:15:19.000Z",
+      "gasUsed": "861821",
+      "status": "success"
+    },
+    {
+      "label": "close(auction) - only the winner's address becomes public",
+      "hash": "0xf79b50b1d79e3164f993a1979ee51bf00d5b59cd5f9ab711ae5638ba710b67ae",
+      "block": 150941760,
+      "time": "2026-12-27T15:23:40.000Z",
+      "gasUsed": "90575",
+      "status": "success"
+    },
+    {
+      "label": "settle(auction) - alice is paid the winning give-back in cUSDC, encrypted",
+      "hash": "0x682c3bac163cadf119fc67325b2038250c1381e3abf33b38a11fd515ed2995ea",
+      "block": 150941782,
+      "time": "2026-12-27T15:23:50.000Z",
+      "gasUsed": "1207096",
+      "status": "success"
+    },
+    {
+      "label": "bob takes back what is still locked",
+      "hash": "0xc2e45879b199fa36c06755afc931c6b0726ccae95d620f0aed81457b015900c2",
+      "block": 150941792,
+      "time": "2026-12-27T15:23:55.000Z",
+      "gasUsed": "452285",
+      "status": "success"
+    },
+    {
+      "label": "carol takes back what is still locked",
+      "hash": "0xd14b4c8187a4c26c0a7ff85006ad4e96589148e92572be60ccf76e263d8d8ee0",
+      "block": 150941832,
+      "time": "2026-12-27T15:24:13.000Z",
+      "gasUsed": "442368",
+      "status": "success"
+    }
+  ],
+  "steps": [
+    "price 400 mUSD per TSLAB, health factor 1400000000000000000",
+    "price drill to 60% ($400 -> $240, a 40% fall): 0xd5dd6593cbeaf46630e4478cefd48f59f9a5c1689c73453855cfad1cd99c012d",
+    "price 240 mUSD per TSLAB, health factor 840000000000000000",
+    "auction 1: repay 1000000039637239979000, maxGiveBack 100000003963723997900, deadline 1798385007",
+    "waiting 487s for the bidding window to close (chain time)",
+    "publicly decryptable: bestBidder 0x56fc6a84d17d127b1e887099e81929586dfacc86d5ff00000000000000610700 (the best bid 0x4d0dd1e5c39248e4eced451305dcac122a5c25a3e8ff00000000000000610500 stays encrypted)",
+    "revealed: winner TypedValue<address>",
+    "public decryption of the give-back: refused: Handle 0x10e8fd953470938e596fba6940d09fc90154801970ff00000000000000610500 is not allowed for public decryption"
+  ],
+  "result": {
+    "auctionId": 1,
+    "repayAmount": "1000000039637239979000",
+    "maxGiveBack": "100000003963723997900",
+    "winner": "0x768383850212058Fa4eA2743c8cfcf6D453eefFA",
+    "bestBidHandle": "0x4d0dd1e5c39248e4eced451305dcac122a5c25a3e8ff00000000000000610500",
+    "bestBidderHandle": "0x56fc6a84d17d127b1e887099e81929586dfacc86d5ff00000000000000610700",
+    "giveBackHandle": "0x10e8fd953470938e596fba6940d09fc90154801970ff00000000000000610500",
+    "giveBackPublicDecryption": "refused: \"Handle 0x10e8fd953470938e596fba6940d09fc90154801970ff00000000000000610500 is not allowed for public decryption\"",
+    "giveBackDecryptedByAlice": "70000000 (70 cUSDC), with her own key via Zama user decryption",
+    "giveBackDecryptedByCarol": "70000000 (70 cUSDC), the winner",
+    "giveBackDecryptionByBob": "refused: \"User 0x31f917123B12152843079dBA9D1EE525cD2737A5 is not authorized to decrypt handle 0x10e8fd953470938e596fba6940d09fc90154801970ff00000000000000610500\"",
+    "aliceDebtAfter": "1000002015157358871000",
+    "aliceCollateralInPoolAfter": "5416666484995983430",
+    "carolTslabAfter": "8875000414209157784",
+    "auctionMusdAfter": "0",
+    "bobDepositAfter": "0",
+    "bobEscrowAfter": "false",
+    "carolEscrowAfter": "false"
+  },
+  "note": "Assembled from the run's own log (scripts/run-venus.mjs) and on-chain reads; the script's final user-decryption step was re-run separately after fixing the permit signer and start time."
+}

@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-27T15:12:56.216Z",
+  "network": "bsc-testnet",
+  "chainId": 97,
+  "deployer": "0x8AD7C99fC8c6ccE6de5BF28ABd2d76C4B6A76709",
+  "deployments": [
+    {
+      "name": "MockToken mUSD (debt, already deployed)",
+      "address": "0x10e52AE1548EC0603391f1154747dEC036c8C1F1"
+    },
+    {
+      "name": "VenusPriceSource (already deployed)",
+      "address": "0x9745C991B6A09Bc625551350B0e082391d15d5F8"
+    },
+    {
+      "name": "LendingPool",
+      "address": "0x49525129c8ed85743c99cfcfdf8cc074ad659906",
+      "txHash": "0x2818cb89689278d6382aadbc5ca56823bba562640dcc8ea5636f4e0f355f8782",
+      "block": 150940128,
+      "gasUsed": "4368690"
+    }
+  ],
+  "collateral": {
+    "name": "TSLAB",
+    "address": "0x10d63B1203E5A0719AbbE927C8BFc87135b2F129",
+    "note": "Venus testnet TSLAB token (not ours), faucet(uint256)"
+  },
+  "venusOracle": "0x3cD69251D04A28d887Ac14cbe2E14c52F3D57823",
+  "priceSource": "0x9745C991B6A09Bc625551350B0e082391d15d5F8",
+  "priceNow": "240000000000000000000",
+  "debt": {
+    "name": "mUSD",
+    "address": "0x10e52AE1548EC0603391f1154747dEC036c8C1F1",
+    "decimals": 18
+  },
+  "giveBackToken": {
+    "name": "cUSDCMock (Zama, ERC-7984)",
+    "address": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "underlying": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+    "decimals": 6
+  },
+  "pool": "0x49525129c8ed85743c99cfcfdf8cc074ad659906",
+  "auction": "0x199Fce7E1c7f8c39eE722498518178cEB0335512",
+  "deployerBalanceAfter": "80501635650000000"
+}
