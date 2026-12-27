@@ -161,7 +161,8 @@ async function runDemo() {
         console.log('bot', bot.address.slice(0, 10), 'holds cUSDC and approved the auction');
       }
     }
-    for (const [bot, giveBack] of [[bob, 40n], [carol, 70n]]) {
+    // The bots' amounts live only in this process: the public status names bids by number, never by amount.
+    for (const [n, [bot, giveBack]] of [[bob, 40n], [carol, 70n]].entries()) {
       // each bid locks the auction's repay amount (a little over 1,000 mUSD once interest accrues)
       const need = a[1];
       if ((await read(C.musd, A.erc20, 'balanceOf', [bot.address])) < need) await send(bot, C.musd, A.erc20, 'mint', [bot.address, parseUnits('2000', 18)]);
@@ -178,8 +179,8 @@ async function runDemo() {
         } catch (e) { lastErr = e; console.log('bid attempt', attempt, 'failed:', String(e.shortMessage || e.message).slice(0, 160)); await new Promise((r) => setTimeout(r, 3000)); }
       }
       if (!bh) throw lastErr;
-      txs[`bid_${giveBack}`] = bh;
-      last = { ...last, msg: `sealed bid from a bot (${giveBack} cUSDC give-back) — encrypted`, txs };
+      txs[`bid_${n + 1}`] = bh;
+      last = { ...last, msg: `sealed bid ${n + 1} of 2 sent — encrypted before it left the bot; its amount is never published`, txs };
       console.log(last.msg);
     }
     // wait until the chain's latest block timestamp is past the deadline, then close
