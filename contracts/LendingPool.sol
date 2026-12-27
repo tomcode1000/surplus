@@ -5,6 +5,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {IPriceSource} from "./IPriceSource.sol";
 import {LiquidationAuction} from "./LiquidationAuction.sol";
+import {IConfidentialToken} from "./IConfidentialToken.sol";
 
 /// @title LendingPool
 /// @notice Surplus's small lending market (TESTNET). Suppliers deposit the debt token and earn
@@ -59,7 +60,8 @@ contract LendingPool {
         uint256 collateralToBorrower
     );
 
-    constructor(IERC20 collateralToken_, IERC20 debtToken_, IPriceSource oracle_) {
+    /// @param giveBackToken_ The confidential stablecoin the auction pays borrowers in (Zama's cUSDC).
+    constructor(IERC20 collateralToken_, IERC20 debtToken_, IPriceSource oracle_, IConfidentialToken giveBackToken_) {
         require(address(collateralToken_) != address(0), "Pool: zero collateral");
         require(address(debtToken_) != address(0), "Pool: zero debt");
         require(address(oracle_) != address(0), "Pool: zero oracle");
@@ -67,7 +69,7 @@ contract LendingPool {
         debtToken = debtToken_;
         oracle = oracle_;
         owner = msg.sender;
-        auction = new LiquidationAuction(address(this), debtToken_);
+        auction = new LiquidationAuction(address(this), debtToken_, giveBackToken_);
         lastAccrual = block.timestamp;
     }
 
@@ -199,6 +201,7 @@ contract LendingPool {
         uint256 collateralToBorrower; // the borrower's rebate, in collateral
         uint256 collateralToWinner; // the liquidator's collateral, in collateral
         uint256 protocolCut; // protocol share of the bonus, in collateral
+        uint256 winnerOwed; // value the winner is owed: repayment + the bonus it keeps (debt-token units)
     }
 
     function _computeSettlement(
@@ -219,6 +222,7 @@ contract LendingPool {
         s.collateralToBorrower = (s.giveBackActual * WAD) / price;
         s.protocolCut = (protocolCutValue * WAD) / price;
         s.collateralToWinner = s.collateralTotal - s.collateralToBorrower - s.protocolCut;
+        s.winnerOwed = s.repaid + bonus - protocolCutValue - s.giveBackActual;
 
         // The price fell further during the auction and the collateral no longer covers repay + bonus:
         // the liquidator is paid first (repay + the bonus it kept), the borrower gets what is left.
@@ -239,30 +243,35 @@ contract LendingPool {
     ///      - the price fell so far that the collateral no longer covers repay + bonus -> the
     ///        liquidator takes what exists and the borrower's rebate shrinks to what is left.
     ///      The debt is paid by the auction (`msg.sender`) from the winner's locked deposit.
+    ///      The auction passes give-back 0 and pays the borrower in cUSDC itself, so it needs to know
+    ///      how much value the winner did NOT receive when the collateral ran short.
     /// @param borrower The borrower being liquidated.
     /// @param winner The winning liquidator, who receives the collateral.
     /// @param repayAmount The debt the winner repays (at most).
     /// @param giveBack The part of the bonus the winner returns to the borrower.
     /// @return repaid The debt actually repaid (0 if the liquidation was called off).
+    /// @return shortfall Value (debt-token units) the winner was owed but did not receive in collateral.
     function settleAuction(
         address borrower,
         address winner,
         uint256 repayAmount,
         uint256 giveBack
-    ) external returns (uint256 repaid) {
+    ) external returns (uint256 repaid, uint256 shortfall) {
         require(msg.sender == address(auction), "Pool: only auction");
         require(activeAuction[borrower] != 0, "Pool: no auction");
         activeAuction[borrower] = 0;
         accrue();
-        if (borrowShares[borrower] == 0 || healthFactor(borrower) >= WAD) return 0;
+        if (borrowShares[borrower] == 0 || healthFactor(borrower) >= WAD) return (0, 0);
 
         Settlement memory s = _computeSettlement(borrower, repayAmount, giveBack);
-        if (s.repaid == 0) return 0;
+        if (s.repaid == 0) return (0, 0);
 
         borrowShares[borrower] -= s.shares;
         totalBorrowShares -= s.shares;
         collateralOf[borrower] -= s.collateralTotal;
         repaid = s.repaid;
+        uint256 delivered = (s.collateralToWinner * oracle.price()) / WAD;
+        if (s.winnerOwed > delivered) shortfall = s.winnerOwed - delivered;
 
         debtToken.safeTransferFrom(msg.sender, address(this), s.repaid);
         collateralToken.safeTransfer(winner, s.collateralToWinner);
