@@ -199,6 +199,8 @@ python -m http.server 8766 --directory web   # then open http://127.0.0.1:8766
 node scripts/keeper.mjs                      # optional: powers the "Run the demo" button (port 8787)
 ```
 
+To host it on an Ubuntu server that runs Caddy: `bash deploy/make-bundle.sh` builds `dist/surplus-deploy.tgz` (no keys inside); on the server, `bash server-setup.sh <domain>` serves the site, runs the keeper as a service behind `/keeper`, and caps public demo runs per day (`KEEPER_MAX_RUNS_PER_DAY`). Later updates: `bash /opt/surplus/deploy/update.sh`.
+
 ### Contracts
 
 | Contract | What it does | Testnet address |

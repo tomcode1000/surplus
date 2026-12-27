@@ -1,11 +1,13 @@
-import { countBids, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261227c';
+import { countBids, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261227d';
 
 initTheme();
 paintIcons();
 const $ = (id) => document.getElementById(id);
 let account = null;
 let auctionId = 1n;
-const KEEPER = localStorage.getItem('surplus-keeper') || 'http://127.0.0.1:8787';
+// On the hosted site the keeper sits behind the same address at /keeper; locally it runs on port 8787.
+const LOCAL = ['127.0.0.1', 'localhost'].includes(location.hostname);
+const KEEPER = localStorage.getItem('surplus-keeper') || (LOCAL ? 'http://127.0.0.1:8787' : `${location.origin}/keeper`);
 
 $('pool-chip').href = addrLink(CONFIG.pool);
 $('auction-chip').href = addrLink(CONFIG.auction);
@@ -416,7 +418,7 @@ if (demoBtn) {
       $('demo-state').textContent = j.state || 'working';
       msg('demo-msg', j.msg || 'demo started', '');
       if (j.state === 'working') pollDemo();
-    } catch (e) { msg('demo-msg', 'Keeper not running. Start it with: node scripts/keeper.mjs', 'err'); }
+    } catch (e) { msg('demo-msg', LOCAL ? 'Keeper not running. Start it with: node scripts/keeper.mjs' : 'The demo keeper is offline right now. The last live run is on the Auction and Verify pages.', 'err'); }
   });
   setInterval(pollDemo, 8000);
 }

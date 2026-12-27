@@ -90,10 +90,20 @@ async function trySettle(id) {
 }
 
 let running = false;
+const MAX_RUNS_PER_DAY = Number(env.KEEPER_MAX_RUNS_PER_DAY || 20);
+let runsToday = { day: '', n: 0 };
+// A public button spends the demo wallet's testnet gas: cap the runs per UTC day.
+function overLimit() {
+  const day = new Date().toISOString().slice(0, 10);
+  if (runsToday.day !== day) runsToday = { day, n: 0 };
+  return runsToday.n >= MAX_RUNS_PER_DAY;
+}
 let last = { state: 'idle', msg: '' };
 
 async function runDemo() {
   if (running) return last;
+  if (overLimit()) return last;
+  runsToday.n++;
   running = true;
   const txs = {};
   try {
@@ -205,6 +215,11 @@ http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Headers', 'content-type');
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
   if (req.url === '/demo' && req.method === 'POST') {
+    if (!running && overLimit()) {
+      res.writeHead(429, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, state: 'limit', msg: `Daily demo limit reached (${MAX_RUNS_PER_DAY} runs). The last run stays on the Auction and Verify pages.` }));
+      return;
+    }
     runDemo();
     res.writeHead(202, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, ...last }));
     return;
