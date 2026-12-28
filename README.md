@@ -24,7 +24,7 @@ Surplus is a lending market on BNB Chain where a liquidation is a **sealed-bid a
 
 ![Surplus home page: auction 1 settled, the borrower keeps 70 cUSDC, 70% of the bonus](docs/landing.png)
 
-## 5 clicks for judges
+## 6 clicks for judges
 
 0. [The live app](https://surplus.quorumhq.xyz): open it and press "Run the demo". The keeper on our server runs a whole liquidation on BSC testnet while you watch, about 12 minutes from deposit to the borrower's decrypted give-back. [The first run started from the public site](docs/runs/2026-12-27-run-live-site.json): 14 transactions, auction 2, 70 cUSDC back to the borrower.
 
@@ -32,6 +32,7 @@ Surplus is a lending market on BNB Chain where a liquidation is a **sealed-bid a
 2. [The close transaction](https://testnet.bscscan.com/tx/0xf79b50b1d79e3164f993a1979ee51bf00d5b59cd5f9ab711ae5638ba710b67ae): exactly one value becomes publicly decryptable, the winner's address. The best bid stays encrypted.
 3. [The settle transaction](https://testnet.bscscan.com/tx/0x682c3bac163cadf119fc67325b2038250c1381e3abf33b38a11fd515ed2995ea): the KMS signature on the winner is checked on chain (`FHE.checkSignatures`), Carol's deposit repays the debt, and Alice is paid in cUSDC with a `confidentialTransfer` whose amount is a ciphertext.
 4. [The run record](docs/runs/2026-12-27-run-venus.json): all 29 transactions of the run, the actors, both bids, and the decryption results (Alice and Carol read 70; Bob and the public are refused).
+5. [The auction's verified source on BscScan](https://testnet.bscscan.com/address/0x199Fce7E1c7f8c39eE722498518178cEB0335512#code) and [the pool's](https://testnet.bscscan.com/address/0x49525129c8ed85743c99cfcfdf8cc074ad659906#code): the code running on chain is the code in this repo, so the rules above can be read where they execute.
 
 ## Proof: a liquidation where the borrower got the bonus back
 
@@ -208,12 +209,14 @@ node scripts/keeper.mjs                      # optional: powers the "Run the dem
 
 To host it on an Ubuntu server that runs Caddy: `bash deploy/make-bundle.sh` builds `dist/surplus-deploy.tgz` (no keys inside); on the server, `bash server-setup.sh <domain>` serves the site, runs the keeper as a service behind `/keeper`, and caps public demo runs per day (`KEEPER_MAX_RUNS_PER_DAY`). Later updates: `bash /opt/surplus/deploy/update.sh`.
 
+To verify the source on BscScan, put an Etherscan API key in `.env` as `BSCSCAN_API_KEY` and run `npx hardhat --build-profile production verify etherscan --network bscTestnet <address> <constructor args>` (the pool and auction were deployed from the production build).
+
 ### Contracts
 
 | Contract | What it does | Testnet address |
 |---|---|---|
-| `LendingPool.sol` | supply, borrow, repay, interest, health factor, `openAuction`, settlement | [`0x49525129c8ed85743c99cfcfdf8cc074ad659906`](https://testnet.bscscan.com/address/0x49525129c8ed85743c99cfcfdf8cc074ad659906) |
-| `LiquidationAuction.sol` | sealed bids, deposits, cUSDC escrow, close, KMS-checked settle, confidential payout, no-bid fallback | [`0x199Fce7E1c7f8c39eE722498518178cEB0335512`](https://testnet.bscscan.com/address/0x199Fce7E1c7f8c39eE722498518178cEB0335512) |
+| `LendingPool.sol` | supply, borrow, repay, interest, health factor, `openAuction`, settlement | [`0x49525129c8ed85743c99cfcfdf8cc074ad659906`](https://testnet.bscscan.com/address/0x49525129c8ed85743c99cfcfdf8cc074ad659906) · [verified source](https://testnet.bscscan.com/address/0x49525129c8ed85743c99cfcfdf8cc074ad659906#code) |
+| `LiquidationAuction.sol` | sealed bids, deposits, cUSDC escrow, close, KMS-checked settle, confidential payout, no-bid fallback | [`0x199Fce7E1c7f8c39eE722498518178cEB0335512`](https://testnet.bscscan.com/address/0x199Fce7E1c7f8c39eE722498518178cEB0335512) · [verified source](https://testnet.bscscan.com/address/0x199Fce7E1c7f8c39eE722498518178cEB0335512#code) |
 | `VenusPriceSource.sol` | reads Venus's oracle, owner-only demo drill | [`0x9745C991B6A09Bc625551350B0e082391d15d5F8`](https://testnet.bscscan.com/address/0x9745C991B6A09Bc625551350B0e082391d15d5F8) |
 | `mocks/MockToken.sol` | mUSD, the testnet debt token | [`0x10e52AE1548EC0603391f1154747dEC036c8C1F1`](https://testnet.bscscan.com/address/0x10e52AE1548EC0603391f1154747dEC036c8C1F1) |
 | Zama's cUSDC (not ours) | confidential ERC-7984 stablecoin for escrow and give-back | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
