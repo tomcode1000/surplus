@@ -219,7 +219,7 @@ for (const [name, acct] of [['bob', bob], ['carol', carol]]) {
 //    with her own key, exactly as a borrower would in the app.
 const settledNow = await read(ADDR.auction, ABIS.auction, 'getAuction', [id]);
 const giveBackHandle = settledNow[10];
-let publicDecrypt = 'refused';
+let publicDecrypt;
 try { await fhevm.decryptPublicValuesWithSignatures({ encryptedValues: [giveBackHandle] }); publicDecrypt = 'ALLOWED (unexpected)'; } catch (e) { publicDecrypt = `refused: ${(e.shortMessage || e.message || '').slice(0, 120)}`; }
 log(`public decryption of the give-back: ${publicDecrypt}`);
 async function userDecrypt(account, handle, contractAddress) {

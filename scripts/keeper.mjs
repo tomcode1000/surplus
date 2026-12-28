@@ -218,7 +218,9 @@ async function runDemo() {
     } catch (e) { console.error('settle', e.message); }
   } catch (e) {
     console.error(e);
-    last = { state: 'error', msg: String(e.shortMessage || e.message || e).slice(0, 200), txs };
+    // The details stay in the server log; the public status says only where the run stopped.
+    const step = Object.keys(txs).pop() || 'the start';
+    last = { state: 'error', msg: `the run stopped after ${step} (a testnet RPC or relayer error). Press Run the demo to start a new one.`, txs };
   } finally { running = false; }
   return last;
 }
