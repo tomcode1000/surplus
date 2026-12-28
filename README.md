@@ -2,7 +2,7 @@
 
 **Get liquidated. Keep the surplus.**
 
-[![CI](https://github.com/tomcode1000/surplus/actions/workflows/main.yml/badge.svg)](https://github.com/tomcode1000/surplus/actions/workflows/main.yml) [![CodeQL](https://github.com/tomcode1000/surplus/actions/workflows/codeql.yml/badge.svg)](https://github.com/tomcode1000/surplus/actions/workflows/codeql.yml) [![Tests](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftomcode1000%2Fsurplus%2Fmaster%2Fdocs%2Fassets%2Ftest-summary.json&query=%24.passing&label=tests&suffix=%20passing&color=brightgreen)](docs/assets/test-summary.json) [![Live demo](https://img.shields.io/badge/live_demo-surplus.quorumhq.xyz-F0B90B)](https://surplus.quorumhq.xyz) [![BSC testnet](https://img.shields.io/badge/network-BSC_testnet_(97)-F0B90B)](https://testnet.bscscan.com/address/0x9745C991B6A09Bc625551350B0e082391d15d5F8) [![Zama FHE](https://img.shields.io/badge/encryption-Zama_FHE-FFD208)](https://docs.zama.ai/protocol)
+[![CI](https://github.com/tomcode1000/surplus/actions/workflows/main.yml/badge.svg)](https://github.com/tomcode1000/surplus/actions/workflows/main.yml) [![CodeQL](https://github.com/tomcode1000/surplus/actions/workflows/codeql.yml/badge.svg)](https://github.com/tomcode1000/surplus/actions/workflows/codeql.yml) [![Tests](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftomcode1000%2Fsurplus%2Fmaster%2Fdocs%2Fassets%2Ftest-summary.json&query=%24.passing&label=tests&suffix=%20passing&color=brightgreen)](docs/assets/test-summary.json) [![Live demo](https://img.shields.io/badge/live_demo-surplus.quorumhq.xyz-F0B90B)](https://surplus.quorumhq.xyz) [![BSC testnet](https://img.shields.io/badge/network-BSC_testnet_(97)-F0B90B)](https://testnet.bscscan.com/address/0x199Fce7E1c7f8c39eE722498518178cEB0335512#code) [![Zama FHE](https://img.shields.io/badge/encryption-Zama_FHE-FFD208)](https://docs.zama.ai/protocol)
 
 **Live app: https://surplus.quorumhq.xyz**. Open the app and press "Run the demo" to watch a full liquidation on BSC testnet: real transactions, encrypted bids, no wallet needed.
 
@@ -28,7 +28,7 @@ Surplus is a lending market on BNB Chain where a liquidation is a **sealed-bid a
 
 0. [The live app](https://surplus.quorumhq.xyz): open it and press "Run the demo". The keeper on our server runs a whole liquidation on BSC testnet while you watch, about 12 minutes from deposit to the borrower's decrypted give-back. [The first run started from the public site](docs/runs/2026-12-27-run-live-site.json): 14 transactions, auction 2, 70 cUSDC back to the borrower.
 
-1. [Bob's bid on BscScan](https://testnet.bscscan.com/tx/0xbf54c9711cb831e8fe621ac8dce249b8489e8544a928369144970cfccf4606d7): the input is an encrypted handle and an FHEVM input proof. The amount (40) appears nowhere on chain.
+1. [Bob's bid on BscScan](https://testnet.bscscan.com/tx/0xbf54c9711cb831e8fe621ac8dce249b8489e8544a928369144970cfccf4606d7): the input is an encrypted handle and an FHEVM input proof. The amount (40) appears nowhere on chain; `node scripts/check-bid.mjs` searches the transaction for it.
 2. [The close transaction](https://testnet.bscscan.com/tx/0xf79b50b1d79e3164f993a1979ee51bf00d5b59cd5f9ab711ae5638ba710b67ae): exactly one value becomes publicly decryptable, the winner's address. The best bid stays encrypted.
 3. [The settle transaction](https://testnet.bscscan.com/tx/0x682c3bac163cadf119fc67325b2038250c1381e3abf33b38a11fd515ed2995ea): the KMS signature on the winner is checked on chain (`FHE.checkSignatures`), Carol's deposit repays the debt, and Alice is paid in cUSDC with a `confidentialTransfer` whose amount is a ciphertext.
 4. [The run record](docs/runs/2026-12-27-run-venus.json): all 29 transactions of the run, the actors, both bids, and the decryption results (Alice and Carol read 70; Bob and the public are refused).
@@ -50,7 +50,11 @@ Every step is a BNB Smart Chain testnet transaction you can open:
 | Bob lost, so he takes back his deposit and escrow; Carol takes back the 30 cUSDC she did not pay. The auction contract holds 0 mUSD | 27 Dec 15:23 | [Bob](https://testnet.bscscan.com/tx/0xc2e45879b199fa36c06755afc931c6b0726ccae95d620f0aed81457b015900c2) · [Carol](https://testnet.bscscan.com/tx/0xd14b4c8187a4c26c0a7ff85006ad4e96589148e92572be60ccf76e263d8d8ee0) |
 | Alice decrypts the give-back with her own key: **70 cUSDC**. Bob asking for the same handle is refused, and so is a public decryption | 27 Dec | [run record](docs/runs/2026-12-27-run-venus.json) |
 
+![Who can read the give-back: Alice and Carol read 70 cUSDC; Bob and a public decryption are refused](docs/who-can-decrypt.png)
+
 This is what the app shows for that auction. Both bids show as "encrypted"; only Alice and Carol can read the 70:
+
+![Auction 1, today vs Surplus: 0 cUSDC back on Venus, 70 cUSDC back on Surplus](docs/compare.png)
 
 ![The live auction: Carol won, both bids encrypted, only Alice and Carol can read the give-back](docs/bids.png)
 
@@ -80,6 +84,14 @@ If bids were public, every liquidator would wait, see the best bid and beat it b
 
 ![What stays private and what is public on purpose](docs/privacy.png)
 
+You can check the first row yourself. Bob offered 40, and `node scripts/check-bid.mjs` reads his bid back from BSC testnet and searches it for that number:
+
+![Bob's bid read from BSC testnet: an FHE handle and a 230-byte proof; the amount 40 is not in it](docs/bid-onchain.png)
+
+The app lists the same handles for every bid on an auction. The losing one is never decrypted:
+
+![Sealed bids on auction 1: Bob lost, never decrypted; Carol won, paid encrypted](docs/sealed-bids.png)
+
 ## How it works
 
 1. **Borrow.** Deposit TSLAB, borrow mUSD. The limits are Venus's own for TSLAB (VIP-633): 60% loan-to-value, liquidated past 70%, 10% bonus, 50% close factor.
@@ -108,7 +120,7 @@ settle(id, ...)  -> FHE.checkSignatures(...), repay the debt, hand over the coll
 
 The contract keeps one running best bid, not a list of bids. So the 100th bid costs the same as the 2nd, and the auction takes any number of liquidators.
 
-![Auction 1 in the app: debt to repay, max give-back, 2 sealed bids](docs/auction.png)
+![Auction 1 in the app: auction contract 0x199F…5512, debt to repay, max give-back, 2 sealed bids](docs/auction.png)
 
 ## How Zama's FHE is used
 
@@ -187,6 +199,7 @@ npm ci
 npm test                          # 37 contract tests on the local FHEVM mock
 npm run test:summary              # the same tests; writes docs/assets/test-summary.json (the README badge)
 node scripts/eval-auction.mjs     # the 6,300-auction eval, writes docs/eval-auction.json
+node scripts/check-bid.mjs        # reads Bob's bid from BSC testnet and shows the amount 40 is not in it
 ```
 
 ## Run it yourself
