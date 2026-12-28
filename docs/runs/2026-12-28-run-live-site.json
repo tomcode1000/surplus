@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-28",
+  "source": "public site https://surplus.quorumhq.xyz (Run the demo button, POST /keeper/demo), keeper on the Lightsail server",
+  "network": "BSC testnet (97)",
+  "explorer": "https://testnet.bscscan.com/tx/",
+  "fhevmReady": true,
+  "state": "settled",
+  "msg": "auction #3 settled — the borrower decrypted its give-back: 70 cUSDC (encrypted on chain; only the borrower and the winner can read it)",
+  "auctionId": 3,
+  "borrower": "0x83302C898efE0dEf1e13C44C124371C8B29672Ae",
+  "deadline": 1798479646,
+  "health": "840000000000000000",
+  "txs": {
+    "fund": "0x46aa10333abc7108049d08059b4c9973c4f67a85b7a8145f96957e1a0963888a",
+    "resetDrill": "0xe8379e71b8181a6335203367ed58c2b5d8885072f7e477fa83fc97c5283a7601",
+    "faucet": "0xb862a144f8f6e843a195a19582b45f2519954faddad2f8f0e211593420605ee9",
+    "approveTslab": "0xc33b13b0f315a3384e415f8630d95ce96565756fe17e179f5a641dc30eb68700",
+    "deposit": "0xd28fb1dcfff5cba47eacc6ff0884b94755f3c7770e2136b4898fbbae9390f08b",
+    "borrow": "0x96ecd3b0c8ca89868332de8dc849500738acede71ad2e7c837345b7812f6d827",
+    "drill": "0xb266d590e28739737b0bd7e54f733fa6162f232f1fec63904618dd53a63e61c6",
+    "open": "0xc302e218b178389cf8f8578ead2131784deef3be01ce5c376f4111435aa004c4",
+    "bid_1": "0xa89ed7994dfcf2f43e30f1bafd0e81722d21d950c6dd49fe2c7c5ebd7b030c0f",
+    "bid_2": "0x71a859d43caaa70eabc90af3f7cfa0dc3863aaa57c2065097dc1ec93fd1d9204",
+    "close": "0xa4417f952415193f3cc4ae50d3f27be60a6e442382c64640c15f08782b4665d3",
+    "settle": "0xf487108885a668393791f30d6028b01664653b1adaa0f8bcb0bc196b32d203ab",
+    "withdraw_31f917": "0x7ecef901154bef7059525f8e7c083bc4037bc2a16fc87d78e1ceeff9e1393228",
+    "withdraw_768383": "0xbb185569dc9a3af7ef838842b7f5e134d2558dff5d340c7908697b1383301071"
+  },
+  "giveBack": 70
+}

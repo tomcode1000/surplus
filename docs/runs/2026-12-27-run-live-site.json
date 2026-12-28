@@ -5,7 +5,7 @@
   "explorer": "https://testnet.bscscan.com/tx/",
   "fhevmReady": true,
   "state": "settled",
-  "msg": "auction #2 settled â€” the borrower decrypted its give-back: 70 cUSDC (encrypted on chain; only the borrower and the winner can read it)",
+  "msg": "auction #2 settled — the borrower decrypted its give-back: 70 cUSDC (encrypted on chain; only the borrower and the winner can read it)",
   "auctionId": 2,
   "borrower": "0xA166CA0Cdd567c51a83D4543C099A96Df2766F83",
   "deadline": 1798394293,

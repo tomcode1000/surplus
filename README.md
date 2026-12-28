@@ -26,7 +26,10 @@ Surplus is a lending market on BNB Chain where a liquidation is a **sealed-bid a
 
 ## 6 clicks for judges
 
-0. [The live app](https://surplus.quorumhq.xyz): open it and press "Run the demo". The keeper on our server runs a whole liquidation on BSC testnet while you watch, about 12 minutes from deposit to the borrower's decrypted give-back. [The first run started from the public site](docs/runs/2026-12-27-run-live-site.json): 14 transactions, auction 2, 70 cUSDC back to the borrower.
+0. [The live app](https://surplus.quorumhq.xyz): open it and press "Run the demo". The keeper on our server runs a whole liquidation on BSC testnet while you watch, about 12 minutes from deposit to the borrower's decrypted give-back. [The first run started from the public site](docs/runs/2026-12-27-run-live-site.json): 14 transactions, auction 2, 70 cUSDC back to the borrower. [A second run on 28 December](docs/runs/2026-12-28-run-live-site.json), auction 3, ended the same way, in under 13 minutes:
+
+   ![A run started from the public site: the keeper funds a borrower, opens auction 3, two bots send sealed bids, then close, settle, and the borrower decrypts 70 cUSDC](docs/live-run.png)
+
 
 1. [Bob's bid on BscScan](https://testnet.bscscan.com/tx/0xbf54c9711cb831e8fe621ac8dce249b8489e8544a928369144970cfccf4606d7): the input is an encrypted handle and an FHEVM input proof. The amount (40) appears nowhere on chain; `node scripts/check-bid.mjs` searches the transaction for it.
 2. [The close transaction](https://testnet.bscscan.com/tx/0xf79b50b1d79e3164f993a1979ee51bf00d5b59cd5f9ab711ae5638ba710b67ae): exactly one value becomes publicly decryptable, the winner's address. The best bid stays encrypted.
