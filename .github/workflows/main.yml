@@ -43,5 +43,5 @@ jobs:
       - run: npm run compile
       - run: npm run lint
       - run: npm run build:ts
-      - run: npm test
+      - run: npm run test:summary -- --check
       - run: npm run test:coverage

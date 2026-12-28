@@ -5,10 +5,10 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "homepage": "https://github.com/zama-ai/fhevm-hardhat-template",
+  "homepage": "https://surplus.quorumhq.xyz",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zama-ai/fhevm-hardhat-template.git"
+    "url": "git+https://github.com/tomcode1000/surplus.git"
   },
   "keywords": [
     "fhevm",
@@ -39,6 +39,7 @@
     "prettier:write": "prettier --write \"test/**/*.ts\"",
     "test": "hardhat test",
     "test:coverage": "hardhat test --coverage",
+    "test:summary": "node scripts/test-summary.mjs",
     "deploy:bscTestnet": "hardhat ignition deploy --network bscTestnet ignition/modules/Surplus.ts"
   },
   "dependencies": {

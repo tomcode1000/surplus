@@ -2,7 +2,7 @@
 
 **Get liquidated. Keep the surplus.**
 
-[![Live demo](https://img.shields.io/badge/live_demo-surplus.quorumhq.xyz-F0B90B)](https://surplus.quorumhq.xyz) [![BSC testnet](https://img.shields.io/badge/network-BSC_testnet_(97)-F0B90B)](https://testnet.bscscan.com/address/0x9745C991B6A09Bc625551350B0e082391d15d5F8) [![Zama FHE](https://img.shields.io/badge/encryption-Zama_FHE-FFD208)](https://docs.zama.ai/protocol)
+[![CI](https://github.com/tomcode1000/surplus/actions/workflows/main.yml/badge.svg)](https://github.com/tomcode1000/surplus/actions/workflows/main.yml) [![CodeQL](https://github.com/tomcode1000/surplus/actions/workflows/codeql.yml/badge.svg)](https://github.com/tomcode1000/surplus/actions/workflows/codeql.yml) [![Tests](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftomcode1000%2Fsurplus%2Fmaster%2Fdocs%2Fassets%2Ftest-summary.json&query=%24.passing&label=tests&suffix=%20passing&color=brightgreen)](docs/assets/test-summary.json) [![Live demo](https://img.shields.io/badge/live_demo-surplus.quorumhq.xyz-F0B90B)](https://surplus.quorumhq.xyz) [![BSC testnet](https://img.shields.io/badge/network-BSC_testnet_(97)-F0B90B)](https://testnet.bscscan.com/address/0x9745C991B6A09Bc625551350B0e082391d15d5F8) [![Zama FHE](https://img.shields.io/badge/encryption-Zama_FHE-FFD208)](https://docs.zama.ai/protocol)
 
 **Live app: https://surplus.quorumhq.xyz**. Open the app and press "Run the demo" to watch a full liquidation on BSC testnet: real transactions, encrypted bids, no wallet needed.
 
@@ -24,7 +24,9 @@ Surplus is a lending market on BNB Chain where a liquidation is a **sealed-bid a
 
 ![Surplus home page: auction 1 settled, the borrower keeps 70 cUSDC, 70% of the bonus](docs/landing.png)
 
-## 4 clicks for judges
+## 5 clicks for judges
+
+0. [The live app](https://surplus.quorumhq.xyz): open it and press "Run the demo". The keeper on our server runs a whole liquidation on BSC testnet while you watch, about 12 minutes from deposit to the borrower's decrypted give-back. [The first run started from the public site](docs/runs/2026-12-27-run-live-site.json): 14 transactions, auction 2, 70 cUSDC back to the borrower.
 
 1. [Bob's bid on BscScan](https://testnet.bscscan.com/tx/0xbf54c9711cb831e8fe621ac8dce249b8489e8544a928369144970cfccf4606d7): the input is an encrypted handle and an FHEVM input proof. The amount (40) appears nowhere on chain.
 2. [The close transaction](https://testnet.bscscan.com/tx/0xf79b50b1d79e3164f993a1979ee51bf00d5b59cd5f9ab711ae5638ba710b67ae): exactly one value becomes publicly decryptable, the winner's address. The best bid stays encrypted.
@@ -182,6 +184,7 @@ The eval draws each bid at random between 0 and the bonus. It measures the rule 
 ```bash
 npm ci
 npm test                          # 37 contract tests on the local FHEVM mock
+npm run test:summary              # the same tests; writes docs/assets/test-summary.json (the README badge)
 node scripts/eval-auction.mjs     # the 6,300-auction eval, writes docs/eval-auction.json
 ```
 
