@@ -1,10 +1,12 @@
-import { countBids, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261227d';
+import { sealedBids, nameOf, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261228a';
 
 initTheme();
 paintIcons();
 const $ = (id) => document.getElementById(id);
 let account = null;
 let auctionId = 1n;
+let auctionTotal = 0n;
+let pinned = null; // an auction the visitor stepped to; null follows the newest
 // On the hosted site the keeper sits behind the same address at /keeper; locally it runs on port 8787.
 const LOCAL = ['127.0.0.1', 'localhost'].includes(location.hostname);
 const KEEPER = localStorage.getItem('surplus-keeper') || (LOCAL ? 'http://127.0.0.1:8787' : `${location.origin}/keeper`);
@@ -41,11 +43,7 @@ async function refresh() {
     const [price, supplied, a] = await Promise.all([
       publicClient.readContract({ address: CONFIG.priceSource, abi: ABIS.price, functionName: 'price' }),
       publicClient.readContract({ address: CONFIG.pool, abi: ABIS.pool, functionName: 'suppliedOf', args: [CONFIG.dave] }),
-      (async () => {
-        const count = await publicClient.readContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'auctionCount' });
-        auctionId = count > 0n ? count : 1n;
-        return publicClient.readContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'getAuction', args: [auctionId] });
-      })(),
+      pickAuction(),
     ]);
     $('p-price').textContent = '$' + fmt(price, 18, 0);
     $('p-supplied').textContent = fmt(supplied, 18, 0);
@@ -78,9 +76,85 @@ async function refresh() {
 setInterval(refresh, 12000);
 
 // ── auction panel ────────────────────────────────────────
+const getAuction = (id) => publicClient.readContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'getAuction', args: [id] });
+// Show the newest auction while it is live or finished. If the newest was left half-way (nobody closed or
+// settled it), fall back to the latest settled one, so a visitor always lands on a complete run.
+async function pickAuction() {
+  const count = await publicClient.readContract({ address: CONFIG.auction, abi: ABIS.auction, functionName: 'auctionCount' });
+  auctionTotal = count;
+  if (pinned && pinned <= count) { auctionId = pinned; return getAuction(pinned); }
+  if (count === 0n) { auctionId = 1n; return getAuction(1n); }
+  const now = Math.floor(Date.now() / 1000);
+  for (let id = count; id >= 1n && id > count - 6n; id--) {
+    const a = await getAuction(id);
+    const live = !a[5] && now < Number(a[3]) + 1800; // not settled, within 30 min of its deadline
+    if (a[5] || live || id === 1n) { auctionId = id; return a; }
+  }
+  auctionId = count;
+  return getAuction(count);
+}
+function stepTo(id) { pinned = id; refresh(); }
+$('a-prev').onclick = () => { if (auctionId > 1n) stepTo(auctionId - 1n); };
+$('a-next').onclick = () => { if (auctionId < auctionTotal) stepTo(auctionId + 1n); };
+$('a-latest').onclick = () => { pinned = null; refresh(); };
+
+// The sealed bids as they are on chain. Once bidding has ended they cannot change, so read them once.
+const bidCache = new Map();
+let bidsPending = false;
+function paintBids(a) {
+  const el = $('bid-list');
+  const c = bidCache.get(String(auctionId));
+  const [, , , , closed, settled, anyBid, , , winner] = a;
+  if (!anyBid) { el.innerHTML = '<div class="muted">No bids yet.</div>'; return; }
+  if (!c) return;
+  if (!c.rows) { el.innerHTML = '<div class="muted">The public RPC refused the log query; the bids are on BscScan under the auction contract.</div>'; return; }
+  el.innerHTML = c.rows.map((b) => {
+    const name = nameOf(b.bidder) || 'Bidder';
+    const won = settled && winner && winner.toLowerCase() === b.bidder.toLowerCase();
+    const tag = settled ? (won ? '<span class="tag won">won · paid encrypted</span>' : '<span class="tag">lost · never decrypted</span>')
+      : closed ? '<span class="tag">sealed · winner being revealed</span>' : '<span class="tag">sealed</span>';
+    const h = b.handle ? b.handle.slice(0, 18) + '…' + b.handle.slice(-8) : 'encrypted input';
+    return `<div class="bid-row"><div class="who"><b>${name}</b><small><a href="${addrLink(b.bidder)}" target="_blank" rel="noreferrer">${short(b.bidder)}</a></small></div>`
+      + `<div class="h">${h} · <a href="${txLink(b.tx)}" target="_blank" rel="noreferrer">tx ↗</a></div>${tag}</div>`;
+  }).join('');
+}
+function loadBids(a) {
+  const key = String(auctionId);
+  const ended = Math.floor(Date.now() / 1000) >= Number(a[3]);
+  const c = bidCache.get(key);
+  if (!a[6] || bidsPending || (c && c.final)) { paintBids(a); return; }
+  bidsPending = true;
+  sealedBids(auctionId, a[3]).then((rows) => {
+    bidCache.set(key, { rows, final: ended && !!rows });
+    if (rows) { bidCounts.set(key, rows.length); if (String(auctionId) === key) $('a-bids').textContent = rows.length + ' sealed'; }
+    if (String(auctionId) === key) paintBids(lastAuction || a);
+  }).finally(() => { bidsPending = false; });
+  paintBids(a);
+}
+
+// What the borrower gets back here, next to what a Venus liquidation pays them (nothing).
+function paintCompare(a, paid) {
+  const [, , maxGiveBack, , , settled] = a;
+  const run = CONFIG.runs[String(auctionId)];
+  $('cmp-title').textContent = 'Auction #' + auctionId + ', today vs Surplus';
+  $('cmp-bonus').textContent = fmt(maxGiveBack, 18, 0) + ' cUSDC';
+  if (paid && run) {
+    const pct = Math.round((Number(run.decrypted) * 1e18 / Number(maxGiveBack)) * 100);
+    $('cmp-surplus').textContent = run.decrypted + ' cUSDC';
+    $('cmp-surplus-s').textContent = pct + '% of the bonus back, paid encrypted. Only the borrower\'s key can read it: ' + run.borrowerName + ' decrypted ' + run.decrypted + ' cUSDC.';
+  } else if (paid) {
+    $('cmp-surplus').textContent = 'paid, encrypted';
+    $('cmp-surplus-s').textContent = 'the best sealed bid was paid to the borrower in cUSDC; only the borrower and the winner can read the amount';
+  } else if (settled) {
+    $('cmp-surplus').textContent = '0 cUSDC';
+    $('cmp-surplus-s').textContent = 'nobody bid, so the loan was liquidated at the full bonus, the same as today';
+  } else {
+    $('cmp-surplus').textContent = 'sealed';
+    $('cmp-surplus-s').textContent = 'at settlement the best sealed bid, up to ' + fmt(maxGiveBack, 18, 0) + ' cUSDC, is paid to the borrower';
+  }
+}
 let lastAuction = null;
 const bidCounts = new Map();
-let bidCountPending = false;
 function auctionState(a) {
   const [, , , deadline, closed, settled, anyBid] = a;
   const now = Math.floor(Date.now() / 1000);
@@ -104,19 +178,13 @@ function paintAuction(a) {
   $('a-max').textContent = fmt(maxGiveBack, 18, 2) + ' cUSDC · 10% bonus, paid in cUSDC';
   const cached = bidCounts.get(String(auctionId));
   $('a-bids').textContent = !anyBid ? '0' : cached ? cached + ' sealed' : 'sealed';
-  // once bidding has ended the count cannot change, so count once and keep it
-  const ended = Math.floor(Date.now() / 1000) >= Number(deadline);
-  if (anyBid && !(cached && ended) && !bidCountPending) {
-    bidCountPending = true;
-    countBids(auctionId, deadline).then((n) => { if (n) { bidCounts.set(String(auctionId), n); $('a-bids').textContent = n + ' sealed'; } }).finally(() => { bidCountPending = false; });
-  }
   $('a-deadline').textContent = new Date(Number(deadline) * 1000).toLocaleString();
   $('a-bidh').textContent = bidH ? bidH.slice(0, 14) + '…' : '·';
   $('a-win').textContent = winH ? winH.slice(0, 14) + '…' : '·';
   $('a-winner').textContent = settled ? short(winner) : (closed ? 'revealed, settle pending' : 'hidden');
   $('a-winning').textContent = paid ? 'encrypted (handle ' + giveBackH.slice(0, 10) + '…)' : (settled ? 'none paid' : 'sealed');
-  const demo = CONFIG.demoRun && String(CONFIG.demoRun.auctionId) === String(auctionId) ? CONFIG.demoRun : null;
-  $('a-keep').textContent = paid ? (demo ? demo.aliceDecrypted + ' cUSDC, decrypted by ' + demo.borrowerName + ' (' + Math.round((Number(demo.aliceDecrypted) * 1e18 / Number(maxGiveBack)) * 100) + '% of the bonus)' : 'paid in cUSDC, readable only by the borrower and the winner') : '·';
+  const demo = CONFIG.runs[String(auctionId)] || null;
+  $('a-keep').textContent = paid ? (demo ? demo.decrypted + ' cUSDC, decrypted by ' + demo.borrowerName + ' (' + Math.round((Number(demo.decrypted) * 1e18 / Number(maxGiveBack)) * 100) + '% of the bonus)' : 'paid in cUSDC, readable only by the borrower and the winner') : '·';
   if ($('decrypt-btn')) $('decrypt-btn').disabled = !paid;
   if ($('a-losing')) $('a-losing').textContent = closed || settled ? 'never revealed' : 'sealed';
   $('bid-max').textContent = fmt(maxGiveBack / 10n ** 12n, 6, 2) + ' cUSDC';
@@ -130,6 +198,12 @@ function paintAuction(a) {
     $('fallback-btn').disabled = !expiredNoBids;
     $('fallback-btn').onclick = () => approveThen(repay, 'fallbackLiquidate', 'liquidation at the full bonus');
   }
+  $('a-pos').textContent = '#' + auctionId + ' of ' + (auctionTotal || 1n);
+  $('a-prev').disabled = auctionId <= 1n;
+  $('a-next').disabled = auctionId >= auctionTotal;
+  $('a-latest').classList.toggle('hide', !pinned || pinned === auctionTotal);
+  paintCompare(a, paid);
+  loadBids(a);
   paintDeposit(settled);
 }
 async function paintDeposit(settled) {
@@ -412,6 +486,7 @@ const demoBtn = $('demo-btn');
 if (demoBtn) {
   demoBtn.addEventListener('click', async () => {
     try {
+      pinned = null;
       msg('demo-msg', 'Starting the demo on BNB Chain testnet…');
       const r = await fetch(KEEPER + '/demo', { method: 'POST' });
       const j = await r.json();

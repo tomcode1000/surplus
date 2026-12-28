@@ -271,3 +271,27 @@ footer a { color: var(--text); }
 /* short header lead (replaces the long description + byline) */
 .v-lead { color: var(--dim); font-size: 14px; margin: 0 0 8px; max-width: 620px; }
 .v-title + .v-chips { margin-top: 18px; }
+
+/* auction tab: step between auctions, today vs Surplus, sealed bids */
+.a-nav { gap: 4px; padding: 3px 6px; }
+.a-nav button { background: none; border: 0; color: var(--text); font: inherit; font-size: 15px; line-height: 1; padding: 3px 7px; border-radius: 999px; cursor: pointer; }
+.a-nav button:hover:not(:disabled) { background: var(--pill); }
+.a-nav button:disabled { color: var(--faint); cursor: default; }
+.a-nav #a-latest { font-size: 12px; color: var(--accent); }
+.a-nav #a-pos { font-size: 12.5px; min-width: 64px; text-align: center; }
+.cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cmp-col { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 14px 16px; }
+.cmp-col .k { font-size: 12.5px; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.cmp-col .v { font-size: 26px; font-weight: 750; letter-spacing: -.02em; margin: 6px 0 4px; }
+.cmp-col .s { font-size: 13.5px; color: var(--dim); line-height: 1.45; }
+.cmp-col.good { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+.cmp-col.good .v { color: var(--good); }
+.bid-list { display: grid; gap: 8px; }
+.bid-row { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; align-items: center; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 14px; font-size: 14px; }
+.bid-row .who b { display: block; }
+.bid-row .who small { color: var(--dim); font-family: var(--mono); font-size: 12px; }
+.bid-row .h { font-family: var(--mono); font-size: 12px; color: var(--dim); overflow-wrap: anywhere; }
+.bid-row .h a { color: inherit; }
+.bid-row .tag { font-size: 12.5px; font-weight: 650; padding: 4px 10px; border-radius: 999px; background: var(--pill); white-space: nowrap; }
+.bid-row .tag.won { color: var(--good); }
+@media (max-width: 640px) { .cmp-grid { grid-template-columns: 1fr; } .bid-row { grid-template-columns: 1fr auto; } .bid-row .h { grid-column: 1 / -1; } }

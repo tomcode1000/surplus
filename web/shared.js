@@ -1,5 +1,5 @@
 // Surplus web: shared chain config, ABIs, theme and wallet helpers.
-import { createPublicClient, http, fallback, createWalletClient, custom, formatUnits, parseUnits } from 'https://esm.sh/viem@2.45.3';
+import { createPublicClient, http, fallback, createWalletClient, custom, formatUnits, parseUnits, decodeFunctionData } from 'https://esm.sh/viem@2.45.3';
 
 export const CHAIN = {
   id: 97,
@@ -24,6 +24,11 @@ export const CONFIG = {
   // The live run (docs/runs/2026-12-27-run-venus.json): the give-back is encrypted on chain; this is what
   // Alice decrypted with her own key. Bob, and anyone else, is refused.
   demoRun: { auctionId: 1, borrowerName: 'Alice', aliceDecrypted: '70', runFile: 'docs/runs/2026-12-27-run-venus.json' },
+  // What each recorded run's borrower decrypted with its own key (the amount is encrypted on chain).
+  runs: {
+    1: { borrowerName: 'Alice', decrypted: '70', runFile: 'docs/runs/2026-12-27-run-venus.json' },
+    2: { borrowerName: 'the demo borrower', decrypted: '70', runFile: 'docs/runs/2026-12-27-run-live-site.json' },
+  },
   alice: '0x26DaC2eC5D4AA21dC01Cd5C56dA40705565058FB',
   bob: '0x31f917123B12152843079dBA9D1EE525cD2737A5',
   carol: '0x768383850212058Fa4eA2743c8cfcf6D453eefFA',
@@ -123,7 +128,8 @@ async function blockAt(ts, latest) {
   }
   return guess;
 }
-export async function countBids(id, deadline) {
+// The BidSubmitted logs of an auction (bidder + transaction), or null if the RPCs refuse.
+export async function bidLogs(id, deadline) {
   try {
     const latest = await publicClient.getBlock();
     const dl = Number(deadline);
@@ -135,8 +141,33 @@ export async function countBids(id, deadline) {
     for (let f = from; f <= to; f += 1000n) ranges.push([f, f + 999n < to ? f + 999n : to]);
     const parts = await Promise.all(ranges.map(([fromBlock, toBlock]) =>
       publicClient.getLogs({ address: CONFIG.auction, event: BID_EVENT, args: { id: BigInt(id) }, fromBlock, toBlock })));
-    return parts.reduce((n, logs) => n + logs.length, 0);
+    return parts.flat();
   } catch { return null; }
+}
+export async function countBids(id, deadline) {
+  const logs = await bidLogs(id, deadline);
+  return logs ? logs.length : null;
+}
+// The sealed bids of an auction as they sit on chain: who bid, in which transaction, and the encrypted
+// input handle the contract received. The amount is not in any of it.
+export async function sealedBids(id, deadline) {
+  const logs = await bidLogs(id, deadline);
+  if (!logs) return null;
+  return Promise.all(logs.map(async (l) => {
+    let handle = null;
+    try {
+      const t = await publicClient.getTransaction({ hash: l.transactionHash });
+      handle = decodeFunctionData({ abi: ABIS.auction, data: t.input }).args[1];
+    } catch { /* the handle is optional; the bid still counts */ }
+    return { bidder: l.args.bidder, tx: l.transactionHash, handle };
+  }));
+}
+export function nameOf(addr) {
+  const a = (addr || '').toLowerCase();
+  if (a === CONFIG.bob.toLowerCase()) return 'Bob';
+  if (a === CONFIG.carol.toLowerCase()) return 'Carol';
+  if (a === CONFIG.alice.toLowerCase()) return 'Alice';
+  return null;
 }
 
 export function paintIcons() {

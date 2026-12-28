@@ -7,7 +7,7 @@
   <meta name="description" content="Surplus app: borrow against Venus TSLAB, watch the sealed-bid liquidation auction, submit an encrypted bid." />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="design/logo/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css?v=20261227d" />
+  <link rel="stylesheet" href="style.css?v=20261228a" />
 </head>
 <body>
   <header class="nav">
@@ -40,7 +40,7 @@
           <p class="v-lead">Deposit TSLAB, borrow mUSD. The bonus is bid back to you.</p>
           <h1 class="v-title">Surplus <span>Market</span></h1>
           <div class="v-chips">
-            <a class="v-chip mono" id="pool-chip" target="_blank" rel="noreferrer">0xcfa5…5565 <span data-icon="arrowUpRight"></span></a>
+            <a class="v-chip mono" id="pool-chip" target="_blank" rel="noreferrer">0x4952…9906 <span data-icon="arrowUpRight"></span></a>
             <span class="v-chip"><span class="tok" data-icon="bnb" style="width:16px;height:16px;background:#f0b90b;color:#111"></span>BNB Chain Testnet</span>
             <span class="v-chip"><span class="tok" data-icon="tslab" style="width:16px;height:16px"></span>Venus TSLAB</span>
             <span class="v-chip"><span class="tok" data-icon="musd" style="width:16px;height:16px"></span>mUSD debt</span>
@@ -95,15 +95,36 @@
           <p class="v-lead">Liquidators bid blind on the bonus. Only the winner's address is revealed; the give-back is paid in encrypted cUSDC.</p>
           <h1 class="v-title">Surplus <span id="a-title">Auction</span></h1>
           <div class="v-chips">
-            <a class="v-chip mono" id="auction-chip" target="_blank" rel="noreferrer">0x787c…3393 <span data-icon="arrowUpRight"></span></a>
+            <a class="v-chip mono" id="auction-chip" target="_blank" rel="noreferrer">0x199F…5512 <span data-icon="arrowUpRight"></span></a>
             <span class="v-chip"><span class="tok" data-icon="bnb" style="width:16px;height:16px;background:#f0b90b;color:#111"></span>BNB Chain Testnet</span>
             <span class="v-chip"><span class="tok" data-icon="tslab" style="width:16px;height:16px"></span><span id="a-borrower">Borrower</span></span>
             <span class="v-chip"><span class="tok" data-icon="tslab" style="width:16px;height:16px"></span>Venus TSLAB</span>
+            <span class="v-chip a-nav"><button id="a-prev" aria-label="Earlier auction">‹</button><span id="a-pos">·</span><button id="a-next" aria-label="Later auction">›</button><button id="a-latest" class="hide">latest</button></span>
           </div>
           <div class="v-stats">
             <div class="v-stat"><div class="k"><span data-icon="coin"></span> Debt to repay</div><div class="v" id="a-repay-big">·</div><div class="s" id="a-repay">·</div></div>
             <div class="v-stat"><div class="k"><span data-icon="gavel"></span> Max give-back</div><div class="v" id="a-max-big">·</div><div class="s" id="a-max">·</div></div>
             <div class="v-stat"><div class="k"><span data-icon="lock"></span> Bids</div><div class="v-stack"><span class="tok" style="background:#2470ff">B</span><span class="tok" style="background:#8b5cf6">C</span><span class="more" id="a-bids">·</span></div><div class="s">sealed, encrypted on-chain</div></div>
+          </div>
+          <div class="panel cmp" style="margin-top:26px">
+            <div class="quote"><span data-icon="coin"></span> <span id="cmp-title">This liquidation, today vs Surplus</span></div>
+            <div class="cmp-grid">
+              <div class="cmp-col">
+                <div class="k">On Venus today</div>
+                <div class="v" id="cmp-today">0 cUSDC</div>
+                <div class="s">the borrower gets nothing back: the fastest bot and the protocol split the <span id="cmp-bonus">·</span> bonus</div>
+              </div>
+              <div class="cmp-col good">
+                <div class="k">On Surplus</div>
+                <div class="v" id="cmp-surplus">·</div>
+                <div class="s" id="cmp-surplus-s">·</div>
+              </div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="quote"><span data-icon="lock"></span> Sealed bids on this auction</div>
+            <p style="margin-bottom:10px">Each bid reached the contract as an encrypted input. These handles are all anyone can see; the contract compared them without decrypting. A losing bid has no decryption path, for anyone, the bidder's rivals and us included.</p>
+            <div id="bid-list" class="bid-list"><div class="muted">reading the bids from BSC testnet…</div></div>
           </div>
           <div class="panel" style="margin-top:26px">
             <div class="quote"><span data-icon="gavel"></span> Try the auction yourself</div>
@@ -173,6 +194,6 @@
       <div><a href="index.html">Home</a></div>
     </div>
   </footer>
-  <script type="module" src="app.js?v=20261227d"></script>
+  <script type="module" src="app.js?v=20261228a"></script>
 </body>
 </html>
