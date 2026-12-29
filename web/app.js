@@ -1,4 +1,4 @@
-import { sealedBids, nameOf, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261228b';
+import { sealedBids, nameOf, CONFIG, ABIS, publicClient, fmt, short, initTheme, connectWallet, walletFor, txLink, parseUnits, formatUnits, addrLink, paintIcons } from './shared.js?v=20261229a';
 
 initTheme();
 paintIcons();

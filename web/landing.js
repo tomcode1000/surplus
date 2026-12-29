@@ -1,4 +1,4 @@
-import { countBids, CONFIG, ABIS, publicClient, fmt, fmtUsd, short, initTheme, paintIcons, ICONS } from './shared.js?v=20261228b';
+import { countBids, CONFIG, ABIS, publicClient, fmt, fmtUsd, short, initTheme, paintIcons, ICONS } from './shared.js?v=20261229a';
 
 initTheme();
 paintIcons();

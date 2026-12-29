@@ -29,6 +29,7 @@ export const CONFIG = {
     1: { borrowerName: 'Alice', decrypted: '70', runFile: 'docs/runs/2026-12-27-run-venus.json' },
     2: { borrowerName: 'the demo borrower', decrypted: '70', runFile: 'docs/runs/2026-12-27-run-live-site.json' },
     3: { borrowerName: 'the demo borrower', decrypted: '70', runFile: 'docs/runs/2026-12-28-run-live-site.json' },
+    4: { borrowerName: 'the demo borrower', decrypted: '70', runFile: 'docs/runs/2026-12-29-run-live-site.json' },
   },
   alice: '0x26DaC2eC5D4AA21dC01Cd5C56dA40705565058FB',
   bob: '0x31f917123B12152843079dBA9D1EE525cD2737A5',
