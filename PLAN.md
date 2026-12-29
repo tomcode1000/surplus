@@ -44,6 +44,7 @@ Judging criteria (word for word):
 > "Functionality: Does it work end-to-end on BSC testnet?"
 > "UX: Does it make encrypted state feel simple?"
 > "Mainnet readiness: Is the code clean, tested and documented?"
+> (Live page re-read 2026-12-29 adds: a clear path to production. Theme check passed.)
 
 Prize: $10,000 in cUSDT across up to five winners — 3,500 / 2,500 / 2,000 / 1,000 / 1,000.
 Submission: working app on BSC testnet; contract + frontend code; live website; docs; 3-minute video; X thread/article; the four HackQuest links (codebase, app website, X post, video pitch).
@@ -55,7 +56,7 @@ Submission: working app on BSC testnet; contract + frontend code; live website; 
 **`dated moment → measured pain → one-sentence flip → sponsor-only mechanism → keep-the-upside`**
 
 - **Dated moment:** the Dec 4–5, 2026 crash. Crypto fell ~20% after the Dec 2 NSA post-quantum warning; BTC hit $40.8k; $4.4B liquidated across exchanges.
-- **Measured pain (Venus, from Venus's own risk report):** on Dec 4–5, **liquidators repaid $13.6M of debt across 3,095 liquidations** — $13.4M on the BNB Chain Core Pool (5.5% of its $245M borrows); **$9.1M of it in two hours** (22:00–00:00). Dec 3–5: **$18.6M of collateral seized**. At Venus's ~10% liquidation incentive, roughly **$1.36M of borrower collateral went to bonuses in two hours** — about half to the protocol, half to liquidators/bots. (Arithmetic to verify before quoting; see RESEARCH.md.)
+- **Measured pain (Venus, from Venus's own risk report):** on Dec 4–5, **liquidators repaid $13.6M of debt across 3,095 liquidations** — $13.4M on the BNB Chain Core Pool (5.5% of its $245M borrows); **$9.1M of it in two hours** (22:00–00:00). Dec 3–5: **$18.6M of collateral seized**. At Venus's ~10% liquidation incentive, roughly **$1.36M of borrower collateral went to bonuses over the two days** (about $0.91M in the two peak hours) — about half to the protocol, half to liquidators/bots. (Checked 2026-12-29: $13.6M × 10%; see RESEARCH.md.)
 - **One-sentence flip:** **"Liquidators bid blind. The borrower keeps the bonus."** / **"Get liquidated. Keep the surplus."**
 - **Sponsor-only mechanism (FHE):** liquidators submit **sealed bids** of how much of their bonus they will give back. The contract compares bids **on ciphertext** (`FHE.gt` + `FHE.select`), keeps the best bid and the winner's address encrypted (`eaddress` select), and at close makes **only the winner** publicly decryptable through Zama's KMS. Losing bids are never revealed to anyone.
 - **Keep-the-upside:** the borrower is still liquidated (debt repaid), but keeps most of the liquidator's bonus instead of losing it to a bot.

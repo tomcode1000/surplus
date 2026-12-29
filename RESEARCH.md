@@ -44,7 +44,7 @@ Collected 2026-12-23. Sources listed at the end of each section.
 - Example from the docs: repay $1,000 → liquidator receives $1,050, protocol gets $50.
 
 ### Rough arithmetic on the Dec 4–5 crash (to verify before quoting)
-- $13.6M debt repaid × ~10% incentive ≈ **$1.36M of borrower collateral went to liquidation bonuses** in two hours.
+- $13.6M debt repaid × ~10% incentive ≈ **$1.36M of borrower collateral went to liquidation bonuses** over the 4–5 December crash (about $0.91M of it on the $9.1M repaid in the two peak hours).
 - About half (~$0.68M) went to the protocol; about half (~$0.68M) went to liquidators/bots.
 - In Surplus's design the sealed-bid auction is over the liquidator's share (~5%): bidders return part of it to the borrower. If bidders returned half, borrowers would recover roughly **$0.34M** in that one cascade.
 
@@ -53,7 +53,7 @@ Collected 2026-12-23. Sources listed at the end of each section.
 - **"A Flash(bot) in the Pan: Measuring MEV in Private Pools" (arXiv 2206.04185):** fixed-spread liquidations are a prime MEV target; bots either front-run competing liquidators or back-run the oracle update that creates the opportunity.
 - **Qin et al., "Mitigating DeFi Liquidations with Reversible Call Options" (arXiv 2303.15162):** borrowers face "an unnecessarily overwhelming liquidation risk"; liquidation is one of the major sources of MEV.
 
-**Takeaway:** the liquidation bonus is the borrowers' money, the design is documented to favour liquidators over borrowers, and in a single two-hour cascade on BNB Chain's biggest lending protocol about **$1.36M** of borrower collateral was paid out as bonuses.
+**Takeaway:** the liquidation bonus is the borrowers' money, the design is documented to favour liquidators over borrowers, and in the 4–5 December crash on BNB Chain's biggest lending protocol about **$1.36M** of borrower collateral was paid out as bonuses, about $0.91M of it in two hours.
 
 ---
 
